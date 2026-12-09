@@ -59,7 +59,7 @@
     {
       "label": "WEB-DL",
       "match": "(?i)\\b(web[\\s._-]?dl|webdl)\\b",
-      "image": "https://raw.githubusercontent.com/viniciusss100/BackupAio/refs/heads/main/Selos/imagens/1796819164449.png",
+      "image": "https://raw.githubusercontent.com/viniciusss100/BackupAio/refs/heads/main/Selos/imagens/web.png",
       "color": "#00000000",
       "background": "#00000000",
       "border": "#00000000"
