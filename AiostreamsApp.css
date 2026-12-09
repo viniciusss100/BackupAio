@@ -214,7 +214,7 @@
   order: -1;
   align-items: center;
   flex-wrap: wrap;
-  gap: .4rem .65rem;
+  gap: .4rem .55rem;
   min-height: 1.85rem;
   padding: 0 0 .4rem;
   margin: 0;
@@ -222,17 +222,42 @@
 }
 
 [data-ui="version-badges"] > [data-ui="version-badge"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   height: 1.75rem;
   min-height: 1.75rem;
   padding: .1rem .15rem;
   font-size: .72rem;
   line-height: 1;
-  border-radius: .3rem;
+  border-radius: .32rem;
 }
 
 [data-ui="version-badges"] > [data-ui="version-badge"]:has(img) {
   border-color: transparent;
   background: transparent;
+}
+
+/* Efeito placa para todos os selos (Elite-Badges + Selos/imagens) */
+[data-ui="version-badges"] > [data-ui="version-badge"]:has(img[src*="Elite-Badges"]),
+[data-ui="version-badges"] > [data-ui="version-badge"]:has(img[src*="Selos/imagens"]) {
+  padding: .15rem .45rem !important;
+  border: 1px solid rgba(134, 227, 207, .38) !important;
+  border-radius: .32rem !important;
+  background: linear-gradient(180deg, #1b2d38 0%, #101b23 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 1px 3px rgba(0, 0, 0, .4) !important;
+}
+
+/* Placa verde-esmeralda/dourada para os selos customizados (dublado, dublado2, etc.) */
+[data-ui="version-badges"] > [data-ui="version-badge"]:has(img[src*="Selos/imagens"]) {
+  border-color: rgba(74, 222, 128, .48) !important;
+  background: linear-gradient(180deg, #163024 0%, #0d1c15 100%) !important;
+}
+
+/* Placa dourada/âmbar para selos de áudio (Atmos, TrueHD, DTS, DD+, 5.1, 7.1) */
+[data-ui="version-badges"] > [data-ui="version-badge"]:has(img[src*="dolby_atmos"], img[src*="truehd"], img[src*="dts"], img[src*="dolby_digital"], img[src*="audio.png"]) {
+  border-color: rgba(235, 198, 112, .52) !important;
+  background: linear-gradient(180deg, #2d2618 0%, #19150d 100%) !important;
 }
 
 [data-ui="version-badges"] [data-ui="version-badge"] img {
@@ -243,8 +268,10 @@
   object-fit: contain;
 }
 
-[data-ui="version-badges"] img[src$="/dublado.png"] {
-  height: 1.55rem !important;
+/* Ajusta altura interna dos ícones dentro da placa para não encostar na borda */
+[data-ui="version-badges"] [data-ui="version-badge"] img[src*="Elite-Badges"],
+[data-ui="version-badges"] [data-ui="version-badge"] img[src*="Selos/imagens"] {
+  height: 1.15rem !important;
 }
 
 [data-ui="version-playing"] {
@@ -339,7 +366,7 @@
     display: flex;
   }
   [data-tv] [data-ui="version-badges"] {
-    gap: .5rem .85rem !important;
+    gap: .5rem .75rem !important;
     min-height: 2.3rem !important;
     padding-bottom: .45rem !important;
   }
@@ -348,12 +375,17 @@
     min-height: 2.2rem !important;
     padding: .1rem .2rem !important;
   }
+  [data-tv] [data-ui="version-badges"] [data-ui="version-badge"]:has(img[src*="Elite-Badges"]),
+  [data-tv] [data-ui="version-badges"] [data-ui="version-badge"]:has(img[src*="Selos/imagens"]) {
+    padding: .2rem .55rem !important;
+  }
   [data-tv] [data-ui="version-badges"] [data-ui="version-badge"] img {
     height: 1.95rem !important;
     max-width: 12rem !important;
   }
-  [data-tv] [data-ui="version-badges"] img[src$="/dublado.png"] {
-    height: 2.05rem !important;
+  [data-tv] [data-ui="version-badges"] [data-ui="version-badge"] img[src*="Elite-Badges"],
+  [data-tv] [data-ui="version-badges"] [data-ui="version-badge"] img[src*="Selos/imagens"] {
+    height: 1.55rem !important;
   }
   [data-tv] [data-ui="versions-quick-filter"] {
     min-height: 2.25rem;
@@ -413,9 +445,19 @@
   min-height: 1.15rem !important;
 }
 
+[data-ui="dialog"][data-name="versions"][data-side="right"] [data-ui="version-badge"]:has(img[src*="Elite-Badges"]),
+[data-ui="dialog"][data-name="versions"][data-side="right"] [data-ui="version-badge"]:has(img[src*="Selos/imagens"]) {
+  padding: .08rem .28rem !important;
+}
+
 [data-ui="dialog"][data-name="versions"][data-side="right"] [data-ui="version-badge"] img {
   height: .9rem !important;
   max-width: 4.8rem !important;
+}
+
+[data-ui="dialog"][data-name="versions"][data-side="right"] [data-ui="version-badge"] img[src*="Elite-Badges"],
+[data-ui="dialog"][data-name="versions"][data-side="right"] [data-ui="version-badge"] img[src*="Selos/imagens"] {
+  height: .72rem !important;
 }
 
 /* ==========================================================================
@@ -557,12 +599,18 @@
     padding: 0 !important;
     font-size: .58rem !important;
   }
+  [data-ui="version-badges"] [data-ui="version-badge"]:has(img[src*="Elite-Badges"]),
+  [data-ui="version-badges"] [data-ui="version-badge"]:has(img[src*="Selos/imagens"]) {
+    padding: .08rem .28rem !important;
+    border-radius: .22rem !important;
+  }
   [data-ui="version-badges"] [data-ui="version-badge"] img {
     height: .82rem !important;
     max-width: 4.2rem !important;
   }
-  [data-ui="version-badges"] img[src$="/dublado.png"] {
-    height: .88rem !important;
+  [data-ui="version-badges"] [data-ui="version-badge"] img[src*="Elite-Badges"],
+  [data-ui="version-badges"] [data-ui="version-badge"] img[src*="Selos/imagens"] {
+    height: .66rem !important;
   }
   [data-ui="version"] > div.absolute > button {
     min-width: 2.75rem;
