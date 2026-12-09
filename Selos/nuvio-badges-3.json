@@ -447,32 +447,6 @@
       "tagStyle": "filled",
       "isEnabled": true,
       "type": "filter"
-    },
-    {
-      "id": "71-audio",
-      "groupId": "audio-channels",
-      "name": "7.1 Audio",
-      "pattern": "(?i)\\b(7\\.1|7-1|8ch|8\\s*channel)\\b",
-      "imageURL": "https://raw.githubusercontent.com/leonevz/Elite-Badges/main/Badges/7_1_audio.png",
-      "tagColor": "#00000000",
-      "borderColor": "#00000000",
-      "textColor": "#00000000",
-      "tagStyle": "filled",
-      "isEnabled": true,
-      "type": "filter"
-    },
-    {
-      "id": "51-audio",
-      "groupId": "audio-channels",
-      "name": "5.1 Audio",
-      "pattern": "(?i)\\b(5\\.1|5-1|6ch|6\\s*channel)\\b",
-      "imageURL": "https://raw.githubusercontent.com/leonevz/Elite-Badges/main/Badges/5_1_audio.png",
-      "tagColor": "#00000000",
-      "borderColor": "#00000000",
-      "textColor": "#00000000",
-      "tagStyle": "filled",
-      "isEnabled": true,
-      "type": "filter"
     }
   ]
 }
