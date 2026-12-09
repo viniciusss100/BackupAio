@@ -63,7 +63,7 @@
       "groupId": "language",
       "name": "Portuguese",
       "pattern": "(?i)(?:lang\\s*pt|portuguese|portugu[eê]s|brasileiro|pt-br|[-.\\[]pt[-.\\]]|(?:^|[^a-z0-9])(?:0-sf|1-sf|brstream|andremor|brazilian|cr4ck3r|dublado|eck|fuzeer|highvoltage|ita-por|lactato|multi-audio|multi-mwr|porb|porbr|port|ptbr|resu|sgf|silveira-team|starkfilmes|tr-pt|turing|wastaken|pia|dual-(?:100real|3lton|7sprite7|aconduta|adamantium|alfahd|amantedoharpia|andrehsa|anitsu|anonimo|anonymous07|asm|asy|azx|bad|bdc|big|bioma|bnd|brhd|brremux|brt|bs|byjames|byoutou|c|c0ral|c76|cbr|chronod|cory|ct|cypher|cza|dalmaciojr|dks|dm|domlara|dsb|eck|eduvaldxd|elm4g0|emmid|eri|estagiario|extr3muss|fabr|fantasma223|ff|fido|filehd|fly|foxx|franceira|franzopl|freddiegellar|freedomhd|frncr|fusion|g4ris|gjumandi|gmn|gong|got|gris|gueira|inss|izards|jk|jkr|joekerr|jus|kallango|lapumia|lcd|levaculik|lmb|ltda|lucano22|lukas|madruga|master|mdg|mdl|mico|micoleaodublado|mlh|n3g4n|netope|nex|nogroup|nous3r|ntz|olympus|oscarniemeyer|pd|pf|piratadigital|plushd|plusHD|potatin|princeputt20|professorx|rarbr|rk|RptK|riper|rlee|rmb|ro455|sacerdoti|sh4down|shaka|shelby|sherlock|sigla|siz3d|spaghettimancer|tars|thecs|thr|tijuco|titans|tontom|toonshub|tossato|treecher|troidex|tupac|unknown96|upd|varyg|vnlls|wastake|witchhunter|wtv|wyrm|xar|xiquexique|xprince00|yatogam1|zmg|znm))(?:$|[^a-z0-9]))",
-      "imageURL": "https://raw.githubusercontent.com/viniciusss100/BackupAio/refs/heads/main/Selos/imagens/dublado.png",
+      "imageURL": "Selos/imagens2/dublado.png",
       "tagColor": "#00000000",
       "borderColor": "#00000000",
       "textColor": "#00000000",
