@@ -1,0 +1,580 @@
+/* AIOStreams · Cinema — lista de versões, TV, desktop e mobile */
+/* Somente apresentação. Mantém fontes, ordem e regras dos streams. */
+[data-ui="dialog"][data-name="versions"] {
+  --cinema-bg: #0b1014;
+  --cinema-card: #111a20;
+  --cinema-text: #edf4f4;
+  --cinema-muted: #9eafb6;
+  --cinema-accent: #86e3cf;
+  --ring: var(--cinema-accent);
+  border: 1px solid rgba(174, 212, 215, .16);
+  border-radius: 1.3rem;
+  background: var(--cinema-bg);
+  color: var(--cinema-text);
+  box-shadow: 0 2rem 7rem rgba(0, 0, 0, .65), 0 0 0 1px rgba(255, 255, 255, .025);
+  overflow: hidden;
+}
+
+[data-ui="dialog"][data-name="versions"] .UI-Modal__header {
+  padding: 1rem 4rem .45rem 1.6rem;
+}
+
+[data-ui="dialog"][data-name="versions"] .UI-Modal__title {
+  font-size: clamp(1.25rem, 1.8vw, 1.7rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, .55);
+}
+
+[data-ui="dialog"][data-name="versions"] .UI-Modal__description {
+  margin-top: .35rem;
+  color: #b2c3ca;
+  font-size: .85rem;
+  letter-spacing: .06em;
+}
+
+[data-ui="dialog"][data-name="versions"] .UI-Modal__close {
+  top: 1.2rem;
+  right: 1.2rem;
+  border-radius: 50%;
+  background: rgba(10, 18, 23, .65);
+  color: #d3e0e4;
+}
+
+[data-ui="versions-banner"] {
+  opacity: .7;
+}
+
+[data-ui="versions-banner"] img {
+  opacity: .32;
+  mask-image: linear-gradient(to bottom, #000, rgba(0, 0, 0, .5) 55%, transparent);
+}
+
+[data-ui="versions-header"] {
+  padding: .15rem 1.6rem .75rem;
+  flex-shrink: 0;
+}
+
+[data-ui="versions-header"] > * + * {
+  margin-top: .65rem;
+}
+
+[data-ui="versions-count"] {
+  color: #acc0c8;
+  font-size: .8rem;
+  font-weight: 500;
+  letter-spacing: .025em;
+}
+
+[data-ui="versions-action"] {
+  border: 1px solid rgba(188, 218, 224, .1);
+  background: rgba(13, 24, 30, .72);
+  color: #d6e5e8;
+}
+
+[data-ui="versions-filter"] {
+  border-radius: .65rem;
+  border-color: rgba(162, 197, 207, .14);
+  background: rgba(5, 13, 18, .75);
+}
+
+[data-ui="versions-filter"] input {
+  font-size: .85rem;
+}
+
+[data-ui="versions-quick"] {
+  gap: .5rem;
+}
+
+[data-ui="versions-quick-filter"] {
+  min-height: 2.1rem;
+  padding-inline: .85rem;
+  border: 1px solid rgba(183, 212, 221, .13);
+  border-radius: .55rem;
+  background: rgba(14, 27, 34, .78);
+  color: #becdd3;
+  font-size: .8rem;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+[data-ui="versions-quick-filter"][aria-selected="true"] {
+  border-color: #a4eadc;
+  background: #a4eadc;
+  color: #0b2824;
+}
+
+[data-ui="versions-quick-filter"][data-empty]:not([aria-selected="true"]) {
+  display: none;
+}
+
+[data-ui="versions-quick-filter"] > span {
+  margin-inline-start: .5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-ui="versions-quick-filter"]:focus-visible,
+[data-ui="versions-action"]:focus-visible {
+  outline: 2px solid #c7fff1;
+  outline-offset: 3px;
+}
+
+[data-ui="versions-list"] {
+  padding: 1rem 1.6rem 1.5rem;
+  border-top: 1px solid rgba(164, 202, 211, .13);
+  background: linear-gradient(180deg, rgba(8, 16, 21, .98), rgba(9, 14, 19, .98));
+  scrollbar-width: thin;
+  scrollbar-color: #44666b transparent;
+  scroll-padding-block: 1rem;
+}
+
+[data-ui="versions-list"] > [data-ui="version"] + [data-ui="version"] {
+  margin-top: .65rem;
+}
+
+[data-ui="version"] {
+  border: 1px solid rgba(161, 193, 205, .14);
+  border-radius: .85rem;
+  background: linear-gradient(110deg, #141e25, #11191f 75%);
+  box-shadow: 0 .2rem .7rem rgba(0, 0, 0, .14);
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+  contain-intrinsic-size: auto 10.5rem;
+}
+
+[data-ui="version"][data-playing] {
+  border-color: rgba(235, 198, 112, .6);
+}
+
+[data-ui="version-play"] {
+  gap: 1rem;
+  padding: .85rem 1.1rem;
+  border-radius: .8rem;
+  align-items: flex-start;
+}
+
+[data-ui="version-play"] > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+  min-width: 0;
+}
+
+[data-ui="version-play"] > span:last-child > * {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+[data-ui="version-play"] > span:last-child > [aria-hidden="true"] {
+  display: none;
+}
+
+[data-ui="version-play-icon"] {
+  width: 2.4rem;
+  height: 2.4rem;
+  margin-top: .05rem;
+  border: 1px solid rgba(134, 227, 207, .19);
+  background: rgba(88, 168, 153, .1);
+  color: #a7e5d7;
+}
+
+[data-ui="version-play-icon"] svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+[data-ui="version-name"] {
+  color: #e0e9ec;
+  font-size: .94rem;
+  font-weight: 500;
+  white-space: normal;
+  line-height: 1.5;
+  letter-spacing: .005em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Descrição com 2 linhas por padrão (compatível com \n do formatador) */
+[data-ui="version-description"] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  color: #8fa3ad;
+  font-size: .77rem;
+  font-weight: 400;
+  line-height: 1.48;
+  letter-spacing: .005em;
+}
+
+/* Selos (Padrão Desktop) */
+[data-ui="version-badges"] {
+  order: -1;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4rem .65rem;
+  min-height: 1.85rem;
+  padding: 0 0 .4rem;
+  margin: 0;
+  border-bottom: 1px solid rgba(164, 194, 204, .09);
+}
+
+[data-ui="version-badges"] > [data-ui="version-badge"] {
+  height: 1.75rem;
+  min-height: 1.75rem;
+  padding: .1rem .15rem;
+  font-size: .72rem;
+  line-height: 1;
+  border-radius: .3rem;
+}
+
+[data-ui="version-badges"] > [data-ui="version-badge"]:has(img) {
+  border-color: transparent;
+  background: transparent;
+}
+
+[data-ui="version-badges"] [data-ui="version-badge"] img {
+  width: auto !important;
+  height: 1.45rem !important;
+  max-height: none !important;
+  max-width: 9rem !important;
+  object-fit: contain;
+}
+
+[data-ui="version-badges"] img[src$="/dublado.png"] {
+  height: 1.55rem !important;
+}
+
+[data-ui="version-playing"] {
+  align-self: flex-start;
+  background: #e9ce8b;
+  color: #34270d;
+  font-size: .7rem;
+}
+
+[data-ui="version-action"] {
+  border-radius: .45rem;
+  color: #9fb5bf;
+}
+
+[data-ui="version"]:focus-within {
+  border-color: #86e3cf;
+  background: linear-gradient(110deg, #18332f, #13272c 72%, #142129);
+  box-shadow: 0 0 0 2px rgba(134, 227, 207, .75), 0 .45rem 1.4rem rgba(0, 0, 0, .25);
+}
+
+[data-ui="version-play"]:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+[data-ui="version"]:focus-within [data-ui="version-play-icon"] {
+  border-color: #a4eadc;
+  background: #a4eadc;
+  color: #12352c;
+}
+
+[data-ui="version"]:focus-within [data-ui="version-name"] {
+  color: #f1fbf8;
+}
+
+[data-ui="version"]:focus-within [data-ui="version-description"] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  white-space: pre-line;
+  color: #b1c9cf;
+  overflow-wrap: anywhere;
+}
+
+[data-ui="version-action"]:focus-visible {
+  outline: 2px solid #d5fff3;
+  outline-offset: 2px;
+  background: rgba(134, 227, 207, .16);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-ui="version"]:hover {
+    border-color: rgba(134, 227, 207, .45);
+    background: linear-gradient(110deg, #192b2e, #162128);
+  }
+  [data-ui="version"]:hover [data-ui="version-description"] {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  [data-ui="version"]:hover [data-ui="version-play-icon"] {
+    background: #a4eadc;
+    color: #12352c;
+  }
+}
+
+/* ==========================================================================
+   MODO TV: Selos grandes (somente em telas grandes >= 1025px com [data-tv])
+   ========================================================================== */
+@media (min-width: 1025px) {
+  [data-tv] [data-ui="versions-list"] {
+    padding-top: .8rem;
+  }
+  [data-tv] [data-ui="version-play"] {
+    padding: .85rem 1.15rem;
+  }
+  [data-tv] [data-ui="version-name"] {
+    font-size: .96rem;
+    line-height: 1.5;
+  }
+  [data-tv] [data-ui="version-description"] {
+    font-size: .82rem;
+    line-height: 1.5;
+    -webkit-line-clamp: 2;
+  }
+  [data-tv] [data-ui="version"]:focus-within [data-ui="version-description"] {
+    -webkit-line-clamp: 3;
+  }
+  [data-tv] [data-ui="version-play-icon"] {
+    display: flex;
+  }
+  [data-tv] [data-ui="version-badges"] {
+    gap: .5rem .85rem !important;
+    min-height: 2.3rem !important;
+    padding-bottom: .45rem !important;
+  }
+  [data-tv] [data-ui="version-badges"] [data-ui="version-badge"] {
+    height: 2.2rem !important;
+    min-height: 2.2rem !important;
+    padding: .1rem .2rem !important;
+  }
+  [data-tv] [data-ui="version-badges"] [data-ui="version-badge"] img {
+    height: 1.95rem !important;
+    max-width: 12rem !important;
+  }
+  [data-tv] [data-ui="version-badges"] img[src$="/dublado.png"] {
+    height: 2.05rem !important;
+  }
+  [data-tv] [data-ui="versions-quick-filter"] {
+    min-height: 2.25rem;
+    font-size: .85rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-ui="version"] {
+    transition: none;
+  }
+}
+
+/* Painel lateral nativo: sem alterar dimensões ou posicionamento. */
+[data-ui="dialog"][data-name="versions"][data-side="right"] {
+  border-radius: var(--radius);
+}
+
+[data-ui="dialog"][data-name="versions"][data-side="right"] [data-ui="versions-header"] {
+  padding: calc(.5rem + env(safe-area-inset-top)) .75rem .6rem;
+}
+
+[data-ui="dialog"][data-name="versions"][data-side="right"] [data-ui="versions-list"] {
+  padding: .75rem .75rem 1.25rem;
+}
+
+[data-ui="dialog"][data-name="versions"][data-side="right"] [data-ui="version-play"] {
+  padding: .8rem;
+}
+
+[data-ui="dialog"][data-name="versions"][data-side="right"] [data-ui="version-play-icon"] {
+  display: none;
+}
+
+[data-ui="dialog"][data-name="versions"][data-side="right"] [data-ui="version-name"] {
+  white-space: pre-line;
+  font-size: .875rem;
+  line-height: 1.4;
+}
+
+[data-ui="dialog"][data-name="versions"][data-side="right"] [data-ui="version-description"] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  font-size: .75rem;
+}
+
+[data-ui="dialog"][data-name="versions"][data-side="right"] [data-ui="version-badges"] {
+  gap: .25rem .35rem !important;
+  padding-inline-end: 1.6rem;
+}
+
+[data-ui="dialog"][data-name="versions"][data-side="right"] [data-ui="version-badge"] {
+  height: 1.15rem !important;
+  min-height: 1.15rem !important;
+}
+
+[data-ui="dialog"][data-name="versions"][data-side="right"] [data-ui="version-badge"] img {
+  height: .9rem !important;
+  max-width: 4.8rem !important;
+}
+
+/* ==========================================================================
+   MODO MOBILE / TABLET (até 1024px, com ou sem [data-tv]): Selos pequenos
+   ========================================================================== */
+@media (max-width: 1024px) {
+  [data-ui="dialog"][data-name="versions"] {
+    --cinema-muted: #a5b7c0;
+    border-color: rgba(159, 204, 211, .16);
+  }
+  [data-ui="dialog"][data-name="versions"] .UI-Modal__header {
+    padding: calc(.65rem + env(safe-area-inset-top)) 3.5rem .4rem 1rem;
+  }
+  [data-ui="dialog"][data-name="versions"] .UI-Modal__title {
+    font-size: 1.25rem;
+    line-height: 1.2;
+    letter-spacing: -.025em;
+    text-wrap: pretty;
+  }
+  [data-ui="dialog"][data-name="versions"] .UI-Modal__description {
+    margin-top: .2rem;
+    font-size: .75rem;
+    letter-spacing: .04em;
+    color: #a5b7c0;
+  }
+  [data-ui="dialog"][data-name="versions"] .UI-Modal__close {
+    top: calc(.35rem + env(safe-area-inset-top));
+    right: .5rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+  [data-ui="versions-banner"] {
+    opacity: .4;
+  }
+  [data-ui="dialog"][data-name="versions"] > [data-ui="art-wash"] {
+    opacity: .22;
+  }
+  [data-ui="versions-header"] {
+    padding: .15rem 1rem .65rem;
+  }
+  [data-ui="versions-header"] > * + * {
+    margin-top: .5rem;
+  }
+  [data-ui="versions-count"] {
+    font-size: .75rem;
+    color: #b3c5cc;
+    letter-spacing: .015em;
+  }
+  [data-ui="versions-action"] {
+    min-height: 2.5rem;
+    font-size: .75rem;
+    border-radius: .7rem;
+  }
+  [data-ui="versions-filter"] {
+    min-height: 2.75rem;
+    border-radius: .8rem;
+    border-color: rgba(165, 205, 214, .2);
+    background: rgba(5, 13, 18, .88);
+  }
+  [data-ui="versions-filter"] input {
+    font-size: .875rem;
+    min-height: 2.75rem;
+  }
+  [data-ui="versions-quick"] {
+    gap: .4rem;
+    scrollbar-width: none;
+    scroll-padding-inline: .25rem;
+  }
+  [data-ui="versions-quick"]::-webkit-scrollbar {
+    display: none;
+  }
+  [data-ui="versions-quick-filter"] {
+    min-height: 2.75rem;
+    padding-inline: .8rem;
+    border-radius: .7rem;
+    font-size: .75rem;
+  }
+  [data-ui="versions-quick-filter"] > span {
+    margin-inline-start: .3rem;
+    opacity: .7;
+  }
+  [data-ui="versions-list"] {
+    padding: .7rem .7rem calc(1rem + env(safe-area-inset-bottom));
+    scroll-padding-block: .75rem;
+    background: #0a1117;
+  }
+  [data-ui="versions-list"] > [data-ui="version"] + [data-ui="version"] {
+    margin-top: .65rem;
+  }
+  [data-ui="version"] {
+    border-radius: 1rem;
+    border-color: rgba(152, 190, 204, .17);
+    background: linear-gradient(135deg, #17232c, #101a22);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .025), 0 3px 12px rgba(0, 0, 0, .15);
+    contain-intrinsic-size: auto 9.5rem;
+  }
+  [data-ui="version-play"] {
+    padding: .8rem;
+    gap: .65rem;
+    border-radius: .95rem;
+  }
+  [data-ui="version-play"] > span:last-child {
+    gap: .4rem;
+  }
+  [data-ui="version-name"] {
+    font-size: .8125rem;
+    line-height: 1.45;
+    font-weight: 500;
+    letter-spacing: 0;
+    white-space: normal;
+    text-wrap: balance;
+    color: #e4eef3;
+    overflow-wrap: anywhere;
+  }
+  [data-ui="version-description"] {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    font-size: .6875rem;
+    line-height: 1.45;
+    color: #9dafbc;
+    letter-spacing: .01em;
+  }
+  [data-ui="version"]:focus-within [data-ui="version-description"] {
+    -webkit-line-clamp: 3;
+  }
+  /* Selos pequenos forçados no Mobile */
+  [data-ui="version-badges"] {
+    gap: .2rem .3rem !important;
+    min-height: 1.1rem !important;
+    padding: 0 2rem .35rem 0 !important;
+    border-color: rgba(169, 201, 215, .12);
+  }
+  [data-ui="version-badges"] [data-ui="version-badge"] {
+    height: 1.05rem !important;
+    min-height: 1.05rem !important;
+    padding: 0 !important;
+    font-size: .58rem !important;
+  }
+  [data-ui="version-badges"] [data-ui="version-badge"] img {
+    height: .82rem !important;
+    max-width: 4.2rem !important;
+  }
+  [data-ui="version-badges"] img[src$="/dublado.png"] {
+    height: .88rem !important;
+  }
+  [data-ui="version"] > div.absolute > button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    color: #aec3ce;
+  }
+  [data-ui="version"][data-playing] {
+    border-color: rgba(235, 198, 112, .65);
+  }
+  [data-ui="version"]:focus-within {
+    border-color: #86e3cf;
+    background: linear-gradient(135deg, #19312f, #12262a);
+    box-shadow: 0 0 0 1px rgba(134, 227, 207, .6);
+  }
+}
