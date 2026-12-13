@@ -1,20 +1,56 @@
-/* AIOStreams · Cinema — lista de versões, TV, desktop e mobile */
-/* Somente apresentação. Mantém fontes, ordem e regras dos streams. */
+/* AIOStreams · Cinema Lite — lista de versões (TV, desktop e mobile)
+   Mesma paleta e mesma estrutura do original, só que mais leve de desenhar.
+   Somente apresentação. Mantém fontes, ordem e regras dos streams.
+
+   O que mudou (resumo):
+   - sem gradientes nem sombras com blur nos cards (cores sólidas)
+   - sem transição de box-shadow; foco é instantâneo na TV
+   - a descrição NÃO muda de tamanho ao focar (antes 2→3 linhas fazia a lista inteira "pular")
+   - selos: o "placa" é desenhado na própria <img>, sem :has() pesado
+   - tamanhos dos selos/textos viram variáveis (1 regra em vez de 4 cópias com !important) */
+
+/* ==========================================================================
+   Variáveis — valores padrão (desktop). Cada modo só troca os números.
+   ========================================================================== */
 [data-ui="dialog"][data-name="versions"] {
   --cinema-bg: #0b1014;
   --cinema-card: #111a20;
+  --cinema-card-hover: #15242a;
+  --cinema-card-focus: #17302e;
   --cinema-text: #edf4f4;
   --cinema-muted: #9eafb6;
   --cinema-accent: #86e3cf;
   --ring: var(--cinema-accent);
+
+  --ease: 0ms;            /* transição: 0 por padrão (TVs fracas) */
+  --clamp: 2;             /* linhas da descrição, FIXO (não muda no foco) */
+
+  --v-pad: .85rem 1.1rem;
+  --v-gap: 1rem;
+  --v-radius: .85rem;
+  --n-size: .94rem;       /* nome */
+  --n-lh: 1.5;
+  --d-size: .77rem;       /* descrição */
+  --d-lh: 1.48;
+
+  --b-gap: .4rem .55rem;  /* selos */
+  --b-h: 1.75rem;
+  --b-img: 1.45rem;       /* imagem de selo "solta" */
+  --b-plate-img: 1.15rem; /* imagem dentro da placa */
+  --b-plate-pad: .15rem .45rem;
+  --b-max: 9rem;
+
   border: 1px solid rgba(174, 212, 215, .16);
   border-radius: 1.3rem;
   background: var(--cinema-bg);
   color: var(--cinema-text);
-  box-shadow: 0 2rem 7rem rgba(0, 0, 0, .65), 0 0 0 1px rgba(255, 255, 255, .025);
+  box-shadow: 0 1.25rem 3.5rem rgba(0, 0, 0, .55);
   overflow: hidden;
 }
 
+/* ==========================================================================
+   Cabeçalho
+   ========================================================================== */
 [data-ui="dialog"][data-name="versions"] .UI-Modal__header {
   padding: 1rem 4rem .45rem 1.6rem;
 }
@@ -24,8 +60,7 @@
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -.025em;
-  text-wrap: balance;
-  text-shadow: 0 2px 18px rgba(0, 0, 0, .55);
+  /* sem text-shadow com blur nem text-wrap:balance (caros e quase invisíveis) */
 }
 
 [data-ui="dialog"][data-name="versions"] .UI-Modal__description {
@@ -39,7 +74,7 @@
   top: 1.2rem;
   right: 1.2rem;
   border-radius: 50%;
-  background: rgba(10, 18, 23, .65);
+  background: #0a1217;
   color: #d3e0e4;
 }
 
@@ -47,6 +82,8 @@
   opacity: .7;
 }
 
+/* Única máscara que sobrou: é estática, fica fora da lista rolável.
+   Se ainda houver lag ao ABRIR o diálogo, apague a linha "mask-image". */
 [data-ui="versions-banner"] img {
   opacity: .32;
   mask-image: linear-gradient(to bottom, #000, rgba(0, 0, 0, .5) 55%, transparent);
@@ -70,14 +107,14 @@
 
 [data-ui="versions-action"] {
   border: 1px solid rgba(188, 218, 224, .1);
-  background: rgba(13, 24, 30, .72);
+  background: #0d181e;
   color: #d6e5e8;
 }
 
 [data-ui="versions-filter"] {
   border-radius: .65rem;
   border-color: rgba(162, 197, 207, .14);
-  background: rgba(5, 13, 18, .75);
+  background: #050d12;
 }
 
 [data-ui="versions-filter"] input {
@@ -93,7 +130,7 @@
   padding-inline: .85rem;
   border: 1px solid rgba(183, 212, 221, .13);
   border-radius: .55rem;
-  background: rgba(14, 27, 34, .78);
+  background: #0e1b22;
   color: #becdd3;
   font-size: .8rem;
   font-weight: 600;
@@ -121,13 +158,17 @@
   outline-offset: 3px;
 }
 
+/* ==========================================================================
+   Lista e cards
+   ========================================================================== */
 [data-ui="versions-list"] {
   padding: 1rem 1.6rem 1.5rem;
   border-top: 1px solid rgba(164, 202, 211, .13);
-  background: linear-gradient(180deg, rgba(8, 16, 21, .98), rgba(9, 14, 19, .98));
+  background: #090f14;               /* sólido em vez de gradiente */
   scrollbar-width: thin;
   scrollbar-color: #44666b transparent;
   scroll-padding-block: 1rem;
+  overscroll-behavior: contain;      /* rolagem não "vaza" para a página */
 }
 
 [data-ui="versions-list"] > [data-ui="version"] + [data-ui="version"] {
@@ -136,11 +177,12 @@
 
 [data-ui="version"] {
   border: 1px solid rgba(161, 193, 205, .14);
-  border-radius: .85rem;
-  background: linear-gradient(110deg, #141e25, #11191f 75%);
-  box-shadow: 0 .2rem .7rem rgba(0, 0, 0, .14);
-  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+  border-radius: var(--v-radius);
+  background: var(--cinema-card);    /* sólido; sem box-shadow externo */
+  /* Só desenha cards perto da tela. Reserva altura para a barra de rolagem não pular. */
+  content-visibility: auto;
   contain-intrinsic-size: auto 10.5rem;
+  transition: background-color var(--ease), border-color var(--ease);
 }
 
 [data-ui="version"][data-playing] {
@@ -148,9 +190,9 @@
 }
 
 [data-ui="version-play"] {
-  gap: 1rem;
-  padding: .85rem 1.1rem;
-  border-radius: .8rem;
+  gap: var(--v-gap);
+  padding: var(--v-pad);
+  border-radius: calc(var(--v-radius) - .05rem);
   align-items: flex-start;
 }
 
@@ -175,7 +217,7 @@
   height: 2.4rem;
   margin-top: .05rem;
   border: 1px solid rgba(134, 227, 207, .19);
-  background: rgba(88, 168, 153, .1);
+  background: #15262a;
   color: #a7e5d7;
 }
 
@@ -186,92 +228,28 @@
 
 [data-ui="version-name"] {
   color: #e0e9ec;
-  font-size: .94rem;
+  font-size: var(--n-size);
   font-weight: 500;
   white-space: normal;
-  line-height: 1.5;
+  line-height: var(--n-lh);
   letter-spacing: .005em;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
-/* Descrição com 2 linhas por padrão (compatível com \n do formatador) */
+/* Descrição: altura FIXA. O \n do formatador vira quebra de linha (pre-line). */
 [data-ui="version-description"] {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: var(--clamp);
   overflow: hidden;
   white-space: pre-line;
   overflow-wrap: anywhere;
   color: #8fa3ad;
-  font-size: .77rem;
+  font-size: var(--d-size);
   font-weight: 400;
-  line-height: 1.48;
+  line-height: var(--d-lh);
   letter-spacing: .005em;
-}
-
-/* Selos (Padrão Desktop) */
-[data-ui="version-badges"] {
-  order: -1;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: .4rem .55rem;
-  min-height: 1.85rem;
-  padding: 0 0 .4rem;
-  margin: 0;
-  border-bottom: 1px solid rgba(164, 194, 204, .09);
-}
-
-[data-ui="version-badges"] > [data-ui="version-badge"] {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 1.75rem;
-  min-height: 1.75rem;
-  padding: .1rem .15rem;
-  font-size: .72rem;
-  line-height: 1;
-  border-radius: .32rem;
-}
-
-[data-ui="version-badges"] > [data-ui="version-badge"]:has(img) {
-  border-color: transparent;
-  background: transparent;
-}
-
-/* Efeito placa para todos os selos (Elite-Badges + Selos/imagens) */
-[data-ui="version-badges"] > [data-ui="version-badge"]:has(img[src*="Elite-Badges"]),
-[data-ui="version-badges"] > [data-ui="version-badge"]:has(img[src*="Selos/imagens"]) {
-  padding: .15rem .45rem !important;
-  border: 1px solid rgba(134, 227, 207, .38) !important;
-  border-radius: .32rem !important;
-  background: linear-gradient(180deg, #1b2d38 0%, #101b23 100%) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 1px 3px rgba(0, 0, 0, .4) !important;
-}
-
-/* Placa verde-esmeralda/dourada para os selos customizados (dublado, dublado2, etc.) */
-[data-ui="version-badges"] > [data-ui="version-badge"]:has(img[src*="Selos/imagens"]) {
-  border-color: rgba(74, 222, 128, .48) !important;
-  background: linear-gradient(180deg, #163024 0%, #0d1c15 100%) !important;
-}
-
-/* Placa dourada/âmbar para selos de áudio (Atmos, TrueHD, DTS, DD+, 5.1, 7.1) */
-[data-ui="version-badges"] > [data-ui="version-badge"]:has(img[src*="dolby_atmos"], img[src*="truehd"], img[src*="dts"], img[src*="dolby_digital"], img[src*="audio.png"]) {
-  border-color: rgba(235, 198, 112, .52) !important;
-  background: linear-gradient(180deg, #2d2618 0%, #19150d 100%) !important;
-}
-
-[data-ui="version-badges"] [data-ui="version-badge"] img {
-  width: auto !important;
-  height: 1.45rem !important;
-  max-height: none !important;
-  max-width: 9rem !important;
-  object-fit: contain;
-}
-
-/* Ajusta altura interna dos ícones dentro da placa para não encostar na borda */
-[data-ui="version-badges"] [data-ui="version-badge"] img[src*="Elite-Badges"],
-[data-ui="version-badges"] [data-ui="version-badge"] img[src*="Selos/imagens"] {
-  height: 1.15rem !important;
 }
 
 [data-ui="version-playing"] {
@@ -286,10 +264,11 @@
   color: #9fb5bf;
 }
 
+/* ---- Foco (controle remoto / teclado): só cor + anel INTERNO, sem blur ---- */
 [data-ui="version"]:focus-within {
   border-color: #86e3cf;
-  background: linear-gradient(110deg, #18332f, #13272c 72%, #142129);
-  box-shadow: 0 0 0 2px rgba(134, 227, 207, .75), 0 .45rem 1.4rem rgba(0, 0, 0, .25);
+  background: var(--cinema-card-focus);
+  box-shadow: inset 0 0 0 2px rgba(134, 227, 207, .75);
 }
 
 [data-ui="version-play"]:focus-visible {
@@ -308,12 +287,7 @@
 }
 
 [data-ui="version"]:focus-within [data-ui="version-description"] {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  white-space: pre-line;
   color: #b1c9cf;
-  overflow-wrap: anywhere;
 }
 
 [data-ui="version-action"]:focus-visible {
@@ -322,17 +296,14 @@
   background: rgba(134, 227, 207, .16);
 }
 
+/* ---- Mouse (desktop): cor mudando, sem mexer no tamanho ---- */
 @media (hover: hover) and (pointer: fine) {
+  [data-ui="dialog"][data-name="versions"] {
+    --ease: 120ms;
+  }
   [data-ui="version"]:hover {
     border-color: rgba(134, 227, 207, .45);
-    background: linear-gradient(110deg, #192b2e, #162128);
-  }
-  [data-ui="version"]:hover [data-ui="version-description"] {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    white-space: pre-line;
-    overflow-wrap: anywhere;
+    background: var(--cinema-card-hover);
   }
   [data-ui="version"]:hover [data-ui="version-play-icon"] {
     background: #a4eadc;
@@ -340,52 +311,102 @@
   }
 }
 
+/* TV nunca anima, mesmo que o navegador diga que tem mouse */
+[data-tv] [data-ui="dialog"][data-name="versions"] {
+  --ease: 0ms;
+}
+
 /* ==========================================================================
-   MODO TV: Selos grandes (somente em telas grandes >= 1025px com [data-tv])
+   Selos
+   ========================================================================== */
+[data-ui="version-badges"] {
+  order: -1;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--b-gap);
+  min-height: var(--b-h);
+  padding: 0 0 .4rem;
+  margin: 0;
+  border-bottom: 1px solid rgba(164, 194, 204, .09);
+}
+
+[data-ui="version-badges"] > [data-ui="version-badge"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--b-h);
+  min-height: var(--b-h);
+  padding: 0;
+  font-size: .72rem;
+  line-height: 1;
+  border-radius: .32rem;
+}
+
+/* Selo com imagem: o quadro do app some (a "placa" é desenhada na <img> abaixo).
+   Navegadores sem :has() (TVs antigas) ignoram esta regra e só mantêm o quadro padrão. */
+[data-ui="version-badges"] > [data-ui="version-badge"]:has(> img) {
+  border-color: transparent;
+  background: transparent;
+}
+
+[data-ui="version-badges"] [data-ui="version-badge"] img {
+  width: auto;
+  height: var(--b-img);
+  max-height: none;
+  max-width: var(--b-max);
+  object-fit: contain;
+}
+
+/* Placa: desenhada direto na imagem (não precisa de :has com busca em src) */
+[data-ui="version-badges"] [data-ui="version-badge"] img[src*="Elite-Badges"],
+[data-ui="version-badges"] [data-ui="version-badge"] img[src*="Selos/imagens"] {
+  box-sizing: content-box;
+  height: var(--b-plate-img);
+  padding: var(--b-plate-pad);
+  border: 1px solid rgba(134, 227, 207, .38);
+  border-radius: .32rem;
+  background: #172733;
+}
+
+/* Verde: selos customizados (dublado etc.) */
+[data-ui="version-badges"] [data-ui="version-badge"] img[src*="Selos/imagens"] {
+  border-color: rgba(74, 222, 128, .48);
+  background: #12281d;
+}
+
+/* Âmbar: áudio (Atmos, TrueHD, DTS, DD, DD+) */
+[data-ui="version-badges"] [data-ui="version-badge"] img[src*="dolby_atmos"],
+[data-ui="version-badges"] [data-ui="version-badge"] img[src*="truehd"],
+[data-ui="version-badges"] [data-ui="version-badge"] img[src*="dts"],
+[data-ui="version-badges"] [data-ui="version-badge"] img[src*="dolby_digital"],
+[data-ui="version-badges"] [data-ui="version-badge"] img[src*="audio.png"] {
+  border-color: rgba(235, 198, 112, .52);
+  background: #261f12;
+}
+
+/* ==========================================================================
+   MODO TV (>= 1025px com [data-tv]): tudo um pouco maior
    ========================================================================== */
 @media (min-width: 1025px) {
+  [data-tv] [data-ui="dialog"][data-name="versions"] {
+    --clamp: 3;               /* nome do arquivo cabe inteiro; fixo, não pula */
+    --v-pad: .85rem 1.15rem;
+    --n-size: .96rem;
+    --d-size: .82rem;
+    --d-lh: 1.5;
+    --b-gap: .5rem .75rem;
+    --b-h: 2.2rem;
+    --b-img: 1.95rem;
+    --b-plate-img: 1.55rem;
+    --b-plate-pad: .2rem .55rem;
+    --b-max: 12rem;
+    box-shadow: none;         /* ocupa a tela toda; sombra gigante só custa */
+  }
   [data-tv] [data-ui="versions-list"] {
     padding-top: .8rem;
   }
-  [data-tv] [data-ui="version-play"] {
-    padding: .85rem 1.15rem;
-  }
-  [data-tv] [data-ui="version-name"] {
-    font-size: .96rem;
-    line-height: 1.5;
-  }
-  [data-tv] [data-ui="version-description"] {
-    font-size: .82rem;
-    line-height: 1.5;
-    -webkit-line-clamp: 2;
-  }
-  [data-tv] [data-ui="version"]:focus-within [data-ui="version-description"] {
-    -webkit-line-clamp: 3;
-  }
   [data-tv] [data-ui="version-play-icon"] {
     display: flex;
-  }
-  [data-tv] [data-ui="version-badges"] {
-    gap: .5rem .75rem !important;
-    min-height: 2.3rem !important;
-    padding-bottom: .45rem !important;
-  }
-  [data-tv] [data-ui="version-badges"] [data-ui="version-badge"] {
-    height: 2.2rem !important;
-    min-height: 2.2rem !important;
-    padding: .1rem .2rem !important;
-  }
-  [data-tv] [data-ui="version-badges"] [data-ui="version-badge"]:has(img[src*="Elite-Badges"]),
-  [data-tv] [data-ui="version-badges"] [data-ui="version-badge"]:has(img[src*="Selos/imagens"]) {
-    padding: .2rem .55rem !important;
-  }
-  [data-tv] [data-ui="version-badges"] [data-ui="version-badge"] img {
-    height: 1.95rem !important;
-    max-width: 12rem !important;
-  }
-  [data-tv] [data-ui="version-badges"] [data-ui="version-badge"] img[src*="Elite-Badges"],
-  [data-tv] [data-ui="version-badges"] [data-ui="version-badge"] img[src*="Selos/imagens"] {
-    height: 1.55rem !important;
   }
   [data-tv] [data-ui="versions-quick-filter"] {
     min-height: 2.25rem;
@@ -393,15 +414,22 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  [data-ui="version"] {
-    transition: none;
-  }
-}
-
-/* Painel lateral nativo: sem alterar dimensões ou posicionamento. */
+/* ==========================================================================
+   Painel lateral nativo (data-side="right")
+   ========================================================================== */
 [data-ui="dialog"][data-name="versions"][data-side="right"] {
+  --v-pad: .8rem;
+  --n-size: .875rem;
+  --n-lh: 1.4;
+  --d-size: .75rem;
+  --b-gap: .25rem .35rem;
+  --b-h: 1.15rem;
+  --b-img: .9rem;
+  --b-plate-img: .72rem;
+  --b-plate-pad: .08rem .28rem;
+  --b-max: 4.8rem;
   border-radius: var(--radius);
+  box-shadow: none;
 }
 
 [data-ui="dialog"][data-name="versions"][data-side="right"] [data-ui="versions-header"] {
@@ -412,61 +440,40 @@
   padding: .75rem .75rem 1.25rem;
 }
 
-[data-ui="dialog"][data-name="versions"][data-side="right"] [data-ui="version-play"] {
-  padding: .8rem;
-}
-
 [data-ui="dialog"][data-name="versions"][data-side="right"] [data-ui="version-play-icon"] {
   display: none;
 }
 
 [data-ui="dialog"][data-name="versions"][data-side="right"] [data-ui="version-name"] {
   white-space: pre-line;
-  font-size: .875rem;
-  line-height: 1.4;
-}
-
-[data-ui="dialog"][data-name="versions"][data-side="right"] [data-ui="version-description"] {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-  font-size: .75rem;
 }
 
 [data-ui="dialog"][data-name="versions"][data-side="right"] [data-ui="version-badges"] {
-  gap: .25rem .35rem !important;
   padding-inline-end: 1.6rem;
 }
 
-[data-ui="dialog"][data-name="versions"][data-side="right"] [data-ui="version-badge"] {
-  height: 1.15rem !important;
-  min-height: 1.15rem !important;
-}
-
-[data-ui="dialog"][data-name="versions"][data-side="right"] [data-ui="version-badge"]:has(img[src*="Elite-Badges"]),
-[data-ui="dialog"][data-name="versions"][data-side="right"] [data-ui="version-badge"]:has(img[src*="Selos/imagens"]) {
-  padding: .08rem .28rem !important;
-}
-
-[data-ui="dialog"][data-name="versions"][data-side="right"] [data-ui="version-badge"] img {
-  height: .9rem !important;
-  max-width: 4.8rem !important;
-}
-
-[data-ui="dialog"][data-name="versions"][data-side="right"] [data-ui="version-badge"] img[src*="Elite-Badges"],
-[data-ui="dialog"][data-name="versions"][data-side="right"] [data-ui="version-badge"] img[src*="Selos/imagens"] {
-  height: .72rem !important;
-}
-
 /* ==========================================================================
-   MODO MOBILE / TABLET (até 1024px, com ou sem [data-tv]): Selos pequenos
+   MOBILE / TABLET (até 1024px, com ou sem [data-tv])
    ========================================================================== */
 @media (max-width: 1024px) {
   [data-ui="dialog"][data-name="versions"] {
     --cinema-muted: #a5b7c0;
+    --clamp: 2;
+    --v-pad: .8rem;
+    --v-gap: .65rem;
+    --v-radius: 1rem;
+    --n-size: .8125rem;
+    --n-lh: 1.45;
+    --d-size: .6875rem;
+    --d-lh: 1.45;
+    --b-gap: .2rem .3rem;
+    --b-h: 1.05rem;
+    --b-img: .82rem;
+    --b-plate-img: .66rem;
+    --b-plate-pad: .08rem .28rem;
+    --b-max: 4.2rem;
     border-color: rgba(159, 204, 211, .16);
+    box-shadow: none;
   }
   [data-ui="dialog"][data-name="versions"] .UI-Modal__header {
     padding: calc(.65rem + env(safe-area-inset-top)) 3.5rem .4rem 1rem;
@@ -474,8 +481,6 @@
   [data-ui="dialog"][data-name="versions"] .UI-Modal__title {
     font-size: 1.25rem;
     line-height: 1.2;
-    letter-spacing: -.025em;
-    text-wrap: pretty;
   }
   [data-ui="dialog"][data-name="versions"] .UI-Modal__description {
     margin-top: .2rem;
@@ -515,7 +520,7 @@
     min-height: 2.75rem;
     border-radius: .8rem;
     border-color: rgba(165, 205, 214, .2);
-    background: rgba(5, 13, 18, .88);
+    background: #050d12;
   }
   [data-ui="versions-filter"] input {
     font-size: .875rem;
@@ -544,73 +549,30 @@
     scroll-padding-block: .75rem;
     background: #0a1117;
   }
-  [data-ui="versions-list"] > [data-ui="version"] + [data-ui="version"] {
-    margin-top: .65rem;
-  }
   [data-ui="version"] {
-    border-radius: 1rem;
     border-color: rgba(152, 190, 204, .17);
-    background: linear-gradient(135deg, #17232c, #101a22);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .025), 0 3px 12px rgba(0, 0, 0, .15);
+    background: #131e26;
     contain-intrinsic-size: auto 9.5rem;
   }
-  [data-ui="version-play"] {
-    padding: .8rem;
-    gap: .65rem;
-    border-radius: .95rem;
-  }
-  [data-ui="version-play"] > span:last-child {
-    gap: .4rem;
+  [data-ui="version"]:focus-within {
+    background: #162a2b;
+    box-shadow: inset 0 0 0 1px rgba(134, 227, 207, .6);
   }
   [data-ui="version-name"] {
-    font-size: .8125rem;
-    line-height: 1.45;
     font-weight: 500;
     letter-spacing: 0;
-    white-space: normal;
-    text-wrap: balance;
     color: #e4eef3;
-    overflow-wrap: anywhere;
   }
   [data-ui="version-description"] {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    white-space: pre-line;
-    overflow-wrap: anywhere;
-    font-size: .6875rem;
-    line-height: 1.45;
     color: #9dafbc;
     letter-spacing: .01em;
   }
-  [data-ui="version"]:focus-within [data-ui="version-description"] {
-    -webkit-line-clamp: 3;
-  }
-  /* Selos pequenos forçados no Mobile */
   [data-ui="version-badges"] {
-    gap: .2rem .3rem !important;
-    min-height: 1.1rem !important;
-    padding: 0 2rem .35rem 0 !important;
+    padding: 0 2rem .35rem 0;
     border-color: rgba(169, 201, 215, .12);
   }
   [data-ui="version-badges"] [data-ui="version-badge"] {
-    height: 1.05rem !important;
-    min-height: 1.05rem !important;
-    padding: 0 !important;
-    font-size: .58rem !important;
-  }
-  [data-ui="version-badges"] [data-ui="version-badge"]:has(img[src*="Elite-Badges"]),
-  [data-ui="version-badges"] [data-ui="version-badge"]:has(img[src*="Selos/imagens"]) {
-    padding: .08rem .28rem !important;
-    border-radius: .22rem !important;
-  }
-  [data-ui="version-badges"] [data-ui="version-badge"] img {
-    height: .82rem !important;
-    max-width: 4.2rem !important;
-  }
-  [data-ui="version-badges"] [data-ui="version-badge"] img[src*="Elite-Badges"],
-  [data-ui="version-badges"] [data-ui="version-badge"] img[src*="Selos/imagens"] {
-    height: .66rem !important;
+    font-size: .58rem;
   }
   [data-ui="version"] > div.absolute > button {
     min-width: 2.75rem;
@@ -620,9 +582,28 @@
   [data-ui="version"][data-playing] {
     border-color: rgba(235, 198, 112, .65);
   }
-  [data-ui="version"]:focus-within {
-    border-color: #86e3cf;
-    background: linear-gradient(135deg, #19312f, #12262a);
-    box-shadow: 0 0 0 1px rgba(134, 227, 207, .6);
+}
+
+/* O painel lateral vence o mobile também (mesma ordem de prioridade do original) */
+@media (max-width: 1024px) {
+  [data-ui="dialog"][data-name="versions"][data-side="right"] {
+    --v-pad: .8rem;
+    --n-size: .875rem;
+    --n-lh: 1.4;
+    --d-size: .75rem;
+    --b-gap: .25rem .35rem;
+    --b-h: 1.15rem;
+    --b-img: .9rem;
+    --b-plate-img: .72rem;
+    --b-max: 4.8rem;
+  }
+  [data-ui="dialog"][data-name="versions"][data-side="right"] [data-ui="version-badges"] {
+    padding: 0 1.6rem .35rem 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-ui="version"] {
+    transition: none;
   }
 }
