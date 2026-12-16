@@ -1311,7 +1311,7 @@
       "tagStyle": "filled"
     },
     {
-      "id": "hdr10",
+      "id": "hdr10-plus",
       "name": "HDR10+",
       "groupId": "hdr",
       "imageURL": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/hdr10plus-white.png?v=4",
@@ -2895,4 +2895,4 @@
       "tagStyle": "filled"
     }
   ]
-}
+    }
