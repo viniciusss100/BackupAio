@@ -33,12 +33,12 @@
   --d-size: .77rem;       /* descrição */
   --d-lh: 1.48;
 
-  --b-gap: .4rem .55rem;  /* selos */
-  --b-h: 1.75rem;
-  --b-img: 1.45rem;       /* imagem de selo "solta" */
-  --b-plate-img: 1.15rem; /* imagem dentro da placa */
-  --b-plate-pad: .15rem .45rem;
-  --b-max: 9rem;
+  --b-gap: .3rem .4rem;  /* selos */
+  --b-h: 1.5rem;
+  --b-img: 1.2rem;       /* imagem de selo "solta" */
+  --b-plate-img: .95rem; /* imagem dentro da placa */
+  --b-plate-pad: .12rem .35rem;
+  --b-max: 7.5rem;
 
   border: 1px solid rgba(174, 212, 215, .16);
   border-radius: 1.3rem;
@@ -85,8 +85,7 @@
 /* Única máscara que sobrou: é estática, fica fora da lista rolável.
    Se ainda houver lag ao ABRIR o diálogo, apague a linha "mask-image". */
 [data-ui="versions-banner"] img {
-  opacity: .32;
-  mask-image: linear-gradient(to bottom, #000, rgba(0, 0, 0, .5) 55%, transparent);
+  opacity: .28;
 }
 
 [data-ui="versions-header"] {
@@ -182,7 +181,7 @@
   /* Só desenha cards perto da tela. Reserva altura para a barra de rolagem não pular. */
   content-visibility: auto;
   contain-intrinsic-size: auto 10.5rem;
-  transition: background-color var(--ease), border-color var(--ease);
+  transition: none;
 }
 
 [data-ui="version"][data-playing] {
@@ -389,17 +388,18 @@
    ========================================================================== */
 @media (min-width: 1025px) {
   [data-tv] [data-ui="dialog"][data-name="versions"] {
-    --clamp: 3;               /* nome do arquivo cabe inteiro; fixo, não pula */
-    --v-pad: .85rem 1.15rem;
-    --n-size: .96rem;
-    --d-size: .82rem;
-    --d-lh: 1.5;
-    --b-gap: .5rem .75rem;
-    --b-h: 2.2rem;
-    --b-img: 1.95rem;
-    --b-plate-img: 1.55rem;
-    --b-plate-pad: .2rem .55rem;
-    --b-max: 12rem;
+    --clamp: 2;
+    --v-pad: .7rem .9rem;
+    --v-gap: .7rem;
+    --n-size: .9rem;
+    --d-size: .74rem;
+    --d-lh: 1.42;
+    --b-gap: .25rem .35rem;
+    --b-h: 1.45rem;
+    --b-img: 1.12rem;
+    --b-plate-img: .9rem;
+    --b-plate-pad: .1rem .3rem;
+    --b-max: 7rem;
     box-shadow: none;         /* ocupa a tela toda; sombra gigante só custa */
   }
   [data-tv] [data-ui="versions-list"] {
@@ -411,6 +411,33 @@
   [data-tv] [data-ui="versions-quick-filter"] {
     min-height: 2.25rem;
     font-size: .85rem;
+  }
+}
+
+
+/* Ajustes específicos para Android TV de baixo desempenho */
+@media (min-width: 1025px) {
+  [data-tv] [data-ui="dialog"][data-name="versions"] {
+    box-shadow: none;
+    --ease: 0ms;
+  }
+
+  [data-tv] [data-ui="version"] {
+    transition: none;
+    content-visibility: visible;
+    contain: none;
+  }
+
+  [data-tv] [data-ui="version"]:focus-within {
+    box-shadow: inset 0 0 0 1px #86e3cf;
+  }
+
+  [data-tv] [data-ui="versions-list"] {
+    overscroll-behavior: auto;
+  }
+
+  [data-tv] [data-ui="version-badges"] {
+    min-height: 0;
   }
 }
 
