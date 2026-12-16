@@ -364,13 +364,13 @@
   padding: var(--b-plate-pad);
   border: 1px solid rgba(134, 227, 207, .38);
   border-radius: .32rem;
-  background: #172733;
+  background: #1a3038;
 }
 
 /* Verde: selos customizados (dublado etc.) */
 [data-ui="version-badges"] [data-ui="version-badge"] img[src*="Selos/imagens"] {
   border-color: rgba(74, 222, 128, .48);
-  background: #12281d;
+  background: #153323;
 }
 
 /* Âmbar: áudio (Atmos, TrueHD, DTS, DD, DD+) */
@@ -380,7 +380,7 @@
 [data-ui="version-badges"] [data-ui="version-badge"] img[src*="dolby_digital"],
 [data-ui="version-badges"] [data-ui="version-badge"] img[src*="audio.png"] {
   border-color: rgba(235, 198, 112, .52);
-  background: #261f12;
+  background: #302719;
 }
 
 /* ==========================================================================
@@ -388,22 +388,48 @@
    ========================================================================== */
 @media (min-width: 1025px) {
   [data-tv] [data-ui="dialog"][data-name="versions"] {
+    /* Fundo em azul-petróleo: combina com os selos verdes e âmbar. */
+    --cinema-bg: #0d171a;
+    --cinema-card: #142328;
+    --cinema-card-hover: #1a2e31;
+    --cinema-card-focus: #1b3532;
+    --cinema-accent: #91e6d2;
     --clamp: 2;
     --v-pad: .7rem .9rem;
     --v-gap: .7rem;
     --n-size: .9rem;
     --d-size: .74rem;
     --d-lh: 1.42;
-    --b-gap: .25rem .35rem;
-    --b-h: 1.45rem;
-    --b-img: 1.12rem;
-    --b-plate-img: .9rem;
-    --b-plate-pad: .1rem .3rem;
-    --b-max: 7rem;
-    box-shadow: none;         /* ocupa a tela toda; sombra gigante só custa */
+    /* Selos um pouco maiores somente em TVs. */
+    --b-gap: .3rem .4rem;
+    --b-h: 1.6rem;
+    --b-img: 1.28rem;
+    --b-plate-img: 1.02rem;
+    --b-plate-pad: .12rem .34rem;
+    --b-max: 8rem;
+    border-color: rgba(145, 210, 202, .2);
+    box-shadow: none;
   }
   [data-tv] [data-ui="versions-list"] {
     padding-top: .8rem;
+    background: #0b1519;
+  }
+  [data-tv] [data-ui="version"] {
+    background: #142328;
+    border-color: rgba(145, 190, 190, .17);
+  }
+  [data-tv] [data-ui="version"]:focus-within {
+    background: #1b3532;
+    border-color: #91e6d2;
+  }
+  [data-tv] [data-ui="versions-action"],
+  [data-tv] [data-ui="versions-filter"] {
+    background: #101f24;
+    border-color: rgba(145, 190, 190, .2);
+  }
+  [data-tv] [data-ui="versions-quick-filter"] {
+    background: #17292e;
+    border-color: rgba(145, 190, 190, .2);
   }
   [data-tv] [data-ui="version-play-icon"] {
     display: flex;
