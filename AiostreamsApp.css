@@ -441,31 +441,6 @@
 }
 
 
-/* Ajustes específicos para Android TV de baixo desempenho */
-@media (min-width: 1025px) {
-  [data-tv] [data-ui="dialog"][data-name="versions"] {
-    box-shadow: none;
-    --ease: 0ms;
-  }
-
-  [data-tv] [data-ui="version"] {
-    transition: none;
-    content-visibility: visible;
-    contain: none;
-  }
-
-  [data-tv] [data-ui="version"]:focus-within {
-    box-shadow: inset 0 0 0 1px #86e3cf;
-  }
-
-  [data-tv] [data-ui="versions-list"] {
-    overscroll-behavior: auto;
-  }
-
-  [data-tv] [data-ui="version-badges"] {
-    min-height: 0;
-  }
-}
 
 /* ==========================================================================
    Painel lateral nativo (data-side="right")
@@ -658,5 +633,67 @@
 @media (prefers-reduced-motion: reduce) {
   [data-ui="version"] {
     transition: none;
+  }
+}
+
+
+/* ==========================================================================
+   ANDROID TV — navegação e renderização mais rápidas
+   Prioriza resposta imediata ao controle remoto em aparelhos modestos.
+   ========================================================================== */
+@media (min-width: 1025px) {
+  [data-tv] [data-ui="dialog"][data-name="versions"],
+  [data-tv] [data-ui="dialog"][data-name="versions"] * ,
+  [data-tv] [data-ui="dialog"][data-name="versions"] *::before,
+  [data-tv] [data-ui="dialog"][data-name="versions"] *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  [data-tv] [data-ui="versions-list"] {
+    scroll-behavior: auto !important;
+    scroll-snap-type: none;
+    overscroll-behavior: contain;
+  }
+
+  /* Renderiza prioritariamente os cards visíveis e os próximos da lista. */
+  [data-tv] [data-ui="version"] {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 9.5rem;
+    contain: layout paint style;
+    transition: none !important;
+    box-shadow: none !important;
+  }
+
+  /* Foco sem sombra interna: só altera cores e borda. */
+  [data-tv] [data-ui="version"]:focus-within {
+    border-color: #91e6d2;
+    background: #1b3532;
+    box-shadow: none !important;
+    outline: none;
+  }
+
+  [data-tv] [data-ui="version-play"]:focus-visible {
+    outline: none;
+    box-shadow: none !important;
+  }
+
+  /* Evita filtros e sombras custosos em controles e elementos da lista. */
+  [data-tv] [data-ui="version-badges"],
+  [data-tv] [data-ui="version-badge"],
+  [data-tv] [data-ui="version-badge"] img,
+  [data-tv] [data-ui="version-play-icon"],
+  [data-tv] [data-ui="version-action"] {
+    filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+
+  /* Não anima nem amplia o card ao receber foco/hover. */
+  [data-tv] [data-ui="version"]:hover,
+  [data-tv] [data-ui="version"]:focus-within {
+    transform: none !important;
   }
 }
