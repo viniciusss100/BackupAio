@@ -1,0 +1,6 @@
+[
+  {
+    "expression": "merge(language(streams, 'Portuguese', 'Portuguese (Brazil)'), audioTrack(streams, 'lang~Portuguese|Português|pt-BR|pt-PT|por|pt'))",
+    "enabled": true
+  }
+]
