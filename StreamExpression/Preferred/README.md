@@ -73,19 +73,21 @@ grossos que não separam dublados entre si.
 desta escala usava bônus de até 2.000.000 e eles eram rejeitados/zerados
 na importação — foi o que o print de 2026-12-21 01:12 mostrou (scores só
 de qualidade, 85–102 mil, nenhum bônus). A escala atual cabe com folga:
-degraus de idioma de 100.000 e **qualidade reescalada ÷4** (V10–V100
-viram 2.500–25.000; bônus/penalidades idem). A amplitude total da
-qualidade fica ≈ -21.250 (LQ -12.500 + upscale -8.750) a +26.575
-(V100 25.000 + T1/DV/lossless/Atmos/cache/SeaDex), ou seja ~47.825 —
-menor que o degrau de 100.000, então nenhum salto de qualidade
-atravessa um nível de idioma (margem > 52.000 entre níveis adjacentes
-no pior caso). Score individual máximo 800.000 e total teórico máximo
-≈ 826.575, ambos abaixo do teto. Resultado: qualquer áudio PT, mesmo
-720p, vence qualquer não-PT 2160p Remux; legenda PT fica acima de
-sem-PT e abaixo de qualquer áudio PT; dentro do mesmo nível de
-evidência, quem decide é a qualidade (2160p DV > 2160p > 1080p, cache
-+125 só desempata). `scripts/validate.mjs` reprova qualquer score
-individual fora de ±1.000.000.
+degraus de idioma de 100.000 e **qualidade na hierarquia de vídeo do
+trash-guides-ptbr** (tabela na seção da atualização abaixo; degraus de
+8.000–30.000 espaçados de 2.000). A amplitude total da qualidade fica
+≈ -21.750 (fonte desconhecida 2.000 + LQ -12.500 + upscale -11.250) a
++31.575 (UHD Remux 30.000 + T1/DV/lossless/Atmos/cache/SeaDex), ou
+seja ~53.325 — menor que o degrau de 100.000, então nenhum salto de
+qualidade atravessa um nível de idioma (margem > 46.000 entre níveis
+adjacentes no pior caso). Score individual máximo 800.000 e total
+teórico máximo ≈ 831.575, ambos abaixo do teto. Resultado: qualquer
+áudio PT, mesmo 720p, vence qualquer não-PT 2160p Remux; legenda PT
+fica acima de sem-PT e abaixo de qualquer áudio PT; dentro do mesmo
+nível de evidência, quem decide é a hierarquia de vídeo dele (FHD
+Remux acima de UHD BluRay/WEB; cache +125 só desempata).
+`scripts/validate.mjs` reprova qualquer score individual fora de
+±1.000.000.
 
 As categorias são **mutuamente exclusivas** (um bônus de idioma só por
 stream, o de maior nível aplicável): cada uma nega todas as de
@@ -101,8 +103,8 @@ não deve ser reordenado. Foi esse o bug do print de 2026-12-21 01:28
 (A Odisseia): legenda confirmada/forçada estavam antes de
 possível/provável, o `negate` delas nunca disparava, e streams
 provável+legenda somavam 600.000 + 500.000 + qualidade = **1.123.025**
-— acima do teto de 1.000.000 e dos verificados (~826 mil) em score
-bruto. Pós-fix, esses itens ficam em ≈ 623 mil (um bônus só), abaixo
+— acima do teto de 1.000.000 e dos verificados em score bruto.
+Pós-fix, esses itens ficam em ≈ 624 mil (um bônus só), abaixo
 de qualquer verificado. `testar.mjs` reprova ordem errada e qualquer
 `rseMatched` apontando para categoria abaixo na lista.
 
@@ -150,14 +152,45 @@ pela penalidade LQ (-12.500) e os grupos premium US pelos padrões
   lista atual com os 448 grupos BR dele, em slug minúsculo).
 - **Refino de qualidade** seguindo a hierarquia dele (DV > HDR10+ >
   HDR; Atmos e grupo premium US com peso maior que desempate puro):
-  HDR10 200 → 175, Atmos 38 → 75, grupo premium 25 → 100. Amplitude
-  da qualidade ≈ -21.250..+26.575 (~47.825), ainda menor que o degrau
-  de idioma de 100.000; total teórico máximo ≈ 826.575 < 1.000.000.
+  HDR10 200 → 175, Atmos 38 → 75, grupo premium 25 → 100.
+- **Hierarquia de vídeo dele, adotada** (decisão de Ethan em
+  2026-12-21; antes era proposta não aplicada). Scores dele no perfil
+  4K/HDR × degraus daqui, dentro do mesmo nível de idioma:
 
-Descartado/proposto (não aplicado): hierarquia de vídeo dele põe
-FHD Remux acima de UHD BluRay/WEB — aqui 2160p continua acima de
-1080p dentro do mesmo nível de idioma (decisão de gosto, fica como
-proposta); penalidade dura para DV sem fallback HDR e HDR dinâmico
+  | Degrau | trash-guides-ptbr | aqui |
+  | --- | ---: | ---: |
+  | UHD Remux | +7.000 | 30.000 |
+  | FHD Remux | +6.750 | 28.000 |
+  | UHD BluRay (encode) | +4.000 | 24.000 |
+  | FHD BluRay (encode) | +3.500 | 22.000 |
+  | UHD WEB-DL (UHD Web) | +3.000 | 20.000 |
+  | UHD WEBRip | (Web) | 18.000 |
+  | FHD WEB-DL (FHD Web) | +2.500 | 16.000 |
+  | FHD WEBRip | (Web) | 14.000 |
+  | HD BluRay ou Remux | +2.250/+2.000 | 12.000 |
+  | HD WEB-DL (HD Web) | +1.750 | 10.000 |
+  | HD WEBRip | (Web) | 8.000 |
+
+  Ou seja: **FHD Remux acima de UHD BluRay e de UHD WEB** dentro do
+  mesmo nível de idioma. WEBRip fica logo abaixo do WEB-DL da mesma
+  resolução (ele não separa os dois no score de Web) e HD BluRay/Remux
+  seguem numa categoria só, como antes. Espaçamento de 2.000 entre
+  degraus: os bônus secundários somam no máximo 1.575 (T1 750 + DV
+  250 + lossless 200 + Atmos 75 + SeaDex 75 + premium 100 + cache
+  125), então nenhum bônus inverte um degrau adjacente. Fonte não
+  classificada empata com o WEB-DL da resolução abaixo (UHD sem fonte
+  = FHD WEB-DL 16.000; QHD = 12.000; FHD sem fonte = HD WEB-DL
+  10.000; HD sem fonte 6.000; SD 4.000; desconhecida 2.000): bônus
+  reais desempatam sem promover acima do degrau seguinte. Penalidades
+  seguem rebaixando de verdade: LQ -12.500 (UHD Remux LQ cai abaixo de
+  UHD WEB-DL limpo) e upscale/AI -11.250 (ajustado de -8.750 para o
+  UHD Remux upscale continuar caindo abaixo do UHD WEB-DL). Amplitude
+  da qualidade ≈ -21.750..+31.575 (~53.325), menor que o degrau de
+  idioma de 100.000; total teórico máximo ≈ 831.575 < 1.000.000. As
+  categorias de qualidade perderam o prefixo `V*` (a numeração antiga
+  não refletia mais a ordem) — reimporte o ranked substituindo.
+
+Descartado (não aplicado): penalidade dura para DV sem fallback HDR e HDR dinâmico
 gerado (-100.000 lá) não tem detecção confiável via SEL/filename;
 expandir as keywords `dual-<grupo>` de 143 para os 448 grupos
 inflaria as expressões (há limite global de caracteres no
@@ -188,12 +221,14 @@ node scripts/validate.mjs
 `testar.mjs` ordena **só por score** (sem tier na conta): 9 casos base
 (incl. dublado 720p acima de original 2160p Remux e só-legendado entre
 dublado e sem-PT) e os screenshots reais de 2026-12-21 — os 5
-DUAL ordenando 2160p DV (621.638) > 2160p (621.388) > 1080p em
-cache (616.513), o DUAL-BiOMA no topo acima de playWEB/CAKES
-2160p sem PT mesmo com bitrate menor, e o filme Homem-Aranha
-(Remux DUAL-Rick.SD no topo; DUAL-Marotinhos e MULTI-Ben.The.Men,
-que não casavam nenhuma categoria pelo filename, agora casam
-provável/possível e o MULTI fica abaixo de todos os DUAL).
+DUAL ordenando 2160p DV (620.425) > 2160p (620.175) > 1080p em
+cache (616.300), o DUAL-BiOMA no topo acima de playWEB/CAKES
+2160p sem PT mesmo com bitrate menor, o filme Homem-Aranha
+(Remux DUAL-Rick.SD 630.325 no topo, FHD Remux Dual-ByJames 628.075
+em 2º pela hierarquia de vídeo, MULTI-Ben.The.Men abaixo de todos os
+DUAL) e os casos da hierarquia trash (FHD Remux dublado 628.000 >
+UHD BluRay dublado 624.000 > UHD WEB-DL dublado 620.000; dublado FHD
+Remux acima de legendado UHD Remux 530.000 pelo degrau de idioma).
 Limitação: é simulação da lógica das categorias, não o motor SEL do
 AIOStreams; a validação real é importar e conferir a lista.
 
@@ -206,8 +241,8 @@ formatter de diagnóstico `Formatador/Teste/formatador-diagnostico.json`
 no nome). Ele mostra por stream:
 
 - `{stream.seScore}` — score total. Dublado possível/provável ≈
-  **621 mil**; verificado ≈ 826 mil; legenda confirmada ≈ 521 mil;
-  sem evidência PT ≤ ~27 mil. Score na casa das dezenas de milhar num
+  **620 mil** (UHD WEB-DL) a 628 mil (FHD Remux); verificado ≈ 830
+  mil; legenda confirmada ≈ 520 mil; sem evidência PT ≤ ~32 mil. Score na casa das dezenas de milhar num
   DUAL = bônus de idioma não atuando (ranked antigo/não
   importado/desativado, ou bônus acima do teto de 1.000.000 rejeitado).
 - `{stream.seMatched}` — tier preferred casado (`Audio PT`,
@@ -224,7 +259,7 @@ no nome). Ele mostra por stream:
   se o stream caiu em `Audio PT verificado na faixa` (metadado de faixa
   PT do indexador, invisível no filename) ou só em `Possivel audio PT`.
 
-Leitura: se o `seScore` dos DUAL estiver ~621 mil e mesmo assim a ordem
+Leitura: se o `seScore` dos DUAL estiver ~620 mil e mesmo assim a ordem
 não seguir o score, o critério acima dele no Sorting está decidindo —
 confira **Global, Movies e Series** (filme usa o override Movies, que
 pode ter ficado com Stream Expressions acima do score mesmo com o
@@ -240,13 +275,13 @@ Rick.SD 101950, C76 86550, Highvoltage 86350, Marotinhos 86350, RiPER
 BiOMA 86550. Leitura definitiva, duas coisas ao mesmo tempo:
 
 1. **Nenhum bônus de idioma atuando**: dublados deveriam estar em
-   ~621 mil, não em 85–102 mil. Causa confirmada: o AIOStreams limita
+   ~620 mil, não em 85–102 mil. Causa confirmada: o AIOStreams limita
    o score de cada expressão ranked a **±1.000.000**
    (`schemas.ts`: `z.number().min(-1_000_000).max(1_000_000)`), e os
    bônus da primeira escala (1.250.000–2.000.000) eram
    rejeitados/zerados na importação. A escala foi reescalada (degraus
-   de 100.000, qualidade ÷4 — ver tabela acima); reimporte o conjunto
-   novo substituindo o atual.
+   de 100.000 — ver tabela acima); reimporte o conjunto novo
+   substituindo o atual.
 2. **Critério acima do score ainda ativo**: 87550 abaixo de 51000 não é
    ordenação por score; é tier (divisão cache/library dos tiers antigos)
    decidindo antes, no Sorting de **Movies** (filme não usa o override
@@ -282,5 +317,5 @@ Passo de verificação, sem simulação:
    deixando **Stream Expression Score (descendente) → Bitrate
    (Estimate) → Seeders**. Save.
 
-Depois disso, o mesmo filme deve mostrar dublados em ~621 mil e ordem
+Depois disso, o mesmo filme deve mostrar dublados em ~620–630 mil e ordem
 estritamente decrescente de score.
