@@ -48,8 +48,14 @@ const PT = ["Portuguese", "Portuguese (Brazil)", "Portuguese (Portugal)"];
 function category(s) {
   if (s.audioLangs?.some((l) => PT.includes(l))) return "Audio PT verificado na faixa";
   if (s.indexerDeclaredAudioPT) return "Audio PT confirmado pela fonte";
+  // Como na expressão ranked real: marcador PT ou grupo PT conhecido,
+  // em contexto de áudio (DUAL/DUBLADO/...), sem contexto de legenda.
+  const ptGroup = ["TRASH PT grupos 1", "TRASH PT grupos 2", "TRASH PT grupos 3",
+    "TRASH PT grupos 4", "TRASH PT grupos 5", "TRASH PT grupos 6",
+    "TRASH PT grupos 7", "TRASH PT grupos 8", "Sterzeck PT-BR Group"]
+    .some((n) => pattern(n).test(s.filename));
   if (pattern("PT Audio declarado").test(s.filename) ||
-      (pattern("PT Marcador sem trilha").test(s.filename) &&
+      ((pattern("PT Marcador sem trilha").test(s.filename) || ptGroup) &&
        pattern("TRASH contexto audio").test(s.filename) &&
        !pattern("TRASH contexto legenda").test(s.filename)))
     return "Possivel audio PT";
@@ -72,13 +78,9 @@ function tier(s) {
   for (let i = 0; i < preferred.length; i++) {
     const e = preferred[i].expression;
     const name = e.match(/^\/\* (.+?) \*\//)[1];
-    if (name.startsWith("Outras opcoes")) {
-      if (name.includes("em cache") && !s.cached) continue;
-      return { index: i, name, cat };
-    }
-    const m = e.match(/rseMatched\(streams, '([^']*)'\)/);
-    if (m[1] !== cat) continue;
-    if (e.includes("cached(rseMatched") && !s.cached) continue;
+    if (name.startsWith("Outras opcoes")) return { index: i, name, cat };
+    const cats = [...e.slice(e.indexOf("rseMatched")).matchAll(/'([^']*)'/g)].map((x) => x[1]);
+    if (!cats.includes(cat)) continue;
     return { index: i, name, cat };
   }
   throw new Error(`sem tier: ${s.id}`);
@@ -117,7 +119,58 @@ check("original sem PT por último entre os 2160p sem PT", pos("original-sem-pt-
 check("grupo BR solto é só indício, abaixo da legenda", pos("grupo-br-solto") > pos("so-legendado-2160p"));
 check(`keywords dual-grupo importadas: ${dualGroups.length}`, dualGroups.length === 142);
 check(`keywords de indício importadas: ${weakGroups.length}`, weakGroups.length === 22);
-check(`tiers preferenciais: ${preferred.length}`, preferred.length === 20);
+check(`tiers preferenciais: ${preferred.length}`, preferred.length === 9);
 
-console.log(`Casos: ${cases.length} | erros: ${errors}`);
+// --- Caso real (screenshot 2026-12-21): 5 releases DUAL do mesmo episódio,
+// todos com selo DUBLADO, mas a lista vinha 1080p, 1080p, 2160p DV, 2160p,
+// 1080p porque o Sorting tinha Seeders como 1º critério. Aqui: mesmo tier
+// para todos e score (lido das categorias ranked reais) ordenando
+// 2160p DV > 2160p > 1080p — ou seja, o score está certo; quem anulava era
+// a ordem dos critérios (Seeders antes de Stream Expressions/Score).
+const scoreOf = (name) => {
+  const e = ranked.find((x) => x.expression.startsWith(`/* ${name} */`));
+  if (!e) throw new Error(`categoria ranked ausente: ${name}`);
+  return e.score;
+};
+function score(s) {
+  const f = s.filename;
+  let total = 0;
+  if (/2160p/i.test(f) && /WEB-DL/i.test(f)) total += scoreOf("V85 UHD WEB-DL");
+  else if (/1080p/i.test(f) && /WEB-DL/i.test(f)) total += scoreOf("V65 FHD WEB-DL");
+  else throw new Error(`qualidade não simulada: ${s.id}`);
+  if (/\bDV\b/i.test(f)) total += scoreOf("Imagem DV declarada");
+  else if (/\bHDR\b/i.test(f)) total += scoreOf("Imagem HDR ou HLG declarada");
+  if (/DDP|DD\+/i.test(f)) total += scoreOf("Audio com perdas multicanal anunciado");
+  if (/Atmos/i.test(f)) total += scoreOf("Audio Atmos - desempate");
+  if (s.cached) total += scoreOf("Em cache - desempate");
+  return total;
+}
+const screenshot = [
+  { id: "1080p-dual-bioma", filename: "12.12.12.S01E07.1080p.ATVP.WEB-DL.DDP5.1.Atmos.H.264.DUAL-BiOMA", bitrate: 12.9, cached: true },
+  { id: "1080p-dual-sigla", filename: "12.12.12.S01E07.Youre.One.of.Us.Maybe.You.Always.Were.1080p.ATVP.WEB-DL.DDP5.1.Atmos.H.264.DUAL-SiGLA", bitrate: 12.7, cached: true },
+  { id: "2160p-dv-hdr-dual-bioma", filename: "12.12.12.S01E07.2160p.ATVP.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265.DUAL-BiOMA", bitrate: 28.9, cached: false },
+  { id: "2160p-dual-riper", filename: "12.12.12.S01E07.Youre.One.of.Us.Maybe.You.Always.Were.2160p.ATVP.WEB-DL.DDP5.1.Atmos.HEVC.DUAL-RiPER", bitrate: 23.9, cached: false },
+  // 5º release: grupo cortado no screenshot; qualquer dual-<grupo BR> dá o
+  // mesmo tier/score, então BiOMA aqui é só representativo.
+  { id: "1080p-dual-5", filename: "12.12.12.S01E07.Youre.One.of.Us.Maybe.You.Always.Were.1080p.ATVP.WEB-DL.DDP5.1.Atmos.H.264.DUAL-BiOMA", bitrate: 12.4, cached: true },
+].map((s) => ({ ...s, ...tier(s), score: score(s) }));
+// Ordem recomendada do Sorting: Stream Expressions (tier) →
+// Stream Expression Score (desc) → Bitrate (desc) → Seeders por último.
+const screenshotSorted = [...screenshot]
+  .sort((a, b) => a.index - b.index || b.score - a.score || b.bitrate - a.bitrate);
+console.log("--- screenshot S01E07 (tier → score → bitrate) ---");
+for (const s of screenshotSorted)
+  console.log(`tier=${s.index} score=${s.score} bitrate=${s.bitrate} ${s.id} categoria=${s.cat}`);
+check("screenshot: todos no mesmo tier (Possivel audio PT)",
+  screenshot.every((s) => s.cat === "Possivel audio PT" && s.index === screenshot[0].index));
+check("screenshot: score 2160p DV > 2160p > 1080p",
+  screenshotSorted[0].id === "2160p-dv-hdr-dual-bioma" &&
+  screenshotSorted[1].id === "2160p-dual-riper" &&
+  screenshotSorted.slice(2).every((s) => s.id.startsWith("1080p")));
+check("screenshot: cache não vence resolução (bônus < diferença de tier de qualidade)",
+  screenshotSorted[2].score - 500 < screenshotSorted[1].score);
+check("screenshot: 1080p empatados no score, bitrate desempata",
+  screenshotSorted.slice(2).map((s) => s.bitrate).join(",") === "12.9,12.7,12.4");
+
+console.log(`Casos: ${cases.length} + ${screenshot.length} (screenshot) | erros: ${errors}`);
 process.exit(errors ? 1 : 0);
