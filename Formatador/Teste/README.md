@@ -6,21 +6,31 @@ e do quick filter **[Dub]** (`Selos/filtros.json`), que segue a mesma regra.
 
 ## A lógica
 
-No formatter (`formatador-reduzido-aiosapp.json`), o trecho de idioma do
-nome é:
+No formatter (`formatador-reduzido-aiosapp.json`), a **🇧🇷** acende por
+**duas vias** de evidência de áudio PT, e a **💬** só sem áudio PT:
 
-```
-{stream.uLanguages::in('Portuguese','Portuguese (Brazil)','Portuguese (Portugal)')[" • 🇧🇷"||""]}{stream.uLanguages::in('Portuguese','Portuguese (Brazil)','Portuguese (Portugal)')::isfalse::and::stream.uSubtitles::in('Portuguese','Portuguese (Brazil)','Portuguese (Portugal)')[" • 💬"||""]}
-```
+1. **Metadado de faixa**: `stream.uLanguages` contém
+   `Portuguese`/`Portuguese (Brazil)`/`Portuguese (Portugal)` (idem
+   `uSubtitles` para legenda). O `::in('Portuguese',...)` garante que a
+   🇧🇷 é português de fato — a versão anterior
+   (`ulanguageEmojis::exists`) acendia para qualquer idioma configurado,
+   e a preferência `Multi` não vira 🇧🇷 genérico.
+2. **Categoria ranked** (`stream.rseMatched::in(...)`): as categorias de
+   áudio PT do conjunto Preferred (`Audio PT verificado na faixa`,
+   `Audio PT confirmado pela fonte`, `Possivel audio PT`,
+   `Audio PT provavel (Included)` e as divisões `2`/`3`) — a mesma
+   evidência de filename/fonte que ordena os resultados. Idem categorias
+   de legenda para a 💬. Indício fraco (`Indicio PT ...`) não acende 🇧🇷.
 
-- `stream.uLanguages`: idiomas de **áudio** do stream filtrados pelas
-  preferências do usuário (doc oficial do AIOStreams: `languages` vem do
-  filename ou das faixas de áudio; `uLanguages` filtra pelos configurados).
-  O `::in('Portuguese',...)` garante que a **🇧🇷** é português de fato —
-  a versão anterior (`ulanguageEmojis::exists`) acendia para qualquer
-  idioma configurado.
-- `stream.uSubtitles`: idem para **legendas** embutidas. Só aparece
-  **💬** quando não há áudio PT, mas há legenda PT.
+A segunda via existe porque o metadado de faixa só vem em parte dos
+releases (print 2026-12-21 08:52: `DUAL-Rick.SD`, `Dublado Português
+Brasil 4K`, `WEBRip.Dublado` sem 🇧🇷, enquanto um `playHD` sem evidência
+no filename tinha — tag seguindo só o metadado, não confirmado sem
+cache). Com as duas vias, a tag fica consistente com a ordenação:
+dublado no topo mostra 🇧🇷; só-legendado mostra 💬; `NAO/SEM DUBLADO`
+não acende 🇧🇷 (as categorias já excluem). Se renomear/dividir uma
+categoria ranked, atualize os nomes no formatter — `scripts/validate.mjs`
+e `testar.mjs` reprovam nome fora do conjunto.
 
 O selo dublado2 segue a mesma ideia: o `pattern` dele casa o **🇧🇷** do
 nome formatado (áudio PT identificado) e marcadores explícitos de áudio no

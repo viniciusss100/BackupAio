@@ -231,6 +231,16 @@ for (const { expr, where } of expressions) {
   // novo não entra, seScore fica 0 e a ordem vira bitrate (print
   // 2026-12-21 08:38). Política com folga para instâncias com teto
   // menor: expressão única ≤ 1.500, total ranked+preferred ≤ 20.000.
+  // Formatter: categorias citadas em stream.rseMatched::in(...) precisam
+  // existir no ranked vigente — renomear/dividir categoria (ex.: provavel
+  // em 3, PR #14) sem atualizar o formatter apaga a tag 🇧🇷/💬 em silêncio.
+  for (const f of ["formatador-reduzido-aiosapp.json", "formatador-diagnostico.json"]) {
+    const fmt = JSON.parse(readFileSync(join(root, "Formatador/Teste", f), "utf8"));
+    for (const m of fmt.name.matchAll(/stream\.rseMatched::in\(((?:'[^']*',?)+)\)/g))
+      for (const n of [...m[1].matchAll(/'([^']*)'/g)].map((x) => x[1]))
+        if (!prefNames.has(n))
+          fail(`Formatador/Teste/${f}`, `rseMatched::in cita categoria fora do ranked: '${n}'`);
+  }
   const rankedPref = load("ranked-stream-expressions.json");
   const prefPref = load("preferred-stream-expressions.json");
   for (const e of [...rankedPref, ...prefPref])
