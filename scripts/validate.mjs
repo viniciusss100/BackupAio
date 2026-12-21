@@ -190,12 +190,16 @@ function checkFormatter(text, where) {
 }
 
 // --- Formatter nativo do Nuvio (debrid/usenet integrado) ---
-// Variáveis que o Nuvio fornece ao template (buildValues do
-// DebridStreamFormatter + UsenetResultValues, código público
-// NuvioMedia/NuvioTV). Variável fora da lista renderiza vazio em
-// silêncio no app, então o validador reprova. Modificadores do
-// DebridStreamTemplateEngine: exists/istrue/isfalse/and/or nas
-// condições; join/bytes/time/title/lower/upper/replace nos valores.
+// Variáveis que o Nuvio fornece ao template, subconjunto comum do
+// Android TV (NuvioMedia/NuvioTV) e do mobile (NuvioMedia/NuvioMobile):
+// buildValues do DebridStreamFormatter + UsenetResultValues/
+// ReleaseNameValues de cada player. Variável fora da lista renderiza
+// vazio em silêncio no app, então o validador reprova — é o caso de
+// tools.newLine e dos modificadores ::sbitrate/::smallcaps do
+// AIOStreams, que não existem em nenhum dos dois players.
+// Modificadores do DebridStreamTemplateEngine (idêntico nos dois):
+// exists/istrue/isfalse/and/or e comparações nas condições;
+// join/bytes/time/title/lower/upper/replace nos valores.
 const NUVIO_FMT_VARS = new Set(("stream.title stream.year stream.season stream.episode " +
   "stream.seasons stream.episodes stream.seasonEpisode stream.formattedEpisodes " +
   "stream.formattedSeasons stream.resolution stream.library stream.quality stream.visualTags " +
@@ -257,18 +261,18 @@ for (const file of walk(root)) {
       }
     }
     if (data && typeof data.name === "string" && typeof data.description === "string" && rel.includes("Formatador")) {
-      if (rel.startsWith("Formatador/Nuvio/")) {
-        checkFormatterNuvio(data.name, `${rel}.name`);
-        checkFormatterNuvio(data.description, `${rel}.description`);
-      } else {
-        checkFormatter(data.name, `${rel}.name`);
-        checkFormatter(data.description, `${rel}.description`);
-      }
+      checkFormatter(data.name, `${rel}.name`);
+      checkFormatter(data.description, `${rel}.description`);
     }
   } else if (ext === ".css") {
     const css = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
     const open = (css.match(/\{/g) || []).length, close = (css.match(/\}/g) || []).length;
     if (open !== close) fail(rel, `chaves desbalanceadas (${open} abertas, ${close} fechadas)`);
+  } else if (rel === "Formatador/Nuvio/name.txt" || rel === "Formatador/Nuvio/description.txt") {
+    // Templates de preenchimento manual do formatador integrado do
+    // Nuvio (Android TV e mobile): não há importação de arquivo, o
+    // conteúdo é colado nos campos Name/Description template.
+    checkFormatterNuvio(readFileSync(file, "utf8").trim(), rel);
   } else if (rel === "StreamNZB/streamnzb-defines.txt") {
     const text = readFileSync(file, "utf8");
     for (const m of text.matchAll(/matches "([^"]+)"/g)) checkRegex(m[1], "", rel);

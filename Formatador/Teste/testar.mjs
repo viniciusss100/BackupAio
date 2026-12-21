@@ -203,8 +203,10 @@ for (const arquivo of ["Nuvio/ordenacao_usenet_nativo.json", "nuvio-sorting-Ster
 // Nuvio fornece (buildValues + UsenetResultValues) são erro aqui e no
 // validate.mjs — o motor renderiza variável desconhecida como vazio,
 // sem avisar.
-const fmtNuvio = JSON.parse(readFileSync(join(raiz, "Formatador", "Nuvio",
-  "formatador-nuvio-nativo.json"), "utf8"));
+const fmtNuvio = {
+  name: readFileSync(join(raiz, "Formatador", "Nuvio", "name.txt"), "utf8").trim(),
+  description: readFileSync(join(raiz, "Formatador", "Nuvio", "description.txt"), "utf8").trim(),
+};
 function fimPlaceholder(texto, inicio) {
   let aspas = null;
   for (let i = inicio; i < texto.length; i++) {
@@ -321,6 +323,9 @@ function renderNuvio(template, valores) {
           const n = Number(valor); let u = 0; let v = n;
           while (v >= 1024 && u < 4) { v /= 1024; u++; }
           valor = `${Number.isInteger(v) ? v : v.toFixed(1)} ${["B","KB","MB","GB","TB"][u]}`;
+        } else if (op.startsWith("replace(")) {
+          const args = [...op.slice(8, -1).matchAll(/'([^']*)'/g)].map((m) => m[1]);
+          valor = args.length >= 2 ? textoValor(valor).split(args[0]).join(args[1]) : textoValor(valor);
         } else if (op === "time") {
           const s = Number(valor);
           valor = s >= 3600 ? `${Math.floor(s / 3600)}h ${Math.floor(s % 3600 / 60)}m`
@@ -340,17 +345,17 @@ const casosNuvio = [
       "stream.languages": ["pt", "en"], "stream.resolution": "2160p",
       "stream.quality": "WEB-DL", "stream.visualTags": ["DV", "HDR"],
       "stream.filename": "Filme.2026.2160p.WEB-DL.DUAL-BiOMA" },
-    "🔰 [TB] ⚡ • 🇧🇷 • 2160p WEB-DL DV HDR", "💬"],
+    "[TB]⚡ 🇧🇷 🟣 4K WEB-DL DV HDR", "💬"],
   ["usenet-legendado",
     { "stream.type": "usenet", "service.shortName": "Usenet", "service.cached": true,
       "stream.languages": ["en"], "stream.resolution": "2160p", "stream.quality": "WEB-DL",
       "stream.filename": "Filme.2026.2160p.WEB-DL.PT-BR.Legendado-GRUPO" },
-    "📰 [Usenet] ⚡ • 💬 • 2160p", "🇧🇷"],
+    "[Usenet]⚡ 💬 🟣 4K", "🇧🇷"],
   ["debrid-sem-cache-sem-pt",
     { "stream.type": "Debrid", "service.shortName": "PM", "service.cached": false,
       "stream.languages": ["en"], "stream.resolution": "1080p", "stream.quality": "WEB-DL",
       "stream.filename": "Movie.2026.1080p.WEB-DL-GROUP" },
-    "🔰 [PM] ⏳ • 1080p", "🇧🇷"],
+    "[PM] 🔵 FHD", "🇧🇷"],
   ["dublado-via-selo",
     { "stream.type": "Debrid", "service.shortName": "TB", "service.cached": true,
       "stream.languages": [], "stream.rseMatched": ["Portuguese"],
@@ -364,6 +369,25 @@ const casosNuvio = [
       "stream.filename": "Filme.2026.1080p.WEB-DL.NAO.DUBLADO.Legendado-GRUPO" },
     "💬", "🇧🇷"],
 ];
+casosNuvio.push(
+  ["biblioteca-dublado-sem-bitrate",
+    { "stream.library": true, "service.shortName": "Usenet", "service.cached": true,
+      "stream.languages": ["pt", "dual"], "stream.resolution": "1080p",
+      "stream.quality": "WEB-DL",
+      "stream.filename": "Filme.2026.1080p.WEB-DL.DUBLADO-GRUPO" },
+    "📚 [Usenet]⚡ 🇧🇷 🔵 FHD WEB-DL", "📊"],
+  ["usenet-bitrate-smallcaps",
+    { "service.shortName": "Usenet", "service.cached": true,
+      "stream.languages": ["pt"], "stream.resolution": "2160p",
+      "stream.quality": "WEB-DL", "stream.bitrate": "30.2 Mbps",
+      "stream.filename": "Filme.2026.2160p.WEB-DL.pt-BR.ENG-LCD" },
+    "🇧🇷 🟣 4K WEB-DL 📊 30.2 ᴍʙᴘs", "💬"],
+  ["nao-dublado-com-pt-no-nome",
+    { "service.shortName": "Usenet", "service.cached": true,
+      "stream.languages": ["pt"], "stream.resolution": "1080p",
+      "stream.filename": "Filme.2026.1080p.WEB-DL.NAO.DUBLADO.PT-BR.Legendado-GRUPO" },
+    "💬", "🇧🇷"],
+);
 for (const [id, valores, esperado, proibido] of casosNuvio) {
   const nome = renderNuvio(fmtNuvio.name, valores).replace(/\s+/g, " ").trim();
   const ok = nome.includes(esperado) && !nome.includes(proibido);
@@ -377,7 +401,7 @@ for (const [id, valores, esperado, proibido] of casosNuvio) {
     "stream.audioChannels": ["5.1"], "stream.encode": "HEVC",
     "stream.indexer": "Newznab1", "stream.releaseGroup": "BiOMA",
     "stream.filename": "Dexter.Resurrection.S02E08.2160p.DUAL-BiOMA" });
-  const ok = desc.includes("📦 12 GB") && desc.includes("30.2 Mbps") &&
+  const ok = desc.includes("📦 12 GB") && desc.includes("30.2 ᴍʙᴘs") &&
     desc.includes("Atmos DDP 5.1") && desc.includes("Newznab1") &&
     desc.includes("DUAL-BiOMA");
   if (!ok) erros++;
