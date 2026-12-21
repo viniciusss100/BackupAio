@@ -160,6 +160,16 @@
     "enabled": true
   },
   {
+    "expression": "/* Falso BluRay/Remux (bitrate incompativel) */ isAnime ? [] : merge(bitrate(quality(resolution(streams, '2160p'), 'BluRay REMUX'), '1kbps', '20Mbps'), bitrate(quality(resolution(streams, '2160p'), 'BluRay'), '1kbps', '10Mbps'), bitrate(quality(resolution(streams, '1080p'), 'BluRay REMUX'), '1kbps', '12Mbps'), bitrate(quality(resolution(streams, '1080p'), 'BluRay'), '1kbps', '6Mbps'), bitrate(quality(resolution(streams, '720p'), 'BluRay', 'BluRay REMUX'), '1kbps', '3.5Mbps'))",
+    "score": -16000,
+    "enabled": true
+  },
+  {
+    "expression": "/* BluRay/Remux de grupo com alerta (tracker publico) */ merge(quality(regexMatched(streams, 'TRASH grupos com alerta', 'Curupira grupos com alerta'), 'BluRay', 'BluRay REMUX'), quality(keyword(streams, 'filename,releaseGroup', 'bludv'), 'BluRay', 'BluRay REMUX'))",
+    "score": -6000,
+    "enabled": true
+  },
+  {
     "expression": "/* Sterzeck PT-BR Group */ regexMatched(streams, 'Sterzeck PT-BR Group')",
     "score": 0,
     "enabled": true

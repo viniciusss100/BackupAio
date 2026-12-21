@@ -89,6 +89,20 @@ function score(s) {
   if (["TRaSH LQ origem antes de DUAL/MULTI", "TRASH LQ Release Title (Radarr)",
        "TRASH LQ Release Title (Sonarr)"].some((n) => pattern(n).test(f)))
     total += scoreOf("LQ");
+  // Anti-falso-BluRay (print 2026-12-21 08:27): bitrate incompatível com
+  // a fonte declarada e/ou grupo com alerta declarando BluRay/Remux.
+  // bitrate() da SEL: stream sem bitrate conta como 0, por isso o piso
+  // '1kbps' na expressão (desconhecido nunca é penalizado). Anime fora:
+  // encode BD x265 de anime vive abaixo de 6 Mbps legitimamente.
+  const bluray = /BluRay/i.test(f), remux = /REMUX/i.test(f);
+  const limiar = res === "2160p" ? (remux ? 20 : 10)
+    : res === "1080p" ? (remux ? 12 : 6) : 3.5;
+  if (!s.isAnime && bluray && s.bitrate > 0 && s.bitrate <= limiar)
+    total += scoreOf("Falso BluRay/Remux (bitrate incompativel)");
+  if (bluray && (/\bbludv\b/i.test(f) ||
+      ["TRASH grupos com alerta", "Curupira grupos com alerta"]
+        .some((n) => pattern(n).test(f))))
+    total += scoreOf("BluRay/Remux de grupo com alerta (tracker publico)");
   return total;
 }
 const enrich = (s) => { const cat = category(s); return { ...s, cat, score: score({ ...s, cat }) }; };
@@ -106,7 +120,7 @@ const check = (label, ok) => { console.log(`${ok ? "OK  " : "FALHA"} ${label}`);
 // zerados na importação. Qualidade segue a hierarquia de vídeo do
 // trash-guides-ptbr (ver seção de hierarquia abaixo): degraus de
 // 8.000–30.000 espaçados de 2.000; amplitude total com
-// bônus/penalidades ≈ -21.750..+31.575 (~53.325), menor que o degrau
+// bônus/penalidades ≈ -33.750..+31.575 (~65.325), menor que o degrau
 // de 100.000: nenhum salto de qualidade atravessa um nível de idioma,
 // e o total máximo ≈ 831.575 < 1.000.000.
 const escala = ["Audio PT verificado na faixa", "Audio PT confirmado pela fonte",
@@ -357,5 +371,74 @@ check("hierarquia: dublado FHD Remux > legendado UHD Remux (degrau de idioma)",
   posh("fhd-remux-dublado") < posh("uhd-remux-legendado") &&
   hier[0].score === 628000 && hier[5].score === 530000);
 
-console.log(`Casos: ${cases.length} + ${screenshot.length} + ${screenshot2.length} + ${screenshot3.length} + ${screenshot4.length} (screenshots) + ${trash.length} (trash) + ${hier.length} (hierarquia) | erros: ${errors}`);
+// Print 2026-12-21 08:27 (The Odyssey, TorBox/Comet): "falsos bluray
+// de trackers públicos, como bludv". O item 7 declarava BluRay 1080p
+// com 3,44 GB / 3,08 Mbps e ganhava o degrau FHD BluRay (22.000),
+// acima dos WEB-DL 1080p reais de 10,8 GB / 8,17 Mbps. Nem o LQ
+// pegava: o padrão de grupos com alerta não casa BLUDV depois de
+// "DUAL-" (DUAL-WWW.BLUDV.COM). Correção em duas categorias ranked
+// negativas, sem tocar no bloco de idioma:
+// 1. "Falso BluRay/Remux (bitrate incompativel)" -16.000: bitrate()
+//    da SEL (min/max, '5Mbps' ou bps; sem bitrate = 0 no código
+//    oficial, daí o piso '1kbps') abaixo do plausível para a fonte:
+//    UHD Remux ≤20, UHD BluRay ≤10, FHD Remux ≤12, FHD BluRay ≤6,
+//    HD BluRay/Remux ≤3,5 Mbps. Bitrate é taxa, não depende de
+//    duração (filme longo x episódio curto não muda o limiar).
+//    Anime isento (BD x265 de anime é legítimo abaixo de 6 Mbps).
+// 2. "BluRay/Remux de grupo com alerta (tracker publico)" -6.000:
+//    grupo da lista de alerta (trash "bad"/Curupira) ou keyword
+//    bludv, SÓ com BluRay/Remux declarado — WEB-DL do mesmo grupo
+//    não é penalizado e o bônus de idioma fica intacto.
+// FHD BluRay falso: 22.000-16.000-6.000 = 0 de qualidade, abaixo de
+// FHD WEBRip (14.000) e do WEB-DL real; amplitude pior caso
+// -33.750..+31.575 (~65.325) segue menor que o degrau de 100.000.
+const falsoExpr = exprOf("Falso BluRay/Remux (bitrate incompativel)").expression;
+const grupoExpr = exprOf("BluRay/Remux de grupo com alerta (tracker publico)").expression;
+check("anti-falso-BluRay: limiares bitrate() com piso anti-desconhecido, anime fora",
+  scoreOf("Falso BluRay/Remux (bitrate incompativel)") === -16000 &&
+  ["'1kbps', '20Mbps'", "'1kbps', '10Mbps'", "'1kbps', '12Mbps'",
+   "'1kbps', '6Mbps'", "'1kbps', '3.5Mbps'"].every((t) => falsoExpr.includes(t)) &&
+  falsoExpr.includes("isAnime ? []"));
+check("anti-falso-BluRay: grupo com alerta só com BluRay/Remux declarado",
+  scoreOf("BluRay/Remux de grupo com alerta (tracker publico)") === -6000 &&
+  grupoExpr.includes("keyword(streams, 'filename,releaseGroup', 'bludv')") &&
+  grupoExpr.includes("'BluRay', 'BluRay REMUX'") && !grupoExpr.includes("WEB-DL"));
+const print0827 = [
+  { id: "uhd-remux-dual-byjames", filename: "The.Odyssey.2026.2160p.UHD.Blu-ray.Remux.HDR.HEVC.DTS-HD.MA.5.1-CINEPHILES.Dual-ByJames.mkv", bitrate: 67.2, cached: true, audioLangs: ["English", "Portuguese (Brazil)"] },
+  { id: "fhd-remux-dual-lactato", filename: "The.Odyssey.2026.1080p.Blu-ray.Remux.AVC.DTS-HD.MA.5.1-CINEPHILES.DUAL-LACTATO.mkv", bitrate: 33.6, cached: true, audioLangs: ["English", "Portuguese (Brazil)"] },
+  { id: "falso-bluray-bludv", filename: "2001.Uma.Odisseia.no.Espaco.1961.1080p.BluRay.5.1.x264.DUAL-WWW.BLUDV.COM.mkv", bitrate: 3.08, cached: true, audioLangs: ["English", "Portuguese (Brazil)"] },
+  { id: "webdl-dual-bludv", filename: "A.Odisseia.2026.WEB-DL.1080p.x264.FULLHD.DUAL.5.1.mkv", bitrate: 8.17, cached: true, audioLangs: ["English", "Portuguese (Brazil)"] },
+  { id: "webdl-dual-starck", filename: "A.Odisseia.no.Espaco.1961.1080p.WEB-DL.x264.FULLHD.DUAL.5.1-STARCKFILMES.mkv", bitrate: 8.17, cached: true, audioLangs: ["English", "Portuguese (Brazil)"] },
+  { id: "bluray-legitimo-1080p", filename: "Filme.2026.1080p.BluRay.x264.DUAL-GRUPO.mkv", bitrate: 14, cached: true, audioLangs: ["English", "Portuguese (Brazil)"] },
+  { id: "bluray-bludv-bitrate-alto", filename: "Filme.2026.1080p.BluRay.x264.DUAL-WWW.BLUDV.COM.mkv", bitrate: 14, cached: true, audioLangs: ["English", "Portuguese (Brazil)"] },
+  { id: "falso-uhd-bluray", filename: "Filme.2026.2160p.BluRay.x265.DUAL-GRUPO.mkv", bitrate: 8, cached: true, audioLangs: ["English", "Portuguese (Brazil)"] },
+  { id: "falso-uhd-remux", filename: "Filme.2026.2160p.BluRay.REMUX.x265.DUAL-GRUPO.mkv", bitrate: 15, cached: true, audioLangs: ["English", "Portuguese (Brazil)"] },
+  { id: "bluray-sem-bitrate", filename: "Filme.2026.1080p.BluRay.x264.DUAL-GRUPO.mkv", cached: true, audioLangs: ["English", "Portuguese (Brazil)"] },
+].map(enrich);
+const sp = byScore(print0827);
+console.log("--- print 08:27 falso BluRay BLUDV (só score) ---");
+for (const s of sp) console.log(`score=${s.score} bitrate=${s.bitrate ?? "?"} ${s.id.padEnd(28)} categoria=${s.cat ?? "(nenhuma)"}`);
+const posp = (id) => sp.findIndex((s) => s.id === id);
+const byId = (id) => print0827.find((s) => s.id === id);
+check("print0827: falso BluRay BLUDV abaixo dos WEB-DL reais (antes: 822.125)",
+  posp("falso-bluray-bludv") > posp("webdl-dual-bludv") &&
+  posp("falso-bluray-bludv") > posp("webdl-dual-starck") &&
+  byId("falso-bluray-bludv").score === 800125);
+check("print0827: FHD Remux legítimo 33,6 Mbps intacto, acima do falso",
+  byId("fhd-remux-dual-lactato").score === 828125 &&
+  posp("fhd-remux-dual-lactato") < posp("falso-bluray-bludv"));
+check("print0827: BluRay 1080p legítimo (14 Mbps) sem penalidade",
+  byId("bluray-legitimo-1080p").score === 822125);
+check("print0827: BLUDV BluRay com bitrate alto só perde o grupo (-6.000)",
+  byId("bluray-bludv-bitrate-alto").score === 816125);
+check("print0827: falso UHD BluRay/Remux cai abaixo de UHD WEB-DL (820.000)",
+  byId("falso-uhd-bluray").score === 808125 &&
+  byId("falso-uhd-remux").score === 814125);
+check("print0827: BluRay sem bitrate conhecido não é penalizado",
+  byId("bluray-sem-bitrate").score === 822125);
+check("print0827: WEB-DL BLUDV/STARCK sem penalidade de grupo",
+  byId("webdl-dual-bludv").score === 816125 &&
+  byId("webdl-dual-starck").score === 816125);
+
+console.log(`Casos: ${cases.length} + ${screenshot.length} + ${screenshot2.length} + ${screenshot3.length} + ${screenshot4.length} (screenshots) + ${trash.length} (trash) + ${hier.length} (hierarquia) + ${print0827.length} (falso BluRay) | erros: ${errors}`);
 process.exit(errors ? 1 : 0);
