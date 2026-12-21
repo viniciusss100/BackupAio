@@ -11,7 +11,7 @@
     },
     {
       "name": "[📰]",
-      "query": "/\\aio\\b/",
+      "query": "/\\baio\\b/",
       "fields": [
         "name",
         "description"
@@ -19,7 +19,7 @@
     },
     {
       "name": "[EN]",
-      "query": "/\\en\\b/",
+      "query": "/\\ben\\b/",
       "fields": [
         "name",
         "description"
