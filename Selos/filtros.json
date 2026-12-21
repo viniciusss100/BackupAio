@@ -2,9 +2,10 @@
   "quickFilters": [
     {
       "name": "[Dub]",
-      "query": "/^(PORTUGUESE|PORTUGUESE \\(BRAZIL\\)|BRAZIL)$|\\b(PTBR|PORBR|PORB|PORT|PT-BR|PT|PORTUGUESE|BRAZILIAN|DUBLADO|MULTI-AUDIO|MULTI-MWR|ITA-POR|TR-PT|BRSTREAM|ANDREMOR|CR4CK3R|ECK|FUZEER|HIGHVOLTAGE|LACTATO|RESU|SGF|SILVEIRA-TEAM|STARKFILMES|TURING|WASTAKEN|BLUDV|PIA)\\b|\\bdual-[^\\s._)]+/",
+      "query": "/^(?![\\s\\S]*\\b(?:n[aã]o[-_. ]+dublad[oa]s?|sem[-_. ]+dublagem|legendado[-_. ]+apenas)\\b)(?:^(?:portuguese(?: \\(brazil\\))?|brazil)$|[\\s\\S]*?(?:🇧🇷|\\b(?:(?:audio|áudio|dublado|dublada|dubbed|dub|dual(?:[-_. ]audio)?)[-_. ]+(?:pt[-_. ]?(?:br|pt)|por[-_. ](?:br|pt)|portuguese(?:[-_. ](?:brazil(?:ian)?|portugal))?|portugu[eê]s|brazilian[-_. ]portuguese|pt|por)|(?:pt[-_. ]?(?:br|pt)|por[-_. ](?:br|pt)|portuguese(?:[-_. ](?:brazil(?:ian)?|portugal))?|portugu[eê]s|brazilian[-_. ]portuguese|pt|por)[-_. ]+(?:audio|áudio|dublado|dublada|dubbed|dub|dual(?:[-_. ]audio)?)|brazilian[-_. ]+dual[-_. ]+audio)\\b|\\[audio[-_. ][^\\]\\r\\n]*\\b(?:pt[-_. ]?(?:br|pt)|por[-_. ](?:br|pt)|portuguese|portugu[eê]s|pt|por)\\b[^\\]\\r\\n]*\\]|\\b(?:dublad[oa]s?|dublagem|nacional|glbo)\\b|\\b(?:porbr|porb|multi-mwr|ita-por|tr-pt|brstream|andremor|cr4ck3r|eck|fuzeer|highvoltage|lactato|resu|sgf|silveira-team|starkfilmes|turing|wastaken|bludv|pia)\\b|\\bdual-[^\\s._)]+))/",
       "fields": [
         "languages",
+        "name",
         "filename",
         "folderName",
         "regexMatched"

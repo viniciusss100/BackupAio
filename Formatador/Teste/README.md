@@ -1,7 +1,8 @@
-# Teste do formatador + selo Dublado
+# Teste do formatador + selo Dublado + quick filter [Dub]
 
-Pasta de teste do formatter do AIOStreams e da regra do selo **dublado2**
-(`Selos/nuvio.json`, filtro `lang-pt`, imagem `Selos/imagens/dublado2.png`).
+Pasta de teste do formatter do AIOStreams, da regra do selo **dublado2**
+(`Selos/nuvio.json`, filtro `lang-pt`, imagem `Selos/imagens/dublado2.png`)
+e do quick filter **[Dub]** (`Selos/filtros.json`), que segue a mesma regra.
 
 ## A lógica
 
@@ -33,13 +34,23 @@ Limitação: o formato de selos do Nuvio é só regex sobre o texto do stream
 marcadores do filename — por isso eles foram mantidos. `MULTI AUDIO` sem
 indicação de PT não mostra mais o selo.
 
+O quick filter **[Dub]** de `Selos/filtros.json` corresponde da mesma
+forma, adaptado aos fields dele: `languages` (idioma de áudio —
+`Portuguese`/`Portuguese (Brazil)`/`Brazil` exatos), `name` já formatado
+(🇧🇷), `filename`/`folderName` (mesmos marcadores de áudio do selo,
+grupos BR e `dual-<grupo>`) e `regexMatched`. Não casa `PT`/`PT-BR`/
+`Portuguese`/`MULTI-AUDIO` soltos no filename, nem `NÃO DUBLADO`/
+`SEM DUBLAGEM`/`LEGENDADO APENAS`. Diferença intencional para o selo: a
+lista de grupos do [Dub] é a curta que já estava no arquivo (inclui
+`BLUDV`); a do selo é a lista longa.
+
 ## Arquivos
 
 | Arquivo | O que é |
 | --- | --- |
 | `formatador-reduzido-aiosapp.json` | Formatter AIOStreams (`name`/`description`) usado como referência. |
 | `casos.json` | Casos de teste: áudio PT, só legenda PT, sem PT, dual, grupo BR, não-dublado etc. |
-| `testar.mjs` | Simula o marcador do formatter e testa o `pattern` do selo contra os casos. |
+| `testar.mjs` | Simula o marcador do formatter e testa o `pattern` do selo e a `query` do [Dub] contra os casos. |
 
 ## Como testar
 
@@ -58,4 +69,5 @@ No AIOStreams/Nuvio:
 2. No Nuvio, importe `Selos/nuvio.json` pela URL raw.
 3. Abra um título com opções dubladas e legendadas: a dublada mostra
    **🇧🇷** no nome e o selo dublado2; a só legendada mostra **💬** e
-   **não** mostra o selo.
+   **não** mostra o selo. Importando `Selos/filtros.json`, o quick filter
+   **[Dub]** deve deixar passar a dublada e esconder a só legendada.

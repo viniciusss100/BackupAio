@@ -46,8 +46,8 @@ https://raw.githubusercontent.com/viniciusss100/BackupAio/main/<caminho>
 | `nuvio-sorting-Sterzeck-prioridade.json` | Perfil de ordenação "BR Best Quality" (10 tiers: 4K remux → …). |
 | `Nuvio/ordenacao_usenet_nativo.json` | Variante "BR Best Quality (Prokyo + Sterzeck)", voltada a usenet nativo. |
 | `Selos/nuvio.json` | Selos/badges do Nuvio (30 filtros em 7 grupos). Só o selo Dublado usa imagem deste repo (`Selos/imagens/dublado2.png`); os demais apontam para o repo externo `leonevz/Elite-Badges`. O selo Dublado aparece com áudio PT identificado (🇧🇷 do formatter ou marcador de áudio no filename), não só com legenda PT. |
-| `Formatador/Teste/` | Formatter AIOStreams de referência + casos e script para testar o marcador 🇧🇷/💬 e a regra do selo Dublado (`node Formatador/Teste/testar.mjs`). |
-| `Selos/filtros.json` | Quick filters: [TB], usenet, [EN], [BR], 4K/HD/SD, HDR/SDR, IMAX, Extended. |
+| `Formatador/Teste/` | Formatter AIOStreams de referência + casos e script para testar o marcador 🇧🇷/💬, a regra do selo Dublado e o quick filter [Dub] (`node Formatador/Teste/testar.mjs`). |
+| `Selos/filtros.json` | Quick filters: [Dub], [TB], [NNTP], [QB], [AIO], [EN], 4K/FHD, HDR/SDR, IMAX, Extended. O [Dub] segue a mesma regra do selo Dublado: casa com áudio PT identificado (field `languages`, 🇧🇷 do formatter no `name` ou marcador de áudio no filename), não só com legenda PT. |
 | `Selos/imagens/` | 50 badges PNG pequenos (~13–66 KB; 3 arquivos de ~4 MB com nome numérico). |
 | `Selos/imagens2/` | 21 badges PNG grandes (~3,7–5,7 MB cada, ~85 MB no total) + arquivo `info`. Nenhum arquivo do repo referencia esta pasta hoje. |
 
