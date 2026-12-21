@@ -40,20 +40,53 @@ como indício fraco.
 
 | Arquivo | Conteúdo |
 | --- | --- |
-| `preferred-stream-expressions.json` | 9 tiers, sem divisão em cache/sem cache: verificado → confirmado → `Possivel ou provavel audio PT` (as duas categorias de evidência por filename no mesmo tier, antes de qualquer legenda) → legenda confirmada → forçada → possível legenda → indício sem trilha → indício de grupo → outras opções. |
-| `ranked-stream-expressions.json` | As 61 do Prokio + 3 categorias novas: `Audio PT provavel (Included)` (score 0) = keyword `dual-<grupo>` (142) ou padrão `Dublagem sem idioma explicito` (`DUBLADO` sem `NAO/SEM` antes); `Indicio PT (grupos Included)` (score 0) = 22 keywords de grupo/marcador BR soltos (`brstream`, `eck`, `ptbr`, `ita-por` etc.); `Em cache - desempate` (+500) = `cached(streams)`, bônus pequeno para cache desempatar sem vencer resolução/qualidade. |
+| `preferred-stream-expressions.json` | Só **3 tiers grossos**: `Audio PT` (verificado/confirmado/possível/provável) → `Legenda PT ou indicio` → outras opções. A prioridade fina mora no score (abaixo), não no tier. |
+| `ranked-stream-expressions.json` | As 61 do Prokio + 3 categorias novas: `Audio PT provavel (Included)` = keyword `dual-<grupo>` (142) ou padrão `Dublagem sem idioma explicito` (`DUBLADO` sem `NAO/SEM` antes); `Indicio PT (grupos Included)` = 22 keywords de grupo/marcador BR soltos (`brstream`, `eck`, `ptbr`, `ita-por` etc.); `Em cache - desempate` (+500). As categorias de idioma, que tinham score 0, agora carregam a prioridade de idioma em bônus escalonados (tabela abaixo). |
 | `ranked-regex-patterns.json` | Os 42 padrões do Prokio, sem alteração (as categorias dependem deles). |
 | `testar.mjs` | Simulação determinística da ordenação (ver abaixo). |
 
-Ordem de prioridade resultante: áudio PT verificado na faixa →
-confirmado pela fonte → possível/provável (evidência de dublagem no
-nome: marcador de áudio PT, grupo PT + `DUAL`, dual de grupo BR,
-`DUBLADO`) → legenda PT confirmada → forçada → possível legenda →
-indício sem trilha → indício de grupo → outras opções. Dentro do tier,
-quem decide é o score ranked (resolução/qualidade/DV/áudio, com +500
-de desempate para em cache) — não há mais divisão de tier por cache,
-que fazia um 1080p em cache vencer um 2160p sem cache mesmo com score
-menor.
+## O score manda (idioma codificado no score)
+
+O critério **Stream Expressions** (tiers preferred) fica acima do
+**Stream Expression Score** no Sorting, então qualquer divisão de tier
+vencia o score — foi o que aconteceu nos prints de 2026-12-21 (1080p
+acima de 2160p DV entre dublados; depois ordem por bitrate). A correção
+é arquitetural: **a prioridade de idioma mora dentro do score ranked**,
+em bônus grandes e escalonados, e as preferenciais viraram 3 tiers
+grossos que não separam dublados entre si.
+
+| Categoria de idioma | Bônus |
+| --- | ---: |
+| Audio PT verificado na faixa | +2.000.000 |
+| Audio PT confirmado pela fonte | +1.750.000 |
+| Possivel audio PT / Audio PT provavel (Included) | +1.500.000 |
+| Legenda PT confirmada | +1.250.000 |
+| Legenda PT forcada | +1.000.000 |
+| Possivel legenda PT | +750.000 |
+| Indicio PT sem trilha | +500.000 |
+| Indicio PT (grupos Included) | +250.000 |
+| Sem evidência PT | 0 |
+
+Degraus de 250.000 dimensionados contra a faixa de qualidade existente
+(V10–V100 = 10.000–100.000, mais bônus de DV/HDR/áudio/cache ≈ 107.000
+no máximo; pior caso com penalidades LQ/upscale ≈ -75.000): nenhum
+salto de qualidade atravessa um degrau de idioma. Resultado: qualquer
+áudio PT, mesmo 720p, vence qualquer não-PT 2160p Remux; legenda PT
+fica acima de sem-PT e abaixo de qualquer áudio PT; dentro do mesmo
+nível de evidência, quem decide é a qualidade (2160p DV > 2160p >
+1080p, cache +500 só desempata).
+
+As categorias são **mutuamente exclusivas** (uma só por stream): as de
+áudio já se excluíam via `negate`, e legenda/indício agora também
+excluem as quatro categorias de áudio PT — sem isso, um stream
+dublado+legendado somaria dois bônus e atravessaria o degrau acima.
+
+**Sorting recomendado** (Global e overrides Movies/Series):
+**Stream Expression Score (descendente) → Bitrate (Estimate) →
+Seeders**. Remova o critério Stream Expressions: com o idioma no
+score ele é redundante, e qualquer tier acima do score volta a poder
+anular a ordenação. Se preferir manter, os 3 tiers grossos não separam
+dublados entre si, então dentro dos dublados o score continua mandando.
 
 ## O que foi descartado da mescla e por quê
 
@@ -82,34 +115,6 @@ ranked contariam em dobro):
 O Included pode continuar importado como inclusão se você quer proteger
 esses streams de exclusão — ele não ordena, só protege.
 
-## Ordem no Sorting e o caso do score que não decidia
-
-Ordem recomendada em Results → Sort order (Global e, se usar override,
-igual em Movies/Series Primary): **Stream Expressions → Stream
-Expression Score (descendente, maior primeiro) → Bitrate (Estimate) →
-Seeders**. Os chips no topo da tela só mostram os campos selecionados;
-a ordem real é a lista abaixo deles.
-
-Caso real (2026-12-21, S01E07, cinco releases DUAL com selo DUBLADO,
-fonte usenet, Sorting já nessa ordem): a lista vinha 1080p, 1080p,
-2160p DV HDR, 2160p, 1080p. O score estava certo — 2160p DV = 86.550,
-2160p = 85.550, 1080p = 65.550 (as estrelas do formatter são o
-`nSeScore` normalizado) — mas **o critério Stream Expressions decide
-antes do score**, e os tiers antigos dividiam cada categoria em
-"em cache / sem cache" e separavam `Possivel audio PT` de
-`Audio PT provavel (Included)`. Qualquer uma dessas divisões colocava
-os 1080p num tier acima dos 2160p, e o score virava só desempate
-dentro do tier. Duplicados/failovers (`+6`, `+4`...) não reordenam: a
-deduplicação roda antes do sort e o failover monta a cadeia depois
-(doc oficial, Configure Options).
-
-Correção aplicada neste conjunto: 9 tiers sem divisão de cache,
-`Possivel` + `Provavel` no mesmo tier, e cache como bônus de score
-(+500). Com isso, dentro dos dublados quem manda é o score:
-2160p DV → 2160p → 1080p. Para conferir na sua instância, adicione
-temporariamente `{stream.seMatched}` e `{stream.seScore}` ao
-formatter: tier e score de cada release ficam visíveis.
-
 ## Teste
 
 ```bash
@@ -117,13 +122,11 @@ node StreamExpression/Preferred/testar.mjs
 node scripts/validate.mjs
 ```
 
-`testar.mjs` classifica 9 streams fictícios (dual 1080p, só-legendado
-PT-BR 2160p, original 2160p, multi-audio sem PT, `NAO DUBLADO`, grupo
-BR dual 720p, áudio PT-PT verificado, `DUBLADO` sem marcador, grupo BR
-solto) usando a ordem real dos tiers, os padrões reais e as listas de
-keywords reais, e confere que dublado fica acima do só-legendado.
-Inclui também o caso real do screenshot acima: os 5 releases DUAL no
-mesmo tier, com o score lido das categorias ranked reais ordenando
-2160p DV (86.550) > 2160p (85.550) > 1080p em cache (66.050, já com o bônus).
+`testar.mjs` ordena **só por score** (sem tier na conta): 9 casos base
+(incl. dublado 720p acima de original 2160p Remux e só-legendado entre
+dublado e sem-PT) e os dois screenshots reais de 2026-12-21 — os 5
+DUAL ordenando 2160p DV (1.586.550) > 2160p (1.585.550) > 1080p em
+cache (1.566.050), e o DUAL-BiOMA no topo acima de playWEB/CAKES
+2160p sem PT mesmo com bitrate menor.
 Limitação: é simulação da lógica das categorias, não o motor SEL do
 AIOStreams; a validação real é importar e conferir a lista.

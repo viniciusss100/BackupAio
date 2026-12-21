@@ -38,7 +38,7 @@ https://raw.githubusercontent.com/viniciusss100/BackupAio/main/<caminho>
 | `StreamExpression/Prokio/ranked-stream-expressions-2026-11-08.18-06.json` | Expressões ranqueadas com score (61). |
 | `StreamExpression/Prokio/ranked-regex-patterns-2026-11-08.18-07.json` | Padrões regex ranqueados (42) — áudio PT verificado etc. |
 | `StreamExpression/Prokio/preferred-stream-expressions-2026-11-08.18-05.json` | Expressões preferidas (16), ligadas aos padrões acima via `rseMatched`. |
-| `StreamExpression/Preferred/` | **Mescla Prokio + Included para as expressões preferenciais** (dublado no topo): 9 tiers preferenciais + 64 ranked + 42 padrões, README com a comparação e `testar.mjs` de ordenação. Importar substituindo os conjuntos Prokio equivalentes. |
+| `StreamExpression/Preferred/` | **Mescla Prokio + Included para as expressões preferenciais** (dublado no topo): 3 tiers preferenciais grossos + 64 ranked (idioma codificado no score) + 42 padrões, README com a comparação e `testar.mjs` de ordenação. Importar substituindo os conjuntos Prokio equivalentes. |
 
 ### StreamNZB
 
@@ -64,10 +64,10 @@ https://raw.githubusercontent.com/viniciusss100/BackupAio/main/<caminho>
 1. **AIOStreams:** importe as expressões de `StreamExpression/` (Included →
    Excluded → Required; `Preferred/` para dublado no topo — ver o README
    da pasta) e a regex de `Regex/`.
-   No Sorting (Global/Movies/Series), a ordem é Stream Expressions →
-   Stream Expression Score (desc) → Bitrate (Estimate) → Seeders; o
-   tier decide antes do score, por isso os tiers da mescla não dividem
-   por cache (ver README da pasta Preferred).
+   No Sorting (Global/Movies/Series), a ordem é Stream Expression
+   Score (desc) → Bitrate (Estimate) → Seeders, sem o critério Stream
+   Expressions: a prioridade de idioma está codificada no score da
+   mescla Preferred (ver README da pasta).
    O CSS vai no campo de CSS customizado, se a sua instância suportar.
 2. **StreamNZB:** importe `StreamNZB/Dublado-PT-BR-AIOStreams-.txt` ou cole
    os defines de `StreamNZB/streamnzb-defines.txt`.
