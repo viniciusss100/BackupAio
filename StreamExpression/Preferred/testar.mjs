@@ -103,9 +103,9 @@ const check = (label, ok) => { console.log(`${ok ? "OK  " : "FALHA"} ${label}`);
 // cada expressão ranked a ±1.000.000 (schemas.ts: z.number().min(-1_000_000)
 // .max(1_000_000)) — os bônus antigos de até 2.000.000 eram rejeitados/
 // zerados na importação. Qualidade reescalada ÷4 (V10–V100 viram
-// 2.500–25.000; amplitude total com bônus/penalidades ≈ -21.250..+26.563,
+// 2.500–25.000; amplitude total com bônus/penalidades ≈ -21.250..+26.575,
 // menor que o degrau de 100.000: nenhum salto de qualidade atravessa um
-// nível de idioma, e o total máximo ≈ 826.563 < 1.000.000.
+// nível de idioma, e o total máximo ≈ 826.575 < 1.000.000.
 const escala = ["Audio PT verificado na faixa", "Audio PT confirmado pela fonte",
   "Possivel audio PT", "Legenda PT confirmada", "Legenda PT forcada",
   "Possivel legenda PT", "Indicio PT sem trilha", "Indicio PT (grupos Included)"];
@@ -269,9 +269,37 @@ check("screenshot4: provavel+legenda = um bônus só (~623 mil, nunca >826 mil)"
 check("screenshot4: possivel+provavel+legenda = um bônus só (possivel)",
   screenshot4[2].cat === "Possivel audio PT" &&
   screenshot4[2].score > 600000 && screenshot4[2].score < 700000);
-check("screenshot4: verificado acima dos provavel/possivel, teto teórico 826.563",
+check("screenshot4: verificado acima dos provavel/possivel, teto teórico 826.575",
   s4[0].id === "verificado-2160p-remux" &&
-  screenshot4.every((s) => s.score <= 826563));
+  screenshot4.every((s) => s.score <= 826575));
 
-console.log(`Casos: ${cases.length} + ${screenshot.length} + ${screenshot2.length} + ${screenshot3.length} + ${screenshot4.length} (screenshots) | erros: ${errors}`);
+// Variantes do trash-guides-ptbr (branch stable, consulta 2026-12-21):
+// BRASIL/BR + DUB, [audio-[EN+PT]], PORT-BR e [subs-[PT]] que os
+// padrões anteriores não cobriam. NAO BRASIL DUB nunca casa como áudio.
+const trash = [
+  { id: "brasil-dub", filename: "Filme.2026.1080p.WEB-DL.BRASIL.DUB-GRUPO.mkv", bitrate: 12 },
+  { id: "br-dub", filename: "Filme.2026.1080p.WEB-DL.BR.DUB-GRUPO.mkv", bitrate: 12 },
+  { id: "dub-brasil", filename: "Filme.2026.1080p.WEB-DL.DUB.BRASIL-GRUPO.mkv", bitrate: 12 },
+  { id: "audio-bracket-aninhado", filename: "Filme.2026.1080p.WEB-DL.[audio-[EN+PT]]-GRUPO.mkv", bitrate: 12 },
+  { id: "nao-brasil-dub", filename: "Filme.2026.1080p.WEB-DL.NAO.BRASIL.DUB.Legendado-GRUPO.mkv", bitrate: 12, subtitleLangs: ["Portuguese (Brazil)"] },
+  { id: "port-br-legendado", filename: "Filme.2026.1080p.WEB-DL.LEGENDADO.PORT-BR-GRUPO.mkv", bitrate: 12 },
+  { id: "subs-bracket-aninhado", filename: "Filme.2026.1080p.WEB-DL.[subs-[PT]]-GRUPO.mkv", bitrate: 12 },
+].map(enrich);
+console.log("--- variantes trash-guides-ptbr ---");
+for (const s of trash) console.log(`score=${s.score} ${s.id.padEnd(26)} categoria=${s.cat ?? "(nenhuma)"}`);
+check("trash: BRASIL.DUB / BR.DUB / DUB.BRASIL = possivel audio PT",
+  trash.slice(0, 3).every((s) => s.cat === "Possivel audio PT"));
+check("trash: [audio-[EN+PT]] = possivel audio PT",
+  trash[3].cat === "Possivel audio PT");
+check("trash: NAO BRASIL DUB não casa como áudio (só legenda)",
+  trash[4].cat === "Legenda PT confirmada");
+check("trash: LEGENDADO PORT-BR e [subs-[PT]] = possivel legenda PT",
+  trash[5].cat === "Possivel legenda PT" && trash[6].cat === "Possivel legenda PT");
+check("trash: refino de qualidade (HDR10 175 < HDR10+ 200, Atmos 75, premium 100)",
+  scoreOf("Imagem HDR10 declarada") === 175 &&
+  scoreOf("Imagem HDR10+ - apenas bonus HDR10") === 200 &&
+  scoreOf("Audio Atmos - desempate") === 75 &&
+  scoreOf("TRASH grupo premium - desempate") === 100);
+
+console.log(`Casos: ${cases.length} + ${screenshot.length} + ${screenshot2.length} + ${screenshot3.length} + ${screenshot4.length} (screenshots) + ${trash.length} (trash-guides-ptbr) | erros: ${errors}`);
 process.exit(errors ? 1 : 0);

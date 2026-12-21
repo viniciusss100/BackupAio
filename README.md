@@ -24,7 +24,7 @@ https://raw.githubusercontent.com/viniciusss100/BackupAio/main/<caminho>
 | --- | --- |
 | `AiostreamsApp.css` | Tema "Cinema Lite" da lista de versões (TV/desktop/mobile): cores sólidas, foco instantâneo, selos desenhados na própria imagem. Só apresentação. |
 | `Regex/excluded-regex.json` | Regex de exclusão por extensão (iso, zip, rar, exe etc.). |
-| `ReleaseGroups/release-groups.json` | Lista de release groups brasileiros (131 grupos). |
+| `ReleaseGroups/release-groups.json` | Lista de release groups brasileiros (478 grupos; união com os 448 do trash-guides-ptbr, branch stable, consulta em 2026-12-21). |
 
 ### StreamExpression (AIOStreams)
 

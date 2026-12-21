@@ -116,7 +116,7 @@
   },
   {
     "expression": "/* Imagem HDR10 declarada */ negate(visualTag(streams, 'DV', 'HDR+DV', 'HDR10+'), visualTag(streams, 'HDR10'))",
-    "score": 200,
+    "score": 175,
     "enabled": true
   },
   {
@@ -141,7 +141,7 @@
   },
   {
     "expression": "/* Audio Atmos - desempate */ audioTag(streams, 'Atmos')",
-    "score": 38,
+    "score": 75,
     "enabled": true
   },
   {
@@ -151,7 +151,7 @@
   },
   {
     "expression": "/* TRASH grupo premium - desempate */ regexMatched(streams, 'TRASH premium grupos 1', 'TRASH premium grupos 2')",
-    "score": 25,
+    "score": 100,
     "enabled": true
   },
   {

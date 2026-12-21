@@ -75,12 +75,12 @@ na importação — foi o que o print de 2026-12-21 01:12 mostrou (scores só
 de qualidade, 85–102 mil, nenhum bônus). A escala atual cabe com folga:
 degraus de idioma de 100.000 e **qualidade reescalada ÷4** (V10–V100
 viram 2.500–25.000; bônus/penalidades idem). A amplitude total da
-qualidade fica ≈ -21.250 (LQ -12.500 + upscale -8.750) a +26.563
-(V100 25.000 + T1/DV/lossless/Atmos/cache/SeaDex), ou seja ~47.813 —
+qualidade fica ≈ -21.250 (LQ -12.500 + upscale -8.750) a +26.575
+(V100 25.000 + T1/DV/lossless/Atmos/cache/SeaDex), ou seja ~47.825 —
 menor que o degrau de 100.000, então nenhum salto de qualidade
 atravessa um nível de idioma (margem > 52.000 entre níveis adjacentes
 no pior caso). Score individual máximo 800.000 e total teórico máximo
-≈ 826.563, ambos abaixo do teto. Resultado: qualquer áudio PT, mesmo
+≈ 826.575, ambos abaixo do teto. Resultado: qualquer áudio PT, mesmo
 720p, vence qualquer não-PT 2160p Remux; legenda PT fica acima de
 sem-PT e abaixo de qualquer áudio PT; dentro do mesmo nível de
 evidência, quem decide é a qualidade (2160p DV > 2160p > 1080p, cache
@@ -126,6 +126,44 @@ dublados entre si, então dentro dos dublados o score continua mandando.
   nos tiers baixos (possível legenda/indício), e assim ficou.
 
 `Prokio/` e `Included/` continuam intactos como fonte/backup.
+
+## Atualização trash-guides-ptbr (2026-12-21)
+
+Fonte: [marcosviniciusi/trash-guides-ptbr](https://github.com/marcosviniciusi/trash-guides-ptbr),
+branch `stable` (commit `0131288`), Custom Formats PT-BR para
+Radarr/Sonarr — consultado em 2026-12-21. O repo não tem arquivo de
+licença; uso aqui é referência de listas/padrões, com atribuição.
+
+O cruzamento mostrou que a base já estava alinhada: os 448 grupos BR
+dos tiers dual/dubbed/subtitles dele são os mesmos dos padrões
+`TRASH PT grupos 1–8` daqui, os 103 grupos "bad" já estavam cobertos
+pela penalidade LQ (-12.500) e os grupos premium US pelos padrões
+`TRASH premium grupos 1–2`. O que entrou de novo:
+
+- **Variantes de detecção** que faltavam, nos padrões
+  `PT Audio declarado`/`PT Legenda declarada` (e, em sincronia, no selo
+  dublado2, no quick filter [Dub] e nos defines do StreamNZB):
+  `BRASIL.DUB`, `BR.DUB`, `DUB.BRASIL`, `[audio-[EN+PT]]`,
+  `LEGENDADO PORT-BR` e `[subs-[PT]]`. `NAO BRASIL DUB` continua sem
+  casar como áudio (lookbehind/exclusão atualizados junto).
+- **`ReleaseGroups/release-groups.json`**: 131 → 478 grupos (união da
+  lista atual com os 448 grupos BR dele, em slug minúsculo).
+- **Refino de qualidade** seguindo a hierarquia dele (DV > HDR10+ >
+  HDR; Atmos e grupo premium US com peso maior que desempate puro):
+  HDR10 200 → 175, Atmos 38 → 75, grupo premium 25 → 100. Amplitude
+  da qualidade ≈ -21.250..+26.575 (~47.825), ainda menor que o degrau
+  de idioma de 100.000; total teórico máximo ≈ 826.575 < 1.000.000.
+
+Descartado/proposto (não aplicado): hierarquia de vídeo dele põe
+FHD Remux acima de UHD BluRay/WEB — aqui 2160p continua acima de
+1080p dentro do mesmo nível de idioma (decisão de gosto, fica como
+proposta); penalidade dura para DV sem fallback HDR e HDR dinâmico
+gerado (-100.000 lá) não tem detecção confiável via SEL/filename;
+expandir as keywords `dual-<grupo>` de 143 para os 448 grupos
+inflaria as expressões (há limite global de caracteres no
+AIOStreams) e o `Possivel audio PT` já cobre DUAL + qualquer um dos
+448 grupos via padrões; scores brutos dele (até ±10.000.000 nos
+perfis) estouram o teto de ±1.000.000 por expressão daqui.
 
 ## Como importar
 
