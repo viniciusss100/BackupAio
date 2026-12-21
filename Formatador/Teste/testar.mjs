@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Simula o trecho de idioma do formatter e testa o selo dublado2 contra os casos.
+// Simula o trecho de idioma do formatter e testa o selo dublado2 e o
+// quick filter [Dub] (Selos/filtros.json) contra os casos.
 // Uso: node Formatador/Teste/testar.mjs   (sem dependências; Node >= 18)
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -12,6 +13,9 @@ const { casos } = JSON.parse(readFileSync(join(aqui, "casos.json"), "utf8"));
 const selos = JSON.parse(readFileSync(join(raiz, "Selos", "nuvio.json"), "utf8"));
 const selo = selos.filters.find((f) => f.id === "lang-pt");
 if (!selo) { console.error("ERRO: filtro lang-pt não encontrado em Selos/nuvio.json"); process.exit(1); }
+const filtros = JSON.parse(readFileSync(join(raiz, "Selos", "filtros.json"), "utf8"));
+const dub = filtros.quickFilters.find((f) => f.name === "[Dub]");
+if (!dub) { console.error("ERRO: quick filter [Dub] não encontrado em Selos/filtros.json"); process.exit(1); }
 
 // O formatter precisa manter a lógica: 🇧🇷 se há idioma do usuário no áudio
 // (ulanguageEmojis), 💬 só se não há áudio mas há legenda (usubtitleEmojis).
@@ -27,16 +31,35 @@ let src = selo.pattern, flags = "";
 if (src.startsWith("(?i)")) { src = src.slice(4); flags = "i"; }
 const regexSelo = new RegExp(src, flags);
 
+// A query do [Dub] vem como /regex/ e é aplicada a cada field separadamente,
+// sem distinção de maiúsculas (as queries misturam "torbox" e "PORTUGUESE").
+const mDub = dub.query.match(/^\/(.*)\/([a-z]*)$/s);
+if (!mDub) { console.error(`ERRO: query do [Dub] fora do formato /regex/: ${dub.query}`); process.exit(1); }
+const regexDub = new RegExp(mDub[1], mDub[2].includes("i") ? mDub[2] : mDub[2] + "i");
+
 for (const caso of casos) {
   // Mesma decisão do formatter: áudio PT manda; legenda só aparece sem áudio PT.
   const marcador = caso.audioPT ? "🇧🇷" : caso.legendaPT ? "💬" : "";
   // O Nuvio testa o pattern contra nome/título/descrição/filename (juntos).
   const texto = `${caso.nome}${marcador ? ` • ${marcador}` : ""} ${caso.arquivo}`;
   const mostraSelo = regexSelo.test(texto);
-  const ok = marcador === caso.esperadoMarcador && mostraSelo === caso.esperadoSelo;
+  // Fields do [Dub]: languages é idioma de ÁUDIO (legenda PT não entra),
+  // name já formatado (com 🇧🇷/💬), filename, folderName e regexMatched.
+  const valores = {
+    languages: caso.audioPT ? ["Portuguese"] : [],
+    name: `${caso.nome}${marcador ? ` • ${marcador}` : ""}`,
+    filename: caso.arquivo,
+    folderName: "",
+    regexMatched: [],
+  };
+  const casaFiltro = dub.fields.some((field) => {
+    const v = valores[field];
+    return Array.isArray(v) ? v.some((x) => regexDub.test(x)) : typeof v === "string" && regexDub.test(v);
+  });
+  const ok = marcador === caso.esperadoMarcador && mostraSelo === caso.esperadoSelo && casaFiltro === caso.esperadoFiltro;
   if (!ok) erros++;
-  console.log(`${ok ? "OK  " : "FALHA"} ${caso.id}: marcador=${marcador || "(nenhum)"} selo=${mostraSelo ? "mostra" : "oculta"}` +
-    (ok ? "" : ` (esperado marcador=${caso.esperadoMarcador || "(nenhum)"} selo=${caso.esperadoSelo ? "mostra" : "oculta"}) texto="${texto}"`));
+  console.log(`${ok ? "OK  " : "FALHA"} ${caso.id}: marcador=${marcador || "(nenhum)"} selo=${mostraSelo ? "mostra" : "oculta"} filtro[Dub]=${casaFiltro ? "casa" : "não casa"}` +
+    (ok ? "" : ` (esperado marcador=${caso.esperadoMarcador || "(nenhum)"} selo=${caso.esperadoSelo ? "mostra" : "oculta"} filtro[Dub]=${caso.esperadoFiltro ? "casa" : "não casa"}) texto="${texto}"`));
 }
 
 console.log(`Casos: ${casos.length} | erros: ${erros}`);
