@@ -35,7 +35,15 @@ const keywordsOf = (category) => {
   const kw = exprOf(category).expression.match(/keyword\(streams, 'filename', ([^)]*)\)/);
   return [...kw[1].matchAll(/'([^']*)'/g)].map((m) => m[1].toLowerCase());
 };
-const dualGroups = keywordsOf("Audio PT provavel (Included)");
+// Provavel dividido em 3 categorias (print 2026-12-21 08:38): a
+// expressão única tinha 2.357 caracteres, perto do teto padrão do
+// AIOStreams por expressão (MAX_SEL_LENGTH, default 3.000) e acima de
+// tetos menores que instâncias podem configurar — expressão acima do
+// teto derruba a validação da config inteira ao salvar. Cada parte
+// nega as anteriores: continua um bônus só de 600.000.
+const provavelCats = ["Audio PT provavel (Included)",
+  "Audio PT provavel (Included) 2", "Audio PT provavel (Included) 3"];
+const dualGroups = provavelCats.flatMap((n) => keywordsOf(n));
 const weakGroups = keywordsOf("Indicio PT (grupos Included)");
 const hasKeyword = (filename, words) => {
   const f = filename.toLowerCase();
@@ -129,11 +137,11 @@ const escala = ["Audio PT verificado na faixa", "Audio PT confirmado pela fonte"
 check("escala de idioma em degraus de 100.000, teto de 1.000.000",
   escala.every((n, i) => scoreOf(n) === 800000 - i * 100000) &&
   ranked.every((e) => Math.abs(e.score) <= 1000000) &&
-  scoreOf("Audio PT provavel (Included)") === scoreOf("Possivel audio PT"));
+  provavelCats.every((n) => scoreOf(n) === scoreOf("Possivel audio PT")));
 check("preferenciais: só 3 tiers grossos", preferred.length === 3);
 check("legenda/indício excluem áudio PT (um bônus só por stream)",
   ["Legenda PT confirmada", "Legenda PT forcada", "Possivel legenda PT", "Indicio PT sem trilha"]
-    .every((n) => exprOf(n).expression.includes("'Audio PT provavel (Included)'")));
+    .every((n) => provavelCats.every((c) => exprOf(n).expression.includes(`'${c}'`))));
 
 // Exclusividade de verdade depende da ORDEM na lista: rseMatched só
 // enxerga categorias ranked já avaliadas (acima na lista). Print de
@@ -147,7 +155,7 @@ check("legenda/indício excluem áudio PT (um bônus só por stream)",
 // acima dela (confirmado exclui verificado pela condição audioTrack,
 // superconjunto da do verificado, não por nome).
 const prioridade = ["Audio PT verificado na faixa", "Audio PT confirmado pela fonte",
-  "Possivel audio PT", "Audio PT provavel (Included)", "Legenda PT confirmada",
+  "Possivel audio PT", ...provavelCats, "Legenda PT confirmada",
   "Legenda PT forcada", "Possivel legenda PT", "Indicio PT sem trilha",
   "Indicio PT (grupos Included)"];
 const nomeDe = (e) => e.expression.match(/^\/\* (.*?) \*\//)[1];
@@ -180,6 +188,20 @@ check("nenhum rseMatched aponta para categoria abaixo na lista",
     .every((r) => !posicao.has(r) || posicao.get(r) < i)));
 check(`keywords dual-grupo: ${dualGroups.length}`, dualGroups.length === 143);
 check(`keywords de indício: ${weakGroups.length}`, weakGroups.length === 22);
+// Limites oficiais do AIOStreams (user-limits.ts/config.ts upstream,
+// consulta 2026-12-21): expressão única ≤ MAX_SEL_LENGTH (default
+// 3.000), total de caracteres SEL ≤ MAX_STREAM_EXPRESSIONS_TOTAL_
+// CHARACTERS (default 50.000), score ranked ±1.000.000. Estourar
+// qualquer um faz validateConfig rejeitar a config inteira ao salvar
+// — o conjunto novo não entra e o score some (ordem vira bitrate,
+// print 08:38). Política deste repo, com folga para instâncias com
+// teto menor: expressão única ≤ 1.500 e total do conjunto Preferred
+// (ranked + preferred) ≤ 20.000.
+const totalChars = [...ranked, ...preferred]
+  .reduce((sum, e) => sum + e.expression.length, 0);
+const maxExpr = Math.max(...ranked.map((e) => e.expression.length));
+check(`limites SEL: maior expressão ${maxExpr} ≤ 1.500, total ${totalChars} ≤ 20.000`,
+  maxExpr <= 1500 && totalChars <= 20000);
 
 const cases = [
   { id: "so-legendado-2160p", filename: "Filme.2026.2160p.WEB-DL.PT-BR.Legendado-GRUPO.mkv", bitrate: 25, cached: true, audioLangs: ["English"], subtitleLangs: ["Portuguese (Brazil)"] },
@@ -440,5 +462,35 @@ check("print0827: WEB-DL BLUDV/STARCK sem penalidade de grupo",
   byId("webdl-dual-bludv").score === 816125 &&
   byId("webdl-dual-starck").score === 816125);
 
-console.log(`Casos: ${cases.length} + ${screenshot.length} + ${screenshot2.length} + ${screenshot3.length} + ${screenshot4.length} (screenshots) + ${trash.length} (trash) + ${hier.length} (hierarquia) + ${print0827.length} (falso BluRay) | erros: ${errors}`);
+
+// Print 2026-12-21 08:38 ("algo quebrou a priorização de dublados"):
+// ordem estritamente por bitrate (prologue 1,02 Gbps no topo, extras,
+// UHD BluRay/Remux sem PT) = seScore 0 para todos, conjunto ranked
+// não atuando naquela instância/perfil. Auditoria com o parser
+// oficial (StreamSelector.testSelect do upstream) nas 69 expressões:
+// todas avaliam; limites padrão ok (maior 2.357 ≤ 3.000, total
+// ~15,5 mil ≤ 50.000). Endurecimento: provavel dividido em 3
+// (maior expressão agora 1.341) para caber em tetos menores de
+// instância, sem mudar score nem exclusividade. Com o conjunto
+// atuando, o mesmo cenário ordena dublado ~816-830 mil no topo e
+// prologue/extras sem PT ≤ ~32 mil, apesar do bitrate gigante.
+const print0838 = [
+  { id: "prologue-sem-pt", filename: "The.Odyssey.Prologue.2025.IMAX.2160p.WEB-DL-hutaoing.mov", bitrate: 1020, cached: true, audioLangs: ["English"] },
+  { id: "extras-sem-pt", filename: "the.odyssey.2026.extras.1080p.bluray.h264-risehd.mkv", bitrate: 226, cached: true, audioLangs: ["English"] },
+  { id: "uhd-bluray-sem-pt", filename: "The.Odyssey.2026.V3.USA.UHD.Blu-ray.2160p.HDR.HEVC.TrueHD.7.1.Atmos-sh", bitrate: 82.6, cached: true, audioLangs: ["English"] },
+  { id: "uhd-remux-dublado", filename: "The.Odyssey.2026.2160p.UHD.Blu-ray.Remux.HDR.HEVC.DTS-HD.MA.5.1-CINEPHILES.Dual-ByJames.mkv", bitrate: 67.2, cached: true, audioLangs: ["English", "Portuguese (Brazil)"] },
+  { id: "fhd-remux-dublado-0838", filename: "The.Odyssey.2026.1080p.Blu-ray.Remux.AVC.DTS-HD.MA.5.1-CINEPHILES.DUAL-LACTATO.mkv", bitrate: 33.6, cached: true, audioLangs: ["English", "Portuguese (Brazil)"] },
+  { id: "webdl-dublado-0838", filename: "A.Odisseia.2026.WEB-DL.1080p.x264.FULLHD.DUAL.5.1.mkv", bitrate: 8.17, cached: true, audioLangs: ["English", "Portuguese (Brazil)"] },
+].map(enrich);
+const s38 = byScore(print0838);
+console.log("--- print 08:38 priorização de dublados (só score) ---");
+for (const s of s38) console.log(`score=${s.score} bitrate=${s.bitrate} ${s.id.padEnd(26)} categoria=${s.cat ?? "(nenhuma)"}`);
+check("print0838: dublados no topo, prologue/extras sem PT ≤ ~32 mil no fim",
+  s38.slice(0, 3).every((s) => s.score > 800000) &&
+  s38.slice(3).every((s) => s.score <= 32000) &&
+  s38[0].id === "uhd-remux-dublado");
+check("print0838: ordem é score, não bitrate (prologue 1 Gbps por último entre sem-PT de qualidade menor ou abaixo dos dublados)",
+  s38.findIndex((s) => s.id === "prologue-sem-pt") > 2);
+
+console.log(`Casos: ${cases.length} + ${screenshot.length} + ${screenshot2.length} + ${screenshot3.length} + ${screenshot4.length} (screenshots) + ${trash.length} (trash) + ${hier.length} (hierarquia) + ${print0827.length} (falso BluRay) + ${print0838.length} (print 08:38) | erros: ${errors}`);
 process.exit(errors ? 1 : 0);

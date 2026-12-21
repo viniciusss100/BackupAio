@@ -353,3 +353,39 @@ Passo de verificação, sem simulação:
 
 Depois disso, o mesmo filme deve mostrar dublados em ~620–630 mil e ordem
 estritamente decrescente de score.
+
+## Ordem por bitrate com dublado fora do topo = ranked não atuando (print 08:38)
+
+Print de 2026-12-21 08:38: prologue/extras sem PT no topo, ordem
+estritamente por bitrate (1,02 Gbps → 226 → 106 → 82,6 Mbps...). Isso é
+`seScore = 0` para todos: empate no critério de score, Bitrate decide.
+Auditoria feita com o parser oficial do AIOStreams
+(`StreamSelector.testSelect` do upstream) nas 69 expressões do conjunto
+e nos 42 padrões: todas avaliam/compilam; limites padrão ok. Causas
+possíveis desse sintoma, nesta ordem de conferência:
+
+1. **Conjunto ranked ausente naquele perfil/instância** (ex.: aba de
+   outra instância, como "AIO VPS" no print, sem o ranked importado
+   nela) ou **Sorting sem o critério Stream Expression Score** naquele
+   perfil (Global/Movies/Series).
+2. **Synced URL bloqueada**: com `SEL_SYNC_ACCESS=trusted` (default) e
+   usuário não confiável, URL de sincronização fora da whitelist é
+   negada silenciosamente em runtime e o conjunto some inteiro
+   (`sel-access.ts` upstream). Correção: importar o **conteúdo** dos
+   JSON (colar/substituir), não sincronizar por URL, ou whitelistar a
+   URL na instância.
+3. **Save rejeitado por limite da instância**: expressão única acima de
+   `MAX_SEL_LENGTH` (default 3.000) ou total acima de
+   `MAX_STREAM_EXPRESSIONS_TOTAL_CHARACTERS` (default 50.000) faz
+   `validateConfig` rejeitar a config inteira. A categoria
+   `Audio PT provavel (Included)` tinha 2.357 caracteres (143 keywords
+   `dual-<grupo>`); foi dividida em 3 categorias de mesmo score
+   (600.000, cada uma negando as anteriores — um bônus só), maior
+   expressão do conjunto agora 1.341 caracteres, total ranked+preferred
+   ~16,3 mil. `scripts/validate.mjs` e `testar.mjs` travam esses tetos
+   com folga (1.500 / 20.000).
+
+Com o conjunto atuando, o cenário do print ordena: dublados
+~816–830 mil no topo, prologue/extras/UHD sem PT ≤ ~32 mil abaixo,
+apesar do bitrate. Conferência rápida: Filters → Stream Expression →
+Ranked tem que listar **68 categorias** e `Possivel audio PT` = 600000.
