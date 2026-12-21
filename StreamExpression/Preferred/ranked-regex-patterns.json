@@ -20,7 +20,7 @@
     "score": 0
   },
   {
-    "pattern": "/(?<!\\b(?:NAO|NÃO|SEM)[ ._-]*)\\b(?:DUAL(?:[ ._-]*AUDIO)?|NACIONAL|DUBLAD[OA]|DUBBED|DUB)\\b/i",
+    "pattern": "/(?<!\\b(?:NAO|NÃO|SEM)[ ._-]*)\\b(?:DUAL(?:[ ._-]*AUDIO)?|MULTI(?:[ ._-]*AUDIO)?|NACIONAL|DUBLAD[OA]|DUBBED|DUB)\\b/i",
     "name": "TRASH contexto audio",
     "score": 0
   },

@@ -51,6 +51,7 @@ lista de grupos do [Dub] é a curta que já estava no arquivo (inclui
 | Arquivo | O que é |
 | --- | --- |
 | `formatador-reduzido-aiosapp.json` | Formatter AIOStreams (`name`/`description`) usado como referência. |
+| `formatador-diagnostico.json` | O mesmo formatter + linha `DIAG` (`seScore`/`seMatched`/`rseMatched`) para diagnosticar ordenação com dado real; uso temporário. |
 | `casos.json` | Casos de teste: áudio PT, só legenda PT, sem PT, dual, grupo BR, não-dublado etc. |
 | `testar.mjs` | Simula o marcador do formatter e testa o `pattern` do selo e a `query` do [Dub] contra os casos. |
 
