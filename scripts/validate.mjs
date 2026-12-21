@@ -222,6 +222,24 @@ for (const { expr, where } of expressions) {
     for (const args of callArgs("regexMatched", e.expression))
       for (const n of topQuoted(args))
         if (!prefPatterns.has(n)) fail("Preferred/ranked-stream-expressions.json", `regexMatched cita padrão fora do conjunto: '${n}'`);
+  // Limites oficiais do AIOStreams (user-limits.ts/config.ts upstream,
+  // consulta 2026-12-21): expressão única ≤ MAX_SEL_LENGTH (default
+  // 3.000), total SEL ≤ MAX_STREAM_EXPRESSIONS_TOTAL_CHARACTERS
+  // (default 50.000), contagem ≤ MAX_STREAM_EXPRESSIONS (default 200,
+  // ranked fora da contagem no código atual). Estourar faz
+  // validateConfig rejeitar a config inteira ao salvar: o conjunto
+  // novo não entra, seScore fica 0 e a ordem vira bitrate (print
+  // 2026-12-21 08:38). Política com folga para instâncias com teto
+  // menor: expressão única ≤ 1.500, total ranked+preferred ≤ 20.000.
+  const rankedPref = load("ranked-stream-expressions.json");
+  const prefPref = load("preferred-stream-expressions.json");
+  for (const e of [...rankedPref, ...prefPref])
+    if (e.expression.length > 1500)
+      fail("Preferred", `expressão com ${e.expression.length} caracteres (> 1.500, folga sob o MAX_SEL_LENGTH default 3.000): ${e.expression.slice(0, 60)}...`);
+  const totalChars = [...rankedPref, ...prefPref]
+    .reduce((sum, e) => sum + e.expression.length, 0);
+  if (totalChars > 20000)
+    fail("Preferred", `total SEL ${totalChars} caracteres (> 20.000, folga sob o default 50.000)`);
 }
 
 console.log(`JSON: ${jsonCount} arquivos | regex verificadas: ${regexCount} | erros: ${errors}`);

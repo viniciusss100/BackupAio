@@ -1,6 +1,6 @@
 [
   {
-    "expression": "/* Audio PT */ rseMatched(streams, 'Audio PT verificado na faixa', 'Audio PT confirmado pela fonte', 'Possivel audio PT', 'Audio PT provavel (Included)')",
+    "expression": "/* Audio PT */ rseMatched(streams, 'Audio PT verificado na faixa', 'Audio PT confirmado pela fonte', 'Possivel audio PT', 'Audio PT provavel (Included)', 'Audio PT provavel (Included) 2', 'Audio PT provavel (Included) 3')",
     "enabled": true
   },
   {

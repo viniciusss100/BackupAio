@@ -35,7 +35,15 @@ const keywordsOf = (category) => {
   const kw = exprOf(category).expression.match(/keyword\(streams, 'filename', ([^)]*)\)/);
   return [...kw[1].matchAll(/'([^']*)'/g)].map((m) => m[1].toLowerCase());
 };
-const dualGroups = keywordsOf("Audio PT provavel (Included)");
+// Provavel dividido em 3 categorias (print 2026-12-21 08:38): a
+// expressão única tinha 2.357 caracteres, perto do teto padrão do
+// AIOStreams por expressão (MAX_SEL_LENGTH, default 3.000) e acima de
+// tetos menores que instâncias podem configurar — expressão acima do
+// teto derruba a validação da config inteira ao salvar. Cada parte
+// nega as anteriores: continua um bônus só de 600.000.
+const provavelCats = ["Audio PT provavel (Included)",
+  "Audio PT provavel (Included) 2", "Audio PT provavel (Included) 3"];
+const dualGroups = provavelCats.flatMap((n) => keywordsOf(n));
 const weakGroups = keywordsOf("Indicio PT (grupos Included)");
 const hasKeyword = (filename, words) => {
   const f = filename.toLowerCase();
@@ -89,6 +97,20 @@ function score(s) {
   if (["TRaSH LQ origem antes de DUAL/MULTI", "TRASH LQ Release Title (Radarr)",
        "TRASH LQ Release Title (Sonarr)"].some((n) => pattern(n).test(f)))
     total += scoreOf("LQ");
+  // Anti-falso-BluRay (print 2026-12-21 08:27): bitrate incompatível com
+  // a fonte declarada e/ou grupo com alerta declarando BluRay/Remux.
+  // bitrate() da SEL: stream sem bitrate conta como 0, por isso o piso
+  // '1kbps' na expressão (desconhecido nunca é penalizado). Anime fora:
+  // encode BD x265 de anime vive abaixo de 6 Mbps legitimamente.
+  const bluray = /BluRay/i.test(f), remux = /REMUX/i.test(f);
+  const limiar = res === "2160p" ? (remux ? 20 : 10)
+    : res === "1080p" ? (remux ? 12 : 6) : 3.5;
+  if (!s.isAnime && bluray && s.bitrate > 0 && s.bitrate <= limiar)
+    total += scoreOf("Falso BluRay/Remux (bitrate incompativel)");
+  if (bluray && (/\bbludv\b/i.test(f) ||
+      ["TRASH grupos com alerta", "Curupira grupos com alerta"]
+        .some((n) => pattern(n).test(f))))
+    total += scoreOf("BluRay/Remux de grupo com alerta (tracker publico)");
   return total;
 }
 const enrich = (s) => { const cat = category(s); return { ...s, cat, score: score({ ...s, cat }) }; };
@@ -106,7 +128,7 @@ const check = (label, ok) => { console.log(`${ok ? "OK  " : "FALHA"} ${label}`);
 // zerados na importação. Qualidade segue a hierarquia de vídeo do
 // trash-guides-ptbr (ver seção de hierarquia abaixo): degraus de
 // 8.000–30.000 espaçados de 2.000; amplitude total com
-// bônus/penalidades ≈ -21.750..+31.575 (~53.325), menor que o degrau
+// bônus/penalidades ≈ -33.750..+31.575 (~65.325), menor que o degrau
 // de 100.000: nenhum salto de qualidade atravessa um nível de idioma,
 // e o total máximo ≈ 831.575 < 1.000.000.
 const escala = ["Audio PT verificado na faixa", "Audio PT confirmado pela fonte",
@@ -115,11 +137,11 @@ const escala = ["Audio PT verificado na faixa", "Audio PT confirmado pela fonte"
 check("escala de idioma em degraus de 100.000, teto de 1.000.000",
   escala.every((n, i) => scoreOf(n) === 800000 - i * 100000) &&
   ranked.every((e) => Math.abs(e.score) <= 1000000) &&
-  scoreOf("Audio PT provavel (Included)") === scoreOf("Possivel audio PT"));
+  provavelCats.every((n) => scoreOf(n) === scoreOf("Possivel audio PT")));
 check("preferenciais: só 3 tiers grossos", preferred.length === 3);
 check("legenda/indício excluem áudio PT (um bônus só por stream)",
   ["Legenda PT confirmada", "Legenda PT forcada", "Possivel legenda PT", "Indicio PT sem trilha"]
-    .every((n) => exprOf(n).expression.includes("'Audio PT provavel (Included)'")));
+    .every((n) => provavelCats.every((c) => exprOf(n).expression.includes(`'${c}'`))));
 
 // Exclusividade de verdade depende da ORDEM na lista: rseMatched só
 // enxerga categorias ranked já avaliadas (acima na lista). Print de
@@ -133,7 +155,7 @@ check("legenda/indício excluem áudio PT (um bônus só por stream)",
 // acima dela (confirmado exclui verificado pela condição audioTrack,
 // superconjunto da do verificado, não por nome).
 const prioridade = ["Audio PT verificado na faixa", "Audio PT confirmado pela fonte",
-  "Possivel audio PT", "Audio PT provavel (Included)", "Legenda PT confirmada",
+  "Possivel audio PT", ...provavelCats, "Legenda PT confirmada",
   "Legenda PT forcada", "Possivel legenda PT", "Indicio PT sem trilha",
   "Indicio PT (grupos Included)"];
 const nomeDe = (e) => e.expression.match(/^\/\* (.*?) \*\//)[1];
@@ -166,6 +188,20 @@ check("nenhum rseMatched aponta para categoria abaixo na lista",
     .every((r) => !posicao.has(r) || posicao.get(r) < i)));
 check(`keywords dual-grupo: ${dualGroups.length}`, dualGroups.length === 143);
 check(`keywords de indício: ${weakGroups.length}`, weakGroups.length === 22);
+// Limites oficiais do AIOStreams (user-limits.ts/config.ts upstream,
+// consulta 2026-12-21): expressão única ≤ MAX_SEL_LENGTH (default
+// 3.000), total de caracteres SEL ≤ MAX_STREAM_EXPRESSIONS_TOTAL_
+// CHARACTERS (default 50.000), score ranked ±1.000.000. Estourar
+// qualquer um faz validateConfig rejeitar a config inteira ao salvar
+// — o conjunto novo não entra e o score some (ordem vira bitrate,
+// print 08:38). Política deste repo, com folga para instâncias com
+// teto menor: expressão única ≤ 1.500 e total do conjunto Preferred
+// (ranked + preferred) ≤ 20.000.
+const totalChars = [...ranked, ...preferred]
+  .reduce((sum, e) => sum + e.expression.length, 0);
+const maxExpr = Math.max(...ranked.map((e) => e.expression.length));
+check(`limites SEL: maior expressão ${maxExpr} ≤ 1.500, total ${totalChars} ≤ 20.000`,
+  maxExpr <= 1500 && totalChars <= 20000);
 
 const cases = [
   { id: "so-legendado-2160p", filename: "Filme.2026.2160p.WEB-DL.PT-BR.Legendado-GRUPO.mkv", bitrate: 25, cached: true, audioLangs: ["English"], subtitleLangs: ["Portuguese (Brazil)"] },
@@ -357,5 +393,104 @@ check("hierarquia: dublado FHD Remux > legendado UHD Remux (degrau de idioma)",
   posh("fhd-remux-dublado") < posh("uhd-remux-legendado") &&
   hier[0].score === 628000 && hier[5].score === 530000);
 
-console.log(`Casos: ${cases.length} + ${screenshot.length} + ${screenshot2.length} + ${screenshot3.length} + ${screenshot4.length} (screenshots) + ${trash.length} (trash) + ${hier.length} (hierarquia) | erros: ${errors}`);
+// Print 2026-12-21 08:27 (The Odyssey, TorBox/Comet): "falsos bluray
+// de trackers públicos, como bludv". O item 7 declarava BluRay 1080p
+// com 3,44 GB / 3,08 Mbps e ganhava o degrau FHD BluRay (22.000),
+// acima dos WEB-DL 1080p reais de 10,8 GB / 8,17 Mbps. Nem o LQ
+// pegava: o padrão de grupos com alerta não casa BLUDV depois de
+// "DUAL-" (DUAL-WWW.BLUDV.COM). Correção em duas categorias ranked
+// negativas, sem tocar no bloco de idioma:
+// 1. "Falso BluRay/Remux (bitrate incompativel)" -16.000: bitrate()
+//    da SEL (min/max, '5Mbps' ou bps; sem bitrate = 0 no código
+//    oficial, daí o piso '1kbps') abaixo do plausível para a fonte:
+//    UHD Remux ≤20, UHD BluRay ≤10, FHD Remux ≤12, FHD BluRay ≤6,
+//    HD BluRay/Remux ≤3,5 Mbps. Bitrate é taxa, não depende de
+//    duração (filme longo x episódio curto não muda o limiar).
+//    Anime isento (BD x265 de anime é legítimo abaixo de 6 Mbps).
+// 2. "BluRay/Remux de grupo com alerta (tracker publico)" -6.000:
+//    grupo da lista de alerta (trash "bad"/Curupira) ou keyword
+//    bludv, SÓ com BluRay/Remux declarado — WEB-DL do mesmo grupo
+//    não é penalizado e o bônus de idioma fica intacto.
+// FHD BluRay falso: 22.000-16.000-6.000 = 0 de qualidade, abaixo de
+// FHD WEBRip (14.000) e do WEB-DL real; amplitude pior caso
+// -33.750..+31.575 (~65.325) segue menor que o degrau de 100.000.
+const falsoExpr = exprOf("Falso BluRay/Remux (bitrate incompativel)").expression;
+const grupoExpr = exprOf("BluRay/Remux de grupo com alerta (tracker publico)").expression;
+check("anti-falso-BluRay: limiares bitrate() com piso anti-desconhecido, anime fora",
+  scoreOf("Falso BluRay/Remux (bitrate incompativel)") === -16000 &&
+  ["'1kbps', '20Mbps'", "'1kbps', '10Mbps'", "'1kbps', '12Mbps'",
+   "'1kbps', '6Mbps'", "'1kbps', '3.5Mbps'"].every((t) => falsoExpr.includes(t)) &&
+  falsoExpr.includes("isAnime ? []"));
+check("anti-falso-BluRay: grupo com alerta só com BluRay/Remux declarado",
+  scoreOf("BluRay/Remux de grupo com alerta (tracker publico)") === -6000 &&
+  grupoExpr.includes("keyword(streams, 'filename,releaseGroup', 'bludv')") &&
+  grupoExpr.includes("'BluRay', 'BluRay REMUX'") && !grupoExpr.includes("WEB-DL"));
+const print0827 = [
+  { id: "uhd-remux-dual-byjames", filename: "The.Odyssey.2026.2160p.UHD.Blu-ray.Remux.HDR.HEVC.DTS-HD.MA.5.1-CINEPHILES.Dual-ByJames.mkv", bitrate: 67.2, cached: true, audioLangs: ["English", "Portuguese (Brazil)"] },
+  { id: "fhd-remux-dual-lactato", filename: "The.Odyssey.2026.1080p.Blu-ray.Remux.AVC.DTS-HD.MA.5.1-CINEPHILES.DUAL-LACTATO.mkv", bitrate: 33.6, cached: true, audioLangs: ["English", "Portuguese (Brazil)"] },
+  { id: "falso-bluray-bludv", filename: "2001.Uma.Odisseia.no.Espaco.1961.1080p.BluRay.5.1.x264.DUAL-WWW.BLUDV.COM.mkv", bitrate: 3.08, cached: true, audioLangs: ["English", "Portuguese (Brazil)"] },
+  { id: "webdl-dual-bludv", filename: "A.Odisseia.2026.WEB-DL.1080p.x264.FULLHD.DUAL.5.1.mkv", bitrate: 8.17, cached: true, audioLangs: ["English", "Portuguese (Brazil)"] },
+  { id: "webdl-dual-starck", filename: "A.Odisseia.no.Espaco.1961.1080p.WEB-DL.x264.FULLHD.DUAL.5.1-STARCKFILMES.mkv", bitrate: 8.17, cached: true, audioLangs: ["English", "Portuguese (Brazil)"] },
+  { id: "bluray-legitimo-1080p", filename: "Filme.2026.1080p.BluRay.x264.DUAL-GRUPO.mkv", bitrate: 14, cached: true, audioLangs: ["English", "Portuguese (Brazil)"] },
+  { id: "bluray-bludv-bitrate-alto", filename: "Filme.2026.1080p.BluRay.x264.DUAL-WWW.BLUDV.COM.mkv", bitrate: 14, cached: true, audioLangs: ["English", "Portuguese (Brazil)"] },
+  { id: "falso-uhd-bluray", filename: "Filme.2026.2160p.BluRay.x265.DUAL-GRUPO.mkv", bitrate: 8, cached: true, audioLangs: ["English", "Portuguese (Brazil)"] },
+  { id: "falso-uhd-remux", filename: "Filme.2026.2160p.BluRay.REMUX.x265.DUAL-GRUPO.mkv", bitrate: 15, cached: true, audioLangs: ["English", "Portuguese (Brazil)"] },
+  { id: "bluray-sem-bitrate", filename: "Filme.2026.1080p.BluRay.x264.DUAL-GRUPO.mkv", cached: true, audioLangs: ["English", "Portuguese (Brazil)"] },
+].map(enrich);
+const sp = byScore(print0827);
+console.log("--- print 08:27 falso BluRay BLUDV (só score) ---");
+for (const s of sp) console.log(`score=${s.score} bitrate=${s.bitrate ?? "?"} ${s.id.padEnd(28)} categoria=${s.cat ?? "(nenhuma)"}`);
+const posp = (id) => sp.findIndex((s) => s.id === id);
+const byId = (id) => print0827.find((s) => s.id === id);
+check("print0827: falso BluRay BLUDV abaixo dos WEB-DL reais (antes: 822.125)",
+  posp("falso-bluray-bludv") > posp("webdl-dual-bludv") &&
+  posp("falso-bluray-bludv") > posp("webdl-dual-starck") &&
+  byId("falso-bluray-bludv").score === 800125);
+check("print0827: FHD Remux legítimo 33,6 Mbps intacto, acima do falso",
+  byId("fhd-remux-dual-lactato").score === 828125 &&
+  posp("fhd-remux-dual-lactato") < posp("falso-bluray-bludv"));
+check("print0827: BluRay 1080p legítimo (14 Mbps) sem penalidade",
+  byId("bluray-legitimo-1080p").score === 822125);
+check("print0827: BLUDV BluRay com bitrate alto só perde o grupo (-6.000)",
+  byId("bluray-bludv-bitrate-alto").score === 816125);
+check("print0827: falso UHD BluRay/Remux cai abaixo de UHD WEB-DL (820.000)",
+  byId("falso-uhd-bluray").score === 808125 &&
+  byId("falso-uhd-remux").score === 814125);
+check("print0827: BluRay sem bitrate conhecido não é penalizado",
+  byId("bluray-sem-bitrate").score === 822125);
+check("print0827: WEB-DL BLUDV/STARCK sem penalidade de grupo",
+  byId("webdl-dual-bludv").score === 816125 &&
+  byId("webdl-dual-starck").score === 816125);
+
+
+// Print 2026-12-21 08:38 ("algo quebrou a priorização de dublados"):
+// ordem estritamente por bitrate (prologue 1,02 Gbps no topo, extras,
+// UHD BluRay/Remux sem PT) = seScore 0 para todos, conjunto ranked
+// não atuando naquela instância/perfil. Auditoria com o parser
+// oficial (StreamSelector.testSelect do upstream) nas 69 expressões:
+// todas avaliam; limites padrão ok (maior 2.357 ≤ 3.000, total
+// ~15,5 mil ≤ 50.000). Endurecimento: provavel dividido em 3
+// (maior expressão agora 1.341) para caber em tetos menores de
+// instância, sem mudar score nem exclusividade. Com o conjunto
+// atuando, o mesmo cenário ordena dublado ~816-830 mil no topo e
+// prologue/extras sem PT ≤ ~32 mil, apesar do bitrate gigante.
+const print0838 = [
+  { id: "prologue-sem-pt", filename: "The.Odyssey.Prologue.2025.IMAX.2160p.WEB-DL-hutaoing.mov", bitrate: 1020, cached: true, audioLangs: ["English"] },
+  { id: "extras-sem-pt", filename: "the.odyssey.2026.extras.1080p.bluray.h264-risehd.mkv", bitrate: 226, cached: true, audioLangs: ["English"] },
+  { id: "uhd-bluray-sem-pt", filename: "The.Odyssey.2026.V3.USA.UHD.Blu-ray.2160p.HDR.HEVC.TrueHD.7.1.Atmos-sh", bitrate: 82.6, cached: true, audioLangs: ["English"] },
+  { id: "uhd-remux-dublado", filename: "The.Odyssey.2026.2160p.UHD.Blu-ray.Remux.HDR.HEVC.DTS-HD.MA.5.1-CINEPHILES.Dual-ByJames.mkv", bitrate: 67.2, cached: true, audioLangs: ["English", "Portuguese (Brazil)"] },
+  { id: "fhd-remux-dublado-0838", filename: "The.Odyssey.2026.1080p.Blu-ray.Remux.AVC.DTS-HD.MA.5.1-CINEPHILES.DUAL-LACTATO.mkv", bitrate: 33.6, cached: true, audioLangs: ["English", "Portuguese (Brazil)"] },
+  { id: "webdl-dublado-0838", filename: "A.Odisseia.2026.WEB-DL.1080p.x264.FULLHD.DUAL.5.1.mkv", bitrate: 8.17, cached: true, audioLangs: ["English", "Portuguese (Brazil)"] },
+].map(enrich);
+const s38 = byScore(print0838);
+console.log("--- print 08:38 priorização de dublados (só score) ---");
+for (const s of s38) console.log(`score=${s.score} bitrate=${s.bitrate} ${s.id.padEnd(26)} categoria=${s.cat ?? "(nenhuma)"}`);
+check("print0838: dublados no topo, prologue/extras sem PT ≤ ~32 mil no fim",
+  s38.slice(0, 3).every((s) => s.score > 800000) &&
+  s38.slice(3).every((s) => s.score <= 32000) &&
+  s38[0].id === "uhd-remux-dublado");
+check("print0838: ordem é score, não bitrate (prologue 1 Gbps por último entre sem-PT de qualidade menor ou abaixo dos dublados)",
+  s38.findIndex((s) => s.id === "prologue-sem-pt") > 2);
+
+console.log(`Casos: ${cases.length} + ${screenshot.length} + ${screenshot2.length} + ${screenshot3.length} + ${screenshot4.length} (screenshots) + ${trash.length} (trash) + ${hier.length} (hierarquia) + ${print0827.length} (falso BluRay) + ${print0838.length} (print 08:38) | erros: ${errors}`);
 process.exit(errors ? 1 : 0);

@@ -76,10 +76,11 @@ de qualidade, 85–102 mil, nenhum bônus). A escala atual cabe com folga:
 degraus de idioma de 100.000 e **qualidade na hierarquia de vídeo do
 trash-guides-ptbr** (tabela na seção da atualização abaixo; degraus de
 8.000–30.000 espaçados de 2.000). A amplitude total da qualidade fica
-≈ -21.750 (fonte desconhecida 2.000 + LQ -12.500 + upscale -11.250) a
+≈ -33.750 (HD BluRay 12.000 + falso BluRay -16.000 + grupo com alerta
+-6.000 + LQ -12.500 + upscale -11.250) a
 +31.575 (UHD Remux 30.000 + T1/DV/lossless/Atmos/cache/SeaDex), ou
-seja ~53.325 — menor que o degrau de 100.000, então nenhum salto de
-qualidade atravessa um nível de idioma (margem > 46.000 entre níveis
+seja ~65.325 — menor que o degrau de 100.000, então nenhum salto de
+qualidade atravessa um nível de idioma (margem > 34.000 entre níveis
 adjacentes no pior caso). Score individual máximo 800.000 e total
 teórico máximo ≈ 831.575, ambos abaixo do teto. Resultado: qualquer
 áudio PT, mesmo 720p, vence qualquer não-PT 2160p Remux; legenda PT
@@ -185,10 +186,43 @@ pela penalidade LQ (-12.500) e os grupos premium US pelos padrões
   seguem rebaixando de verdade: LQ -12.500 (UHD Remux LQ cai abaixo de
   UHD WEB-DL limpo) e upscale/AI -11.250 (ajustado de -8.750 para o
   UHD Remux upscale continuar caindo abaixo do UHD WEB-DL). Amplitude
-  da qualidade ≈ -21.750..+31.575 (~53.325), menor que o degrau de
+  da qualidade ≈ -33.750..+31.575 (~65.325, já com as penalidades
+  anti-falso-BluRay abaixo), menor que o degrau de
   idioma de 100.000; total teórico máximo ≈ 831.575 < 1.000.000. As
   categorias de qualidade perderam o prefixo `V*` (a numeração antiga
   não refletia mais a ordem) — reimporte o ranked substituindo.
+
+- **Anti-falso-BluRay de tracker público** (print de Ethan em
+  2026-12-21 08:27, The Odyssey): um `1080p.BluRay...DUAL-WWW.BLUDV.COM`
+  de 3,44 GB / 3,08 Mbps ganhava o degrau FHD BluRay (22.000) e ficava
+  acima dos WEB-DL 1080p reais (10,8 GB / 8,17 Mbps). Nem o LQ pegava:
+  o padrão de grupos com alerta não casa BLUDV depois de `DUAL-`. Duas
+  categorias ranked negativas novas, sem tocar no bloco de idioma:
+  1. `Falso BluRay/Remux (bitrate incompativel)` **-16.000** — usa
+     `bitrate(streams, min, max)` da SEL (aceita `'5Mbps'`/`'5000kbps'`/
+     bps; no código oficial, stream sem bitrate conta como 0, por isso
+     o piso `'1kbps'`: bitrate desconhecido nunca é penalizado).
+     Limiares (≤ penaliza): UHD Remux 20, UHD BluRay 10, FHD Remux 12,
+     FHD BluRay 6, HD BluRay/Remux 3,5 Mbps — bem abaixo do legítimo
+     (Remux FHD real do print: 33,6 Mbps; encode BluRay FHD típico
+     8–25). Bitrate é taxa, não depende da duração, então filme longo
+     × episódio curto não muda o limiar. Anime isento (`isAnime ? []`):
+     encode BD x265 de anime vive abaixo de 6 Mbps legitimamente.
+  2. `BluRay/Remux de grupo com alerta (tracker publico)` **-6.000** —
+     grupo dos padrões `TRASH grupos com alerta`/`Curupira grupos com
+     alerta` (a lista "bad" do trash) ou keyword `bludv` (cobre a
+     posição `DUAL-WWW.BLUDV.COM`), **só** com `quality()` BluRay/
+     BluRay REMUX declarado. WEB-DL do mesmo grupo não é penalizado e
+     o bônus de idioma fica intacto — BLUDV continua fonte de dublado,
+     só não ganha degrau de vídeo que não entregou.
+  Resultado no print (áudio PT verificado, +800.000): falso BLUDV
+  822.125 → **800.125**, abaixo dos WEB-DL reais (816.125) e até do
+  FHD WEBRip; FHD Remux legítimo segue 828.125; BluRay 1080p de
+  14 Mbps segue 822.125 sem penalidade; BLUDV BluRay com bitrate alto
+  perde só os -6.000 do grupo (816.125, nível de WEB-DL). Falso UHD
+  BluRay (8 Mbps) 808.125 e falso UHD Remux (15 Mbps) 814.125, abaixo
+  do UHD WEB-DL (820.000). Amplitude pior caso com tudo empilhado:
+  ≈ -33.750..+31.575 (~65.325) < degrau de idioma de 100.000.
 
 Descartado (não aplicado): penalidade dura para DV sem fallback HDR e HDR dinâmico
 gerado (-100.000 lá) não tem detecção confiável via SEL/filename;
@@ -319,3 +353,39 @@ Passo de verificação, sem simulação:
 
 Depois disso, o mesmo filme deve mostrar dublados em ~620–630 mil e ordem
 estritamente decrescente de score.
+
+## Ordem por bitrate com dublado fora do topo = ranked não atuando (print 08:38)
+
+Print de 2026-12-21 08:38: prologue/extras sem PT no topo, ordem
+estritamente por bitrate (1,02 Gbps → 226 → 106 → 82,6 Mbps...). Isso é
+`seScore = 0` para todos: empate no critério de score, Bitrate decide.
+Auditoria feita com o parser oficial do AIOStreams
+(`StreamSelector.testSelect` do upstream) nas 69 expressões do conjunto
+e nos 42 padrões: todas avaliam/compilam; limites padrão ok. Causas
+possíveis desse sintoma, nesta ordem de conferência:
+
+1. **Conjunto ranked ausente naquele perfil/instância** (ex.: aba de
+   outra instância, como "AIO VPS" no print, sem o ranked importado
+   nela) ou **Sorting sem o critério Stream Expression Score** naquele
+   perfil (Global/Movies/Series).
+2. **Synced URL bloqueada**: com `SEL_SYNC_ACCESS=trusted` (default) e
+   usuário não confiável, URL de sincronização fora da whitelist é
+   negada silenciosamente em runtime e o conjunto some inteiro
+   (`sel-access.ts` upstream). Correção: importar o **conteúdo** dos
+   JSON (colar/substituir), não sincronizar por URL, ou whitelistar a
+   URL na instância.
+3. **Save rejeitado por limite da instância**: expressão única acima de
+   `MAX_SEL_LENGTH` (default 3.000) ou total acima de
+   `MAX_STREAM_EXPRESSIONS_TOTAL_CHARACTERS` (default 50.000) faz
+   `validateConfig` rejeitar a config inteira. A categoria
+   `Audio PT provavel (Included)` tinha 2.357 caracteres (143 keywords
+   `dual-<grupo>`); foi dividida em 3 categorias de mesmo score
+   (600.000, cada uma negando as anteriores — um bônus só), maior
+   expressão do conjunto agora 1.341 caracteres, total ranked+preferred
+   ~16,3 mil. `scripts/validate.mjs` e `testar.mjs` travam esses tetos
+   com folga (1.500 / 20.000).
+
+Com o conjunto atuando, o cenário do print ordena: dublados
+~816–830 mil no topo, prologue/extras/UHD sem PT ≤ ~32 mil abaixo,
+apesar do bitrate. Conferência rápida: Filters → Stream Expression →
+Ranked tem que listar **68 categorias** e `Possivel audio PT` = 600000.
