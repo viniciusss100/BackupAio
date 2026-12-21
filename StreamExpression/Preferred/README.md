@@ -159,3 +159,53 @@ pode ter ficado com Stream Expressions acima do score mesmo com o
 Series corrigido). Se algum release sem marcador PT mostrar score
 ≥ 1,75 mi, ele tem faixa PT verificada/confirmada via metadado e está
 acima dos possível/provável por evidência, não por erro.
+
+## Verificação definitiva na instância (score em milhares = conjunto antigo)
+
+Print de 2026-12-21 01:12 (Homem-Aranha, formatter com score em valores):
+Rick.SD 101950, C76 86550, Highvoltage 86350, Marotinhos 86350, RiPER
+85550, ByJames 80950, MULTI-Ben.The.Men 51000, DomLara **87550 em 8º**,
+BiOMA 86550. Leitura definitiva, duas coisas ao mesmo tempo:
+
+1. **Nenhum bônus de idioma atuando**: dublados deveriam estar em
+   ~1,58 milhão, não em 85–102 mil. O ranked ativo na instância é o
+   antigo (categorias de idioma com score 0) — a reimportação não
+   substituiu o conjunto, ou a instância está sincronizando de uma URL
+   antiga.
+2. **Critério acima do score ainda ativo**: 87550 abaixo de 51000 não é
+   ordenação por score; é tier (divisão cache/library dos tiers antigos)
+   decidindo antes, no Sorting de **Movies** (filme não usa o override
+   Series).
+
+Passo de verificação, sem simulação:
+
+1. Abra **Filters → Stream Expression → Ranked**, localize a categoria
+   **`Possivel audio PT`** e confira o score exibido: tem que ser
+   **1500000**. Se mostrar **0**, o conjunto é o antigo.
+2. Reimporte `ranked-stream-expressions.json` em modo
+   **substituir/replace**, não mesclar/somar. Se a instância usa
+   **synced URL**, confira se a URL aponta para este arquivo na `main`
+   atual e force a atualização; URL antiga mantém os scores antigos
+   mesmo após "reimportar".
+3. Se a importação não substituir, edite os scores das 8 categorias de
+   idioma na mão (fallback definitivo):
+
+   | Categoria | Score |
+   | --- | ---: |
+   | Audio PT verificado na faixa | 2000000 |
+   | Audio PT confirmado pela fonte | 1750000 |
+   | Possivel audio PT | 1500000 |
+   | Audio PT provavel (Included) | 1500000 |
+   | Legenda PT confirmada | 1250000 |
+   | Legenda PT forcada | 1000000 |
+   | Possivel legenda PT | 750000 |
+   | Indicio PT sem trilha | 500000 |
+   | Indicio PT (grupos Included) | 250000 |
+
+4. **Sorting**: remova o critério **Stream Expressions** de **Global,
+   Movies e Series** (os três — corrigir só o Series não muda filme),
+   deixando **Stream Expression Score (descendente) → Bitrate
+   (Estimate) → Seeders**. Save.
+
+Depois disso, o mesmo filme deve mostrar dublados em ~1,58 mi e ordem
+estritamente decrescente de score.

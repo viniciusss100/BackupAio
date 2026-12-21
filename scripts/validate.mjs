@@ -123,9 +123,20 @@ const FMT_MODS = new Set(("default string upper lower trim smallcaps subscript s
   "sbytes10 bytes2 sbytes2 rbytes rbytes10 rbytes2 bitrate rbitrate sbitrate time star pstar hex octal " +
   "binary join keep unique slice first last random sort rsort lsort where pluck each istrue isfalse " +
   "exists in and or xor").split(" "));
+const FMT_ARRAY_VARS = new Set(("stream.visualTags stream.audioTags stream.audioChannels stream.languages " +
+  "stream.languageEmojis stream.languageCodes stream.smallLanguageCodes stream.uLanguages stream.uLanguageEmojis " +
+  "stream.uLanguageCodes stream.uSmallLanguageCodes stream.subtitles stream.subtitleEmojis stream.subtitleCodes " +
+  "stream.smallSubtitleCodes stream.uSubtitles stream.uSubtitleEmojis stream.uSubtitleCodes " +
+  "stream.uSmallSubtitleCodes stream.editions stream.seasons stream.episodes stream.seasonEpisode " +
+  "stream.rankedRegexMatched stream.rseMatched metadata.titles metadata.genres").split(" ").map((s) => s.toLowerCase()));
 function checkFormatter(text, where) {
   for (const m of text.matchAll(/\{([a-zA-Z]+\.[a-zA-Z]+)/g))
     if (!FMT_VARS.has(m[1].toLowerCase())) fail(where, `variável de formatter desconhecida: {${m[1]}}`);
+  // Variável array sem modificador quebra a importação do formatter
+  // (ex.: {stream.rseMatched} cru); exige ::join/::first/condicional etc.
+  for (const m of text.matchAll(/\{([a-zA-Z]+\.[a-zA-Z]+)(::[a-zA-Z]+)?/g))
+    if (FMT_ARRAY_VARS.has(m[1].toLowerCase()) && !m[2])
+      fail(where, `variável array sem modificador no formatter: {${m[1]}} (use ::join(', '))`);
   for (const m of text.matchAll(/::([a-zA-Z]+)(?=\(|::|\[|\}|$)/g))
     if (!FMT_MODS.has(m[1].toLowerCase())) fail(where, `modificador de formatter desconhecido: ::${m[1]}`);
 }
