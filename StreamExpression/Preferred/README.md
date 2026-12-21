@@ -389,3 +389,35 @@ Com o conjunto atuando, o cenário do print ordena: dublados
 ~816–830 mil no topo, prologue/extras/UHD sem PT ≤ ~32 mil abaixo,
 apesar do bitrate. Conferência rápida: Filters → Stream Expression →
 Ranked tem que listar **68 categorias** e `Possivel audio PT` = 600000.
+
+## Dublado com 🇧🇷 entre legendados (print 09:11)
+
+Print de 2026-12-21 09:11 (How to Rob a Bank): dois dublados com 🇧🇷
+no formatter misturados entre legendados 💬 nos últimos resultados —
+`Como Roubar um Banco...DUAL.5.1.mkv` (DUAL sem grupo, título em
+português) e `[Latino-Inglés-Portugués] vip.hdlatino.us.mkv`. A tag
+vinha do `uLanguages` do formatter, mas nenhuma categoria de áudio
+casava o filename; com legenda PT no metadado, caíam em
+`Legenda PT confirmada` (~510–516 mil) e ordenavam entre legendados.
+
+Correção em duas vias, sem promover só-legendado:
+
+1. **Ramo `language(PT)` + contexto de áudio no `Possivel audio PT`**:
+   `language()` da SEL lê `parsedFile.languages`, a mesma fonte do
+   `uLanguages` do formatter (sem media info, idiomas parseados do
+   filename — inclusive de legenda, por isso sozinho ele não promove).
+   Combinado com contexto de áudio (`DUAL`/`DUBLADO`/`MULTI`...) e
+   **sem** contexto de legenda nem `PT Legenda declarada`, vira
+   evidência de áudio PT: o DUAL sem grupo sobe para ~616 mil.
+   `PT-BR.Legendado` continua legenda; DUAL alemão não tem PT
+   parseado e não sobe.
+2. **Lista de áudios entre colchetes** no padrão `PT Audio declarado`:
+   `[Latino-Inglés-Portugués]` (Portugués junto de Latino/Inglés/
+   English/Español, sem `subs` no colchete) e `hdlatino` combinado
+   com Portugués — sobe para ~610 mil. `[Latino-Inglés]` sem
+   Portugués não casa. Mesma alternativa no selo dublado2, no [Dub]
+   e nos defines do StreamNZB.
+
+DUAL isolado sem PT parseado **não** é promovido de propósito:
+promoveria DUAL alemão/francês junto, e título traduzido não é
+detectável genericamente — quem cobre o caso é o idioma parseado.

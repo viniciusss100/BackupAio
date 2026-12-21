@@ -64,7 +64,16 @@ function category(s) {
   if (pattern("PT Audio declarado").test(s.filename) ||
       ((pattern("PT Marcador sem trilha").test(s.filename) || ptGroup) &&
        pattern("TRASH contexto audio").test(s.filename) &&
-       !pattern("TRASH contexto legenda").test(s.filename)))
+       !pattern("TRASH contexto legenda").test(s.filename)) ||
+      // language() da SEL lê parsedFile.languages — a MESMA fonte do
+      // uLanguages do formatter (sem media info, idiomas parseados do
+      // filename, inclusive de legenda). Só promove com contexto de
+      // áudio (DUAL/DUBLADO/MULTI...) e sem contexto de legenda:
+      // PT-BR.Legendado continua legenda, DUAL alemão não tem PT.
+      (s.parsedLangs?.some((l) => PT.includes(l)) &&
+       pattern("TRASH contexto audio").test(s.filename) &&
+       !pattern("TRASH contexto legenda").test(s.filename) &&
+       !pattern("PT Legenda declarada").test(s.filename)))
     return "Possivel audio PT";
   if (hasKeyword(s.filename, dualGroups) ||
       pattern("Dublagem sem idioma explicito").test(s.filename))
@@ -492,5 +501,54 @@ check("print0838: dublados no topo, prologue/extras sem PT ≤ ~32 mil no fim",
 check("print0838: ordem é score, não bitrate (prologue 1 Gbps por último entre sem-PT de qualidade menor ou abaixo dos dublados)",
   s38.findIndex((s) => s.id === "prologue-sem-pt") > 2);
 
-console.log(`Casos: ${cases.length} + ${screenshot.length} + ${screenshot2.length} + ${screenshot3.length} + ${screenshot4.length} (screenshots) + ${trash.length} (trash) + ${hier.length} (hierarquia) + ${print0827.length} (falso BluRay) + ${print0838.length} (print 08:38) | erros: ${errors}`);
+// Print 2026-12-21 09:11 (How to Rob a Bank): 2 dublados com 🇧🇷 no
+// formatter misturados entre legendados 💬 nos últimos resultados.
+// A tag vinha do uLanguages (parsedFile.languages), mas nenhuma
+// categoria de áudio casava o filename: "DUAL.5.1" sem grupo/título
+// em português e lista "[Latino-Inglés-Portugués] vip.hdlatino.us".
+// Com legenda PT no metadado, caíam em "Legenda PT confirmada"
+// (~510-516 mil), ordenando pela qualidade entre os legendados.
+// Correção: (1) ramo language(PT) + contexto de áudio sem contexto
+// de legenda no Possivel (mesma fonte da tag); (2) lista de áudios
+// entre colchetes com Portugués + Latino/Inglés e hdlatino+Portugués
+// no padrão PT Audio declarado (alinhado em selo/[Dub]/defines).
+// DUAL isolado sem PT parseado NÃO sobe: promoveria DUAL alemão/
+// francês; título traduzido não é detectável genericamente.
+check("print0911: Possivel tem ramo language(PT) + contexto audio sem legenda",
+  exprOf("Possivel audio PT").expression.includes(
+    "language(streams, 'Portuguese', 'Portuguese (Brazil)', 'Portuguese (Portugal)')"));
+const print0911 = [
+  { id: "legendado-1080p-webdl", filename: "How to Rob a Bank 2026 1080P AMZN WEB-DL DD+5.1 X265 POOTLED.mkv", bitrate: 4.75, cached: true, subtitleLangs: ["Portuguese (Brazil)"] },
+  { id: "dual-sem-grupo-titulo-pt", filename: "Como Roubar um Banco.2026.1080p.WEB-DL.x264.DUAL.5.1.mkv", bitrate: 3.32, cached: true, parsedLangs: ["Portuguese"], subtitleLangs: ["Portuguese (Brazil)"] },
+  { id: "legendado-1080p-webrip", filename: "How.to.Rob.a.Bank.2026.1080p.WEBRip.10Bit.DDP5.1.x265-NeoNoir.mkv", bitrate: 2.49, cached: true, subtitleLangs: ["Portuguese (Brazil)"] },
+  { id: "hdlatino-lista-audios", filename: "Cómo robar un banco (2026) [1080p] X265 [Latino-Inglés-Portugués] vip.hdlatino.us.mkv", bitrate: 3.16, cached: true, parsedLangs: ["Spanish", "Portuguese"], subtitleLangs: ["Portuguese (Brazil)"] },
+  { id: "legendado-2160p-ben", filename: "How.To.Rob.A.Bank.2026.2160p.AMZN.WEB-DL.DV.HDR10+[Ben The Men].mp4", bitrate: 20.8, cached: true, subtitleLangs: ["Portuguese (Brazil)"] },
+  { id: "dual-alemao", filename: "Filme.2026.1080p.WEB-DL.GERMAN.DL.mkv", bitrate: 12, cached: true, parsedLangs: ["German"] },
+  { id: "hdlatino-sem-portugues", filename: "Filme (2026) [1080p] X265 [Latino-Inglés] vip.hdlatino.us.mkv", bitrate: 3.1, cached: true, parsedLangs: ["Spanish"] },
+  { id: "ptbr-legendado", filename: "Filme.2026.1080p.WEB-DL.PT-BR.Legendado.mkv", bitrate: 12, cached: true, parsedLangs: ["Portuguese"], subtitleLangs: ["Portuguese (Brazil)"] },
+  { id: "dual-isolado-sem-pt", filename: "Movie.2026.1080p.WEB-DL.x264.DUAL.5.1.mkv", bitrate: 8, cached: true, parsedLangs: ["Dual Audio"] },
+].map(enrich);
+const s911 = byScore(print0911);
+console.log("--- print 09:11 dublados entre legendados (só score) ---");
+for (const s of s911) console.log(`score=${s.score} bitrate=${s.bitrate} ${s.id.padEnd(28)} categoria=${s.cat ?? "(nenhuma)"}`);
+const pos911 = (id) => s911.findIndex((s) => s.id === id);
+const byId911 = (id) => print0911.find((s) => s.id === id);
+check("print0911: DUAL sem grupo (language PT + contexto) = possivel, acima dos legendados",
+  byId911("dual-sem-grupo-titulo-pt").cat === "Possivel audio PT" &&
+  byId911("dual-sem-grupo-titulo-pt").score === 616125 &&
+  pos911("dual-sem-grupo-titulo-pt") < pos911("legendado-2160p-ben"));
+check("print0911: [Latino-Inglés-Portugués] hdlatino = possivel, acima dos legendados",
+  byId911("hdlatino-lista-audios").cat === "Possivel audio PT" &&
+  byId911("hdlatino-lista-audios").score === 610125 &&
+  pos911("hdlatino-lista-audios") < pos911("legendado-1080p-webdl"));
+check("print0911: DUAL alemão e [Latino-Inglés] sem Portugués não sobem",
+  byId911("dual-alemao").cat === null &&
+  byId911("hdlatino-sem-portugues").cat === null);
+check("print0911: PT-BR.Legendado continua legenda confirmada, abaixo dos dublados",
+  byId911("ptbr-legendado").cat === "Legenda PT confirmada" &&
+  pos911("ptbr-legendado") > pos911("hdlatino-lista-audios"));
+check("print0911: DUAL isolado sem PT parseado não é promovido",
+  byId911("dual-isolado-sem-pt").cat === null);
+
+console.log(`Casos: ${cases.length} + ${screenshot.length} + ${screenshot2.length} + ${screenshot3.length} + ${screenshot4.length} (screenshots) + ${trash.length} (trash) + ${hier.length} (hierarquia) + ${print0827.length} (falso BluRay) + ${print0838.length} (print 08:38) + ${print0911.length} (print 09:11) | erros: ${errors}`);
 process.exit(errors ? 1 : 0);
