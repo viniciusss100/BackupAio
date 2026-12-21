@@ -1,6 +1,16 @@
 {
   "quickFilters": [
     {
+      "name": "[Dub]",
+      "query": "/^(PORTUGUESE|PORTUGUESE \\(BRAZIL\\)|BRAZIL)$|\\b(PTBR|PORBR|PORB|PORT|PT-BR|PT|PORTUGUESE|BRAZILIAN|DUBLADO|MULTI-AUDIO|MULTI-MWR|ITA-POR|TR-PT|BRSTREAM|ANDREMOR|CR4CK3R|ECK|FUZEER|HIGHVOLTAGE|LACTATO|RESU|SGF|SILVEIRA-TEAM|STARKFILMES|TURING|WASTAKEN|BLUDV|PIA)\\b|\\bdual-[^\\s._)]+/",
+      "fields": [
+        "languages",
+        "filename",
+        "folderName",
+        "regexMatched"
+      ]
+    },
+    {
       "name": "[TB]",
       "query": "/(torbox|\\[tb\\+?\\])/",
       "fields": [
@@ -10,28 +20,38 @@
       ]
     },
     {
-      "name": "[📰]",
-      "query": "/\\baio\\b/",
+      "name": "[NNTP]",
+      "query": "/^(Ready UN|NNTP)$/",
       "fields": [
         "name",
-        "description"
+        "service",
+        "rseMatched"
+      ]
+    },
+    {
+      "name": "[QB]",
+      "query": "/^(Ready QB|QBITTORRENT)$/",
+      "fields": [
+        "name",
+        "rseMatched",
+        "service"
+      ]
+    },
+    {
+      "name": "[AIO]",
+      "query": "/^(Ready AIO|Aiostreams)$/",
+      "fields": [
+        "rseMatched",
+        "service",
+        "name"
       ]
     },
     {
       "name": "[EN]",
-      "query": "/\\ben\\b/",
+      "query": "/^(Ready EN|Easynews)$/",
       "fields": [
-        "name",
-        "description"
-      ]
-    },
-    {
-      "name": "[BR]",
-      "query": "/^(PORTUGUESE|BRAZIL)$|\\b(PTBR|PORBR|PT|PT-BR|DUAL-|STARKFILMES|BLUDV)\\b/",
-      "fields": [
-        "languages",
-        "filename",
-        "folderName"
+        "rseMatched",
+        "service"
       ]
     },
     {
@@ -42,15 +62,8 @@
       ]
     },
     {
-      "name": "HD",
+      "name": "FHD",
       "query": "/^(1440p|1080p)$/",
-      "fields": [
-        "resolution"
-      ]
-    },
-    {
-      "name": "SD",
-      "query": "/^(720p|576p|480p)$/",
       "fields": [
         "resolution"
       ]
