@@ -97,9 +97,10 @@ origem à mescla de `Preferred/`; não importe os dois ao mesmo tempo.
   URL de novo substitui a cópia.
 - **Ordenação nativa:** importe **um** dos perfis
   `nuvio.stream-ranking`:
-  - `Nuvio/ordenacao_usenet_nativo.json` — "BR Best Quality
-    (Prokyo + Sterzeck)", voltado a fontes usenet nativas.
-  - `nuvio-sorting-Sterzeck-prioridade.json` — "BR Best Quality".
+  - `Nuvio/ordenacao_usenet_nativo.json` — "BR Best Quality (Vex)",
+    voltado a fontes usenet nativas.
+  - `nuvio-sorting-Sterzeck-prioridade.json` — "BR Best Quality
+    (Sterzeck)", variante com os tiers de grupos Sterzeck separados.
   
   Os dois seguem as mesmas bandas de score: áudio PT 6000, legenda PT
   declarada 2000, marcador PT sem contexto (indício) 1500, com
@@ -108,14 +109,16 @@ origem à mescla de `Preferred/`; não importe os dois ao mesmo tempo.
   de qualidade na hierarquia de vídeo acima. `preferredLanguages` é só
   `["pt"]`: `multi`/`dual` genéricos, sem evidência de português, não
   promovem o release.
-- **Formatter nativo (debrid/usenet integrado):**
-  `Formatador/Nuvio/formatador-nuvio-nativo.json` traz os templates
-  `name`/`description` para colar em **Settings → Integrations →
-  Connected Services → Formatting**. Mesma leitura do formatter do
-  AIOStreams: 🇧🇷 com áudio PT (idioma identificado ou selo de idioma
-  casado), 💬 só com legenda PT, fonte/serviço, cache, resolução,
-  qualidade, DV/HDR, tamanho, bitrate e idade onde a fonte fornece.
-  Detalhes e limitações em
+- **Formatter nativo (debrid/usenet integrado):** não há importação
+  de arquivo; são dois textos para preencher manualmente em
+  **Settings → Integrations → Connected Services → Formatting** —
+  cole `Formatador/Nuvio/name.txt` em **Name template** e
+  `Formatador/Nuvio/description.txt` em **Description template**.
+  Para o usenet embutido usar os mesmos templates, ative **Use
+  Debrid formatting** nas configurações dele. Mesma leitura do
+  formatter do AIOStreams: 🇧🇷 com áudio PT, 💬 só com legenda PT,
+  serviço, cache, resolução, qualidade, DV/HDR, tamanho, bitrate e
+  idade onde a fonte fornece. Detalhes e limitações em
   [Formatador/Nuvio/README.md](Formatador/Nuvio/README.md).
 - **Filtros rápidos:** `Selos/filtros.json` traz `[Dub]`, `[TB]`,
   `[NNTP]`, `[QB]`, `[AIO]`, `[EN]`, `4K`, `FHD`, `HDR`, `SDR`, `IMAX`
@@ -141,7 +144,7 @@ origem à mescla de `Preferred/`; não importe os dois ao mesmo tempo.
 | `StreamExpression/Prokio/`, `StreamExpression/Included/` | Conjuntos de origem da mescla, mantidos como backup. |
 | `StreamExpression/Excluded/`, `StreamExpression/Required/` | Expressões de exclusão e obrigatórias. |
 | `Formatador/Teste/` | Formatter de referência, casos de teste e script que valida a tag 🇧🇷/💬, o selo, o filtro `[Dub]` e os perfis de ordenação do Nuvio. |
-| `Formatador/Nuvio/` | Formatter para o debrid/usenet integrado do Nuvio (templates `name`/`description`) e seu README. |
+| `Formatador/Nuvio/` | Templates `name.txt`/`description.txt` para preencher manualmente no formatador de debrid/usenet integrado do Nuvio, e seu README. |
 | `Selos/nuvio.json` | Pack de selos/badges do Nuvio. |
 | `Selos/filtros.json` | Filtros rápidos. |
 | `Selos/imagens/`, `Selos/imagens2/` | Imagens de selos hospedadas neste repo. |

@@ -1,0 +1,6 @@
+{stream.title::exists["🎬 {stream.title}"||""]}{stream.year::exists[" ({stream.year})"||""]}{stream.seasonEpisode::exists[" {stream.seasonEpisode::join(' ')}"||""]}{stream.edition::exists[" · {stream.edition}"||""]}
+{stream.quality::exists["📀 {stream.quality}"||""]}{stream.encode::exists[" · {stream.encode}"||""]}{stream.network::exists[" · 📺 {stream.network}"||""]}{stream.tier::exists[" · {stream.tier}"||""]}
+{stream.audioTags::exists["🔊 {stream.audioTags::join(' ')}"||""]}{stream.audioChannels::exists[" {stream.audioChannels::join(' ')}"||""]}{stream.languages::exists[" 🌐 {stream.languages::join(' ')}"||""]}
+{stream.size::>0["📦 {stream.size::bytes}"||""]}{stream.bitrate::exists[" · 📊 {stream.bitrate::replace('MBPS','ᴍʙᴘs')::replace('Mbps','ᴍʙᴘs')::replace('KBPS','ᴋʙᴘs')::replace('Kbps','ᴋʙᴘs')}"||""]}{stream.age::exists[" · 📅 {stream.age}"||""]}{stream.duration::>0[" · ⏱️ {stream.duration::time}"||""]}
+{service.shortName::exists["⚡ {service.shortName}"||""]}{stream.indexer::exists[" · 🔎 {stream.indexer}"||""]}{stream.releaseGroup::exists[" · 🏷️ {stream.releaseGroup}"||""]}
+{stream.filename::exists["{stream.filename}"||""]}

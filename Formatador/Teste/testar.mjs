@@ -132,46 +132,82 @@ for (const [arquivo, nome, esperado] of casosPadrao) {
 }
 
 // Perfis de ordenação do Nuvio nativo (nuvio.stream-ranking): as regras
-// somam, então as evidências de áudio PT vivem numa regra só (6000) e
-// legenda/indício ficam em bandas abaixo (2000/1500), sem empilhar
-// certeza contra qualidade. Penalidades (falso BluRay de tracker
-// público, upscale, grupo muito comprimido) não derrubam um dublado
-// para baixo de um legendado. Simulação dos campos TITLE/LANGUAGE/
-// GROUP/QUALITY; VISUAL/AUDIO valem 0 aqui.
-function compilaTitulo(v) {
-  let src = v, flags = "";
-  if (src.startsWith("(?i)")) { src = src.slice(4); flags = "i"; }
-  return new RegExp(src, flags);
+// BOOST somam, então as evidências de áudio PT vivem numa regra só
+// (6000, matchAny com 8 condições) e legenda/indício ficam em bandas
+// abaixo (2000/1500), com compensação quando áudio e legenda aparecem
+// juntos e negação forte para NAO/SEM DUBLADO. Limites do player
+// (StreamRanking.kt dos dois apps): value até 512 caracteres, regex
+// MATCHES até 256, RE2 sem lookaround/backreference, 1–8 condições por
+// regra, até 80 regras. Simulação fiel ao motor: MATCHES é
+// case-insensitive, LANGUAGE é inferido do título (sem metadado de
+// faixa), GROUP é o sufixo -GRUPO ou [Grupo], QUALITY/VISUAL/AUDIO são
+// parseados do título, IS compara sem caixa e matchAny=false exige
+// todas as condições.
+function fatosRanking(titulo) {
+  const texto = titulo.replace(/\.(?:mkv|mp4|m2ts|ts|nzb)$/i, "");
+  const token = (v) => new RegExp(`(?:^|[^a-z0-9])(?:${v})(?:$|[^a-z0-9])`, "i").test(texto);
+  const quality = token("cam|hdcam|telesync|telecine|hdts|ts|tc|scr|dvdscr") ? "CAM"
+    : token("remux") ? "REMUX"
+    : token("blu[ ._-]?ray|b[dr]rip|bdremux|b[dr]mv") ? "BLURAY"
+    : token("web[ ._-]?rip") ? "WEBRIP"
+    : token("web[ ._-]?dl|webdl") ? "WEB_DL"
+    : token("hdtv") ? "HDTV"
+    : token("dvd|dvdrip|dvdremux") ? "DVD"
+    : token("web") ? "WEB_DL" : "UNKNOWN";
+  const visual = new Set();
+  if (token("dv|dovi|dolby[ ._-]?vision") && token("hdr|hdr10|hdr10plus|hdr10\\+|hlg")) visual.add("HDR_DV");
+  const audio = new Set();
+  if (token("atmos")) audio.add("ATMOS");
+  if (token("true[ ._-]?hd")) audio.add("TRUEHD");
+  if (token("dts[ ._-]?(?:hd|x)")) audio.add("DTS_HD");
+  const grupo = texto.match(/-((?:D-Z0N3)|[a-z0-9][a-z0-9._]{1,31})$/i)?.[1]
+    || texto.match(/^\[([a-z][a-z0-9 _-]{1,30})\]/i)?.[1] || "";
+  const languages = new Set();
+  if (token("portuguese|por|ptbr|pt")) languages.add("pt");
+  if (token("dual|dual[ ._-]?audio")) languages.add("dual");
+  if (token("multi|multi[ ._-]?audio")) languages.add("multi");
+  return { titulo, quality, visual, audio, group: grupo, languages };
 }
-function pontuaRanking(perfil, caso) {
+function pontuaRanking(perfil, titulo) {
+  const fatos = fatosRanking(titulo);
   let total = 0;
   for (const regra of perfil.rules) {
     if (regra.action !== "BOOST" || regra.enabled === false) continue;
     const res = regra.conditions.map((c) => {
-      if (c.field === "TITLE") return compilaTitulo(c.value).test(caso.titulo);
-      if (c.field === "LANGUAGE") return c.value.split(",").includes(caso.language);
-      if (c.field === "GROUP") return c.value.split(",").map((x) => x.trim()).includes(caso.group);
-      if (c.field === "QUALITY") return c.value.split(",").includes(caso.quality);
-      return false;
+      const valores = c.value.split(",").map((x) => x.trim().toLowerCase());
+      switch (c.field) {
+        case "TITLE": return new RegExp(c.value, "i").test(fatos.titulo);
+        case "LANGUAGE": return [...fatos.languages].some((l) => valores.includes(l));
+        case "GROUP": return !!fatos.group && valores.includes(fatos.group.toLowerCase());
+        case "QUALITY": return valores.includes(fatos.quality.toLowerCase());
+        case "VISUAL": return [...fatos.visual].some((v) => valores.includes(v.toLowerCase()));
+        case "AUDIO": return [...fatos.audio].some((a) => valores.includes(a.toLowerCase()));
+        default: return false;
+      }
     });
     if (regra.matchAny ? res.some(Boolean) : res.every(Boolean)) total += regra.score;
   }
   return total;
 }
 const casosRanking = [
-  // [id, titulo, language, group, quality, scoreEsperado]
-  ["dual-bioma-2160", "Dexter.Resurrection.S02E08.2160p.ATV.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265.DUAL-BiOMA", null, "BiOMA", "WEB_DL", 6030],
-  ["pmtp-dual-pia", "Dexter.Ressurreicao.S02E08.PMTP.WEB-DL.DDP5.1.DV.HDR.H.265.DUAL-PiA", "pt", "PiA", "WEB_DL", 6000],
-  ["pt-br-eng-lcd", "Dexter.Resurrection.S02E08.Rule.Number.One.1080p.AMZN.WEB-DL.DDP5.1.H.264.pt-BR.ENG-LCD", null, "LCD", "WEB_DL", 6030],
-  ["legendado-pt-br", "Filme.2026.2160p.WEB-DL.PT-BR.Legendado-GRUPO", null, null, "WEB_DL", 2000],
-  ["marcador-pt-br-so", "Filme.2026.1080p.WEB-DL.PT-BR-GRUPO", null, null, "WEB_DL", 1500],
-  ["multi-sem-pt", "Movie.2026.1080p.WEB-DL.MULTI.AUDIO-GROUP", null, null, "WEB_DL", 0],
-  ["dual-alemao", "Film.2026.1080p.WEB-DL.GERMAN.DL.DUAL-GRUPO", null, null, "WEB_DL", 0],
-  ["nao-dublado-legendado", "Filme.2026.1080p.WEB-DL.NAO.DUBLADO.Legendado-GRUPO", null, null, "WEB_DL", -2000],
-  ["falso-bluray-bludv", "2001.Uma.Odisseia.no.Espaco.1961.1080p.BluRay.5.1.x264.DUAL-WWW.BLUDV.COM", null, "BLUDV", "BLURAY", 4800],
-  ["webdl-bludv", "Filme.2026.1080p.WEB-DL.DUAL-BLUDV", null, "BLUDV", "WEB_DL", 6000],
-  ["hdlatino-lista", "Como robar un banco (2026) [1080p] X265 [Latino-Ingles-Portugues] vip.hdlatino.us", null, null, "WEB_DL", 6000],
-  ["subs-pt-br-eng", "Filme.2026.1080p.WEB-DL.SUBS.pt-BR.ENG-GRUPO", null, null, "WEB_DL", 2000],
+  // [id, titulo, scoreEsperado]
+  ["dual-bioma-2160", "Dexter.Resurrection.S02E08.2160p.ATV.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265.DUAL-BiOMA", 6040],
+  ["pmtp-dual-pia", "Dexter.Ressurreicao.S02E08.PMTP.WEB-DL.DDP5.1.DV.HDR.H.265.DUAL-PiA", 6035],
+  ["pt-br-eng-lcd", "Dexter.Resurrection.S02E08.Rule.Number.One.1080p.AMZN.WEB-DL.DDP5.1.H.264.pt-BR.ENG-LCD", 6030],
+  ["legendado-pt-br", "Filme.2026.2160p.WEB-DL.PT-BR.Legendado-GRUPO", 2000],
+  ["marcador-pt-br-so", "Filme.2026.1080p.WEB-DL.PT-BR-GRUPO", 1500],
+  ["multi-sem-pt", "Movie.2026.1080p.WEB-DL.MULTI.AUDIO-GROUP", 0],
+  ["dual-alemao", "Film.2026.1080p.WEB-DL.GERMAN.DL.DUAL-GRUPO", 0],
+  ["nao-dublado-legendado", "Filme.2026.1080p.WEB-DL.NAO.DUBLADO.Legendado-GRUPO", -2000],
+  ["sem-dublado", "Filme.2026.1080p.WEB-DL.SEM.DUBLADO-GRUPO", -2000],
+  ["dublado-e-legendado", "Filme.2026.1080p.WEB-DL.DUBLADO.Legendado-GRUPO", 6000],
+  ["brasil-dub", "Filme.2026.1080p.WEB-DL.BRASIL.DUB-GRUPO", 6000],
+  ["multi-ben-the-men", "Filme.2026.2160p.WEB-DL.MULTI-Ben.The.Men", 6000],
+  ["dual-marotinhos", "Filme.2026.2160p.WEB-DL.DUAL-Marotinhos", 6000],
+  ["falso-bluray-bludv", "2001.Uma.Odisseia.no.Espaco.1961.1080p.BluRay.5.1.x264.DUAL-WWW.BLUDV.COM", 4800],
+  ["webdl-bludv", "Filme.2026.1080p.WEB-DL.DUAL-BLUDV", 6010],
+  ["hdlatino-lista", "Como robar un banco (2026) [1080p] X265 [Latino-Ingles-Portugues] vip.hdlatino.us", 6000],
+  ["subs-pt-br-eng", "Filme.2026.1080p.WEB-DL.SUBS.pt-BR.ENG-GRUPO", 2000],
 ];
 for (const arquivo of ["Nuvio/ordenacao_usenet_nativo.json", "nuvio-sorting-Sterzeck-prioridade.json"]) {
   const perfil = JSON.parse(readFileSync(join(raiz, arquivo), "utf8")).profile;
@@ -185,8 +221,8 @@ for (const arquivo of ["Nuvio/ordenacao_usenet_nativo.json", "nuvio-sorting-Ster
   if (JSON.stringify(perfil.preferredLanguages) !== JSON.stringify(["pt"])) {
     console.error(`ERRO: preferredLanguages deveria ser só ["pt"] em ${arquivo}`); erros++;
   }
-  for (const [id, titulo, language, group, quality, esperado] of casosRanking) {
-    const obtido = pontuaRanking(perfil, { titulo, language, group, quality });
+  for (const [id, titulo, esperado] of casosRanking) {
+    const obtido = pontuaRanking(perfil, titulo);
     const ok = obtido === esperado;
     if (!ok) erros++;
     console.log(`${ok ? "OK  " : "FALHA"} ranking ${arquivo} ${id}: score=${obtido}` +
@@ -203,8 +239,10 @@ for (const arquivo of ["Nuvio/ordenacao_usenet_nativo.json", "nuvio-sorting-Ster
 // Nuvio fornece (buildValues + UsenetResultValues) são erro aqui e no
 // validate.mjs — o motor renderiza variável desconhecida como vazio,
 // sem avisar.
-const fmtNuvio = JSON.parse(readFileSync(join(raiz, "Formatador", "Nuvio",
-  "formatador-nuvio-nativo.json"), "utf8"));
+const fmtNuvio = {
+  name: readFileSync(join(raiz, "Formatador", "Nuvio", "name.txt"), "utf8").trim(),
+  description: readFileSync(join(raiz, "Formatador", "Nuvio", "description.txt"), "utf8").trim(),
+};
 function fimPlaceholder(texto, inicio) {
   let aspas = null;
   for (let i = inicio; i < texto.length; i++) {
@@ -321,6 +359,9 @@ function renderNuvio(template, valores) {
           const n = Number(valor); let u = 0; let v = n;
           while (v >= 1024 && u < 4) { v /= 1024; u++; }
           valor = `${Number.isInteger(v) ? v : v.toFixed(1)} ${["B","KB","MB","GB","TB"][u]}`;
+        } else if (op.startsWith("replace(")) {
+          const args = [...op.slice(8, -1).matchAll(/'([^']*)'/g)].map((m) => m[1]);
+          valor = args.length >= 2 ? textoValor(valor).split(args[0]).join(args[1]) : textoValor(valor);
         } else if (op === "time") {
           const s = Number(valor);
           valor = s >= 3600 ? `${Math.floor(s / 3600)}h ${Math.floor(s % 3600 / 60)}m`
@@ -340,17 +381,17 @@ const casosNuvio = [
       "stream.languages": ["pt", "en"], "stream.resolution": "2160p",
       "stream.quality": "WEB-DL", "stream.visualTags": ["DV", "HDR"],
       "stream.filename": "Filme.2026.2160p.WEB-DL.DUAL-BiOMA" },
-    "🔰 [TB] ⚡ • 🇧🇷 • 2160p WEB-DL DV HDR", "💬"],
+    "[TB]⚡ 🇧🇷 🟣 4K WEB-DL DV HDR", "💬"],
   ["usenet-legendado",
     { "stream.type": "usenet", "service.shortName": "Usenet", "service.cached": true,
       "stream.languages": ["en"], "stream.resolution": "2160p", "stream.quality": "WEB-DL",
       "stream.filename": "Filme.2026.2160p.WEB-DL.PT-BR.Legendado-GRUPO" },
-    "📰 [Usenet] ⚡ • 💬 • 2160p", "🇧🇷"],
+    "[Usenet]⚡ 💬 🟣 4K", "🇧🇷"],
   ["debrid-sem-cache-sem-pt",
     { "stream.type": "Debrid", "service.shortName": "PM", "service.cached": false,
       "stream.languages": ["en"], "stream.resolution": "1080p", "stream.quality": "WEB-DL",
       "stream.filename": "Movie.2026.1080p.WEB-DL-GROUP" },
-    "🔰 [PM] ⏳ • 1080p", "🇧🇷"],
+    "[PM] 🔵 FHD", "🇧🇷"],
   ["dublado-via-selo",
     { "stream.type": "Debrid", "service.shortName": "TB", "service.cached": true,
       "stream.languages": [], "stream.rseMatched": ["Portuguese"],
@@ -364,6 +405,25 @@ const casosNuvio = [
       "stream.filename": "Filme.2026.1080p.WEB-DL.NAO.DUBLADO.Legendado-GRUPO" },
     "💬", "🇧🇷"],
 ];
+casosNuvio.push(
+  ["biblioteca-dublado-sem-bitrate",
+    { "stream.library": true, "service.shortName": "Usenet", "service.cached": true,
+      "stream.languages": ["pt", "dual"], "stream.resolution": "1080p",
+      "stream.quality": "WEB-DL",
+      "stream.filename": "Filme.2026.1080p.WEB-DL.DUBLADO-GRUPO" },
+    "📚 [Usenet]⚡ 🇧🇷 🔵 FHD WEB-DL", "📊"],
+  ["usenet-bitrate-smallcaps",
+    { "service.shortName": "Usenet", "service.cached": true,
+      "stream.languages": ["pt"], "stream.resolution": "2160p",
+      "stream.quality": "WEB-DL", "stream.bitrate": "30.2 Mbps",
+      "stream.filename": "Filme.2026.2160p.WEB-DL.pt-BR.ENG-LCD" },
+    "🇧🇷 🟣 4K WEB-DL 📊 30.2 ᴍʙᴘs", "💬"],
+  ["nao-dublado-com-pt-no-nome",
+    { "service.shortName": "Usenet", "service.cached": true,
+      "stream.languages": ["pt"], "stream.resolution": "1080p",
+      "stream.filename": "Filme.2026.1080p.WEB-DL.NAO.DUBLADO.PT-BR.Legendado-GRUPO" },
+    "💬", "🇧🇷"],
+);
 for (const [id, valores, esperado, proibido] of casosNuvio) {
   const nome = renderNuvio(fmtNuvio.name, valores).replace(/\s+/g, " ").trim();
   const ok = nome.includes(esperado) && !nome.includes(proibido);
@@ -377,7 +437,7 @@ for (const [id, valores, esperado, proibido] of casosNuvio) {
     "stream.audioChannels": ["5.1"], "stream.encode": "HEVC",
     "stream.indexer": "Newznab1", "stream.releaseGroup": "BiOMA",
     "stream.filename": "Dexter.Resurrection.S02E08.2160p.DUAL-BiOMA" });
-  const ok = desc.includes("📦 12 GB") && desc.includes("30.2 Mbps") &&
+  const ok = desc.includes("📦 12 GB") && desc.includes("30.2 ᴍʙᴘs") &&
     desc.includes("Atmos DDP 5.1") && desc.includes("Newznab1") &&
     desc.includes("DUAL-BiOMA");
   if (!ok) erros++;
