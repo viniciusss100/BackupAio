@@ -189,6 +189,31 @@ function checkFormatter(text, where) {
     if (!FMT_MODS.has(m[1].toLowerCase())) fail(where, `modificador de formatter desconhecido: ::${m[1]}`);
 }
 
+// --- Formatter nativo do Nuvio (debrid/usenet integrado) ---
+// Variáveis que o Nuvio fornece ao template (buildValues do
+// DebridStreamFormatter + UsenetResultValues, código público
+// NuvioMedia/NuvioTV). Variável fora da lista renderiza vazio em
+// silêncio no app, então o validador reprova. Modificadores do
+// DebridStreamTemplateEngine: exists/istrue/isfalse/and/or nas
+// condições; join/bytes/time/title/lower/upper/replace nos valores.
+const NUVIO_FMT_VARS = new Set(("stream.title stream.year stream.season stream.episode " +
+  "stream.seasons stream.episodes stream.seasonEpisode stream.formattedEpisodes " +
+  "stream.formattedSeasons stream.resolution stream.library stream.quality stream.visualTags " +
+  "stream.audioTags stream.audioChannels stream.languages stream.languageEmojis stream.size " +
+  "stream.folderSize stream.encode stream.indexer stream.network stream.releaseGroup " +
+  "stream.duration stream.edition stream.filename stream.regexMatched stream.rseMatched " +
+  "stream.type stream.age stream.bitrate stream.tier service.cached service.shortName " +
+  "service.name addon.name").split(" ").map((x) => x.toLowerCase()));
+const NUVIO_FMT_MODS = new Set("exists istrue isfalse and or join bytes time title lower upper replace".split(" "));
+function checkFormatterNuvio(text, where) {
+  for (const m of text.matchAll(/\{([a-zA-Z]+\.[a-zA-Z]+)/g))
+    if (!NUVIO_FMT_VARS.has(m[1].toLowerCase()))
+      fail(where, `variável fora do formatter nativo do Nuvio: {${m[1]}}`);
+  for (const m of text.matchAll(/::([a-zA-Z]+)(?=\(|::|\[|\}|$)/g))
+    if (!NUVIO_FMT_MODS.has(m[1].toLowerCase()))
+      fail(where, `modificador fora do formatter nativo do Nuvio: ::${m[1]}`);
+}
+
 function scan(node, where) {
   if (Array.isArray(node)) {
     const strs = node.filter((x) => typeof x === "string").map((x) => x.toLowerCase());
@@ -232,8 +257,13 @@ for (const file of walk(root)) {
       }
     }
     if (data && typeof data.name === "string" && typeof data.description === "string" && rel.includes("Formatador")) {
-      checkFormatter(data.name, `${rel}.name`);
-      checkFormatter(data.description, `${rel}.description`);
+      if (rel.startsWith("Formatador/Nuvio/")) {
+        checkFormatterNuvio(data.name, `${rel}.name`);
+        checkFormatterNuvio(data.description, `${rel}.description`);
+      } else {
+        checkFormatter(data.name, `${rel}.name`);
+        checkFormatter(data.description, `${rel}.description`);
+      }
     }
   } else if (ext === ".css") {
     const css = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
@@ -300,6 +330,76 @@ for (const { expr, where } of expressions) {
     .reduce((sum, e) => sum + e.expression.length, 0);
   if (totalChars > 20000)
     fail("Preferred", `total SEL ${totalChars} caracteres (> 20.000, folga sob o default 50.000)`);
+}
+
+// --- Nuvio nativo: selos, quick filters e perfis de ordenação ---
+// Selos (badge pack): pattern é regex sobre o texto do stream (nome,
+// título, descrição, filename, addon e detalhes parseados), com (?i)
+// para case-insensitive; a doc oficial pede evitar lookbehind.
+// Quick filters: query /regex/ aplicada por field. Perfis
+// nuvio.stream-ranking: regras BOOST somam score; as evidências de
+// áudio PT ficam numa regra só (6000), legenda declarada (2000) e
+// marcador/indício (1500) em bandas abaixo, penalidades contidas para
+// não derrubar dublado abaixo de legendado, tiers na hierarquia de
+// vídeo trash-guides (FHD Remux acima de UHD BluRay/WEB) e
+// preferredLanguages só ["pt"] (multi/dual genéricos não promovem).
+{
+  const loadJson = (rel) => JSON.parse(readFileSync(join(root, rel), "utf8"));
+  const selos = loadJson("Selos/nuvio.json");
+  const groupIds = new Set((selos.groups || []).map((g) => g.id));
+  const seloIds = new Set();
+  for (const f of selos.filters || []) {
+    if (!f.name || !f.pattern) fail("Selos/nuvio.json", `selo sem name/pattern: ${f.id}`);
+    if (f.groupId && !groupIds.has(f.groupId))
+      fail("Selos/nuvio.json", `selo ${f.id} cita grupo inexistente: ${f.groupId}`);
+    if (seloIds.has(f.id)) fail("Selos/nuvio.json", `id de selo duplicado: ${f.id}`);
+    seloIds.add(f.id);
+    if (/\(\?<[=!]/.test(f.pattern || ""))
+      fail("Selos/nuvio.json", `selo ${f.id} usa lookbehind (doc do Nuvio pede evitar)`);
+  }
+  const filtros = loadJson("Selos/filtros.json");
+  const nomesFiltro = new Set();
+  for (const f of filtros.quickFilters || []) {
+    if (nomesFiltro.has(f.name)) fail("Selos/filtros.json", `quick filter duplicado: ${f.name}`);
+    nomesFiltro.add(f.name);
+    if (!Array.isArray(f.fields) || !f.fields.length)
+      fail("Selos/filtros.json", `quick filter ${f.name} sem fields`);
+  }
+  const tiersEsperados = ["4K remux", "1080p remux", "4K Blu-ray encode", "1080p Blu-ray encode",
+    "4K WEB-DL", "4K WEBRip", "1080p WEB-DL", "1080p WEBRip", "720p and HD", "Other known HD"];
+  for (const rel of ["Nuvio/ordenacao_usenet_nativo.json", "nuvio-sorting-Sterzeck-prioridade.json"]) {
+    const data = loadJson(rel);
+    if (data.format !== "nuvio.stream-ranking" || !data.profile)
+      { fail(rel, "formato esperado: {format: 'nuvio.stream-ranking', profile: {...}}"); continue; }
+    const p = data.profile;
+    if (JSON.stringify((p.tiers || []).map((t) => t.name)) !== JSON.stringify(tiersEsperados))
+      fail(rel, "tiers fora da hierarquia de vídeo (FHD Remux acima de UHD BluRay/WEB)");
+    if (JSON.stringify(p.preferredLanguages) !== JSON.stringify(["pt"]))
+      fail(rel, 'preferredLanguages deveria ser só ["pt"] (multi/dual genéricos não promovem)');
+    const porNome = new Map((p.rules || []).map((r) => [r.name, r]));
+    const banda = (prefixo, esperado) => {
+      const r = [...porNome.values()].find((x) => x.name.startsWith(prefixo));
+      if (!r) fail(rel, `regra de idioma ausente: ${prefixo}*`);
+      else if (r.score !== esperado)
+        fail(rel, `regra '${r.name}' com score ${r.score} (banda esperada ${esperado})`);
+    };
+    banda("Audio PT", 6000);
+    banda("Legenda PT", 2000);
+    banda("Marcador PT", 1500);
+    for (const r of p.rules || []) {
+      if (!["BOOST", "EXCLUDE"].includes(r.action))
+        fail(rel, `regra '${r.name}' com action desconhecida: ${r.action}`);
+      if (r.action === "BOOST" && r.score < -4000)
+        fail(rel, `regra '${r.name}' com penalidade ${r.score} derruba dublado abaixo de legendado`);
+      for (const c of r.conditions || []) {
+        if (c.field === "TITLE" && c.operator === "MATCHES") {
+          checkRegex(c.value, "", `${rel} regra '${r.name}'`);
+          if (/\(\?<[=!]/.test(c.value))
+            fail(rel, `regra '${r.name}' usa lookbehind no TITLE`);
+        }
+      }
+    }
+  }
 }
 
 console.log(`JSON: ${jsonCount} arquivos | regex verificadas: ${regexCount} | erros: ${errors}`);

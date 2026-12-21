@@ -131,5 +131,258 @@ for (const [arquivo, nome, esperado] of casosPadrao) {
   console.log(`${ok ? "OK  " : "FALHA"} padrao '${nome}' em "${arquivo}": ${casou ? "casa" : "não casa"}`);
 }
 
+// Perfis de ordenação do Nuvio nativo (nuvio.stream-ranking): as regras
+// somam, então as evidências de áudio PT vivem numa regra só (6000) e
+// legenda/indício ficam em bandas abaixo (2000/1500), sem empilhar
+// certeza contra qualidade. Penalidades (falso BluRay de tracker
+// público, upscale, grupo muito comprimido) não derrubam um dublado
+// para baixo de um legendado. Simulação dos campos TITLE/LANGUAGE/
+// GROUP/QUALITY; VISUAL/AUDIO valem 0 aqui.
+function compilaTitulo(v) {
+  let src = v, flags = "";
+  if (src.startsWith("(?i)")) { src = src.slice(4); flags = "i"; }
+  return new RegExp(src, flags);
+}
+function pontuaRanking(perfil, caso) {
+  let total = 0;
+  for (const regra of perfil.rules) {
+    if (regra.action !== "BOOST" || regra.enabled === false) continue;
+    const res = regra.conditions.map((c) => {
+      if (c.field === "TITLE") return compilaTitulo(c.value).test(caso.titulo);
+      if (c.field === "LANGUAGE") return c.value.split(",").includes(caso.language);
+      if (c.field === "GROUP") return c.value.split(",").map((x) => x.trim()).includes(caso.group);
+      if (c.field === "QUALITY") return c.value.split(",").includes(caso.quality);
+      return false;
+    });
+    if (regra.matchAny ? res.some(Boolean) : res.every(Boolean)) total += regra.score;
+  }
+  return total;
+}
+const casosRanking = [
+  // [id, titulo, language, group, quality, scoreEsperado]
+  ["dual-bioma-2160", "Dexter.Resurrection.S02E08.2160p.ATV.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265.DUAL-BiOMA", null, "BiOMA", "WEB_DL", 6030],
+  ["pmtp-dual-pia", "Dexter.Ressurreicao.S02E08.PMTP.WEB-DL.DDP5.1.DV.HDR.H.265.DUAL-PiA", "pt", "PiA", "WEB_DL", 6000],
+  ["pt-br-eng-lcd", "Dexter.Resurrection.S02E08.Rule.Number.One.1080p.AMZN.WEB-DL.DDP5.1.H.264.pt-BR.ENG-LCD", null, "LCD", "WEB_DL", 6030],
+  ["legendado-pt-br", "Filme.2026.2160p.WEB-DL.PT-BR.Legendado-GRUPO", null, null, "WEB_DL", 2000],
+  ["marcador-pt-br-so", "Filme.2026.1080p.WEB-DL.PT-BR-GRUPO", null, null, "WEB_DL", 1500],
+  ["multi-sem-pt", "Movie.2026.1080p.WEB-DL.MULTI.AUDIO-GROUP", null, null, "WEB_DL", 0],
+  ["dual-alemao", "Film.2026.1080p.WEB-DL.GERMAN.DL.DUAL-GRUPO", null, null, "WEB_DL", 0],
+  ["nao-dublado-legendado", "Filme.2026.1080p.WEB-DL.NAO.DUBLADO.Legendado-GRUPO", null, null, "WEB_DL", -2000],
+  ["falso-bluray-bludv", "2001.Uma.Odisseia.no.Espaco.1961.1080p.BluRay.5.1.x264.DUAL-WWW.BLUDV.COM", null, "BLUDV", "BLURAY", 4800],
+  ["webdl-bludv", "Filme.2026.1080p.WEB-DL.DUAL-BLUDV", null, "BLUDV", "WEB_DL", 6000],
+  ["hdlatino-lista", "Como robar un banco (2026) [1080p] X265 [Latino-Ingles-Portugues] vip.hdlatino.us", null, null, "WEB_DL", 6000],
+  ["subs-pt-br-eng", "Filme.2026.1080p.WEB-DL.SUBS.pt-BR.ENG-GRUPO", null, null, "WEB_DL", 2000],
+];
+for (const arquivo of ["Nuvio/ordenacao_usenet_nativo.json", "nuvio-sorting-Sterzeck-prioridade.json"]) {
+  const perfil = JSON.parse(readFileSync(join(raiz, arquivo), "utf8")).profile;
+  // Hierarquia de vídeo (trash-guides): FHD Remux acima de UHD BluRay/WEB.
+  const tiers = perfil.tiers.map((t) => t.name);
+  const esperadoTiers = ["4K remux", "1080p remux", "4K Blu-ray encode", "1080p Blu-ray encode",
+    "4K WEB-DL", "4K WEBRip", "1080p WEB-DL", "1080p WEBRip", "720p and HD", "Other known HD"];
+  if (JSON.stringify(tiers) !== JSON.stringify(esperadoTiers)) {
+    console.error(`ERRO: tiers fora da hierarquia em ${arquivo}: ${tiers.join(" > ")}`); erros++;
+  }
+  if (JSON.stringify(perfil.preferredLanguages) !== JSON.stringify(["pt"])) {
+    console.error(`ERRO: preferredLanguages deveria ser só ["pt"] em ${arquivo}`); erros++;
+  }
+  for (const [id, titulo, language, group, quality, esperado] of casosRanking) {
+    const obtido = pontuaRanking(perfil, { titulo, language, group, quality });
+    const ok = obtido === esperado;
+    if (!ok) erros++;
+    console.log(`${ok ? "OK  " : "FALHA"} ranking ${arquivo} ${id}: score=${obtido}` +
+      (ok ? "" : ` (esperado ${esperado})`));
+  }
+}
+
+
+// --- Formatter nativo do Nuvio (debrid/usenet integrado) ---
+// Simulador fiel ao DebridStreamTemplateEngine do Nuvio (código público
+// NuvioMedia/NuvioTV): placeholder {campo::op[ "sim" || "não" ]},
+// condições com ::or::/::and::, ops exists/istrue/isfalse/=valor/~trecho/
+// >numero, transforms join/bytes/time. Variáveis fora da lista que o
+// Nuvio fornece (buildValues + UsenetResultValues) são erro aqui e no
+// validate.mjs — o motor renderiza variável desconhecida como vazio,
+// sem avisar.
+const fmtNuvio = JSON.parse(readFileSync(join(raiz, "Formatador", "Nuvio",
+  "formatador-nuvio-nativo.json"), "utf8"));
+function fimPlaceholder(texto, inicio) {
+  let aspas = null;
+  for (let i = inicio; i < texto.length; i++) {
+    const c = texto[i];
+    if (aspas) { if (c === aspas && texto[i - 1] !== "\\") aspas = null; }
+    else if (c === "'" || c === '"') aspas = c;
+    else if (c === "}") return i;
+  }
+  return -1;
+}
+function divideOps(texto) {
+  const tokens = []; let aspas = null, prof = 0, ini = 0;
+  for (let i = 0; i < texto.length; i++) {
+    const c = texto[i];
+    if (aspas) { if (c === aspas && texto[i - 1] !== "\\") aspas = null; continue; }
+    if (c === "'" || c === '"') aspas = c;
+    else if (c === "(") prof++;
+    else if (c === ")") prof = Math.max(0, prof - 1);
+    else if (c === ":" && prof === 0 && texto[i + 1] === ":") {
+      tokens.push(texto.slice(ini, i).trim()); i++; ini = i + 1;
+    }
+  }
+  tokens.push(texto.slice(ini).trim());
+  return tokens.filter(Boolean);
+}
+const existe = (v) => v != null && (typeof v !== "string" || v.trim() !== "") &&
+  (!Array.isArray(v) || v.length > 0);
+function condSimples(valor, ops) {
+  let resultado = false, tem = false;
+  for (const op of ops) {
+    if (op === "exists") { resultado = existe(valor); tem = true; }
+    else if (op === "istrue") { resultado = tem ? resultado : valor === true; tem = true; }
+    else if (op === "isfalse") { resultado = tem ? !resultado : valor === false; tem = true; }
+    else if (op.startsWith("~")) {
+      const alvo = op.replace(/^~=?/, "").trim().toLowerCase();
+      resultado = (Array.isArray(valor) ? valor : [valor])
+        .some((v) => String(v ?? "").toLowerCase().includes(alvo)); tem = true;
+    } else if (op.startsWith("=")) {
+      const alvo = op.slice(1).trim().toLowerCase();
+      resultado = (Array.isArray(valor) ? valor : [valor])
+        .some((v) => String(v ?? "").trim().toLowerCase() === alvo); tem = true;
+    } else if (/^[<>]=?/.test(op)) {
+      const n = Number(String(valor ?? "").replace(/[^\d.]/g, ""));
+      const alvo = Number(op.replace(/^[<>]=?/, ""));
+      resultado = Number.isFinite(n) && (op.startsWith(">=") ? n >= alvo :
+        op.startsWith("<=") ? n <= alvo : op.startsWith(">") ? n > alvo : n < alvo);
+      tem = true;
+    }
+  }
+  return tem ? resultado : existe(valor) && valor !== false;
+}
+function avaliaCondicao(expr, valores) {
+  const tokens = divideOps(expr);
+  const grupos = [[]]; let i = 0;
+  while (i < tokens.length) {
+    if (tokens[i] === "or") { grupos.push([]); i++; }
+    else if (tokens[i] === "and") i++;
+    else {
+      const campo = tokens[i++]; const ops = [];
+      while (i < tokens.length && tokens[i] !== "and" && tokens[i] !== "or" &&
+        !/^(stream|service|addon)\./.test(tokens[i])) ops.push(tokens[i++]);
+      grupos[grupos.length - 1].push(condSimples(valores[campo], ops));
+    }
+  }
+  return grupos.some((g) => g.length && g.every(Boolean));
+}
+function textoValor(v) {
+  if (v == null) return "";
+  if (Array.isArray(v)) return v.filter(Boolean).join(", ");
+  return String(v);
+}
+function renderNuvio(template, valores) {
+  let out = "", i = 0;
+  while (i < template.length) {
+    const ini = template.indexOf("{", i);
+    if (ini < 0) { out += template.slice(i); break; }
+    out += template.slice(i, ini);
+    const fim = fimPlaceholder(template, ini + 1);
+    if (fim < 0) { out += template.slice(ini); break; }
+    const expr = template.slice(ini + 1, fim);
+    // colchete de condicional no nível superior
+    let aspas = null, prof = 0, colchete = -1;
+    for (let j = 0; j < expr.length; j++) {
+      const c = expr[j];
+      if (aspas) { if (c === aspas && expr[j - 1] !== "\\") aspas = null; continue; }
+      if (c === "'" || c === '"') aspas = c;
+      else if (c === "(") prof++;
+      else if (c === ")") prof = Math.max(0, prof - 1);
+      else if (c === "[" && prof === 0) { colchete = j; break; }
+    }
+    if (colchete >= 0 && expr.endsWith("]")) {
+      const dentro = expr.slice(colchete + 1, -1);
+      let aspas2 = null, sep = -1;
+      for (let j = 0; j < dentro.length; j++) {
+        const c = dentro[j];
+        if (aspas2) { if (c === aspas2 && dentro[j - 1] !== "\\") aspas2 = null; continue; }
+        if (c === "'" || c === '"') aspas2 = c;
+        else if (c === "|" && dentro[j + 1] === "|") { sep = j; break; }
+      }
+      const desquote = (t) => { t = t.trim();
+        return t.length >= 2 && (t[0] === '"' || t[0] === "'") && t.at(-1) === t[0]
+          ? t.slice(1, -1).replace(/\\n/g, "\n").replace(/\\"/g, '"') : t; };
+      const sim = desquote(sep < 0 ? dentro : dentro.slice(0, sep));
+      const nao = sep < 0 ? "" : desquote(dentro.slice(sep + 2));
+      out += renderNuvio(avaliaCondicao(expr.slice(0, colchete), valores) ? sim : nao, valores);
+    } else {
+      const tokens = divideOps(expr);
+      let valor = valores[tokens[0]];
+      for (const op of tokens.slice(1)) {
+        if (op.startsWith("join(")) {
+          const sep = op.slice(5, -1).replace(/^['"]|['"]$/g, "");
+          valor = Array.isArray(valor) ? valor.filter(Boolean).join(sep) : textoValor(valor);
+        } else if (op === "bytes") {
+          const n = Number(valor); let u = 0; let v = n;
+          while (v >= 1024 && u < 4) { v /= 1024; u++; }
+          valor = `${Number.isInteger(v) ? v : v.toFixed(1)} ${["B","KB","MB","GB","TB"][u]}`;
+        } else if (op === "time") {
+          const s = Number(valor);
+          valor = s >= 3600 ? `${Math.floor(s / 3600)}h ${Math.floor(s % 3600 / 60)}m`
+            : `${Math.floor(s / 60)}m ${s % 60}s`;
+        }
+      }
+      out += textoValor(valor);
+    }
+    i = fim + 1;
+  }
+  return out;
+}
+const casosNuvio = [
+  // [id, valores, trecho esperado no nome, trecho proibido]
+  ["debrid-cacheado-dublado",
+    { "stream.type": "Debrid", "service.shortName": "TB", "service.cached": true,
+      "stream.languages": ["pt", "en"], "stream.resolution": "2160p",
+      "stream.quality": "WEB-DL", "stream.visualTags": ["DV", "HDR"],
+      "stream.filename": "Filme.2026.2160p.WEB-DL.DUAL-BiOMA" },
+    "🔰 [TB] ⚡ • 🇧🇷 • 2160p WEB-DL DV HDR", "💬"],
+  ["usenet-legendado",
+    { "stream.type": "usenet", "service.shortName": "Usenet", "service.cached": true,
+      "stream.languages": ["en"], "stream.resolution": "2160p", "stream.quality": "WEB-DL",
+      "stream.filename": "Filme.2026.2160p.WEB-DL.PT-BR.Legendado-GRUPO" },
+    "📰 [Usenet] ⚡ • 💬 • 2160p", "🇧🇷"],
+  ["debrid-sem-cache-sem-pt",
+    { "stream.type": "Debrid", "service.shortName": "PM", "service.cached": false,
+      "stream.languages": ["en"], "stream.resolution": "1080p", "stream.quality": "WEB-DL",
+      "stream.filename": "Movie.2026.1080p.WEB-DL-GROUP" },
+    "🔰 [PM] ⏳ • 1080p", "🇧🇷"],
+  ["dublado-via-selo",
+    { "stream.type": "Debrid", "service.shortName": "TB", "service.cached": true,
+      "stream.languages": [], "stream.rseMatched": ["Portuguese"],
+      "stream.resolution": "1080p", "stream.quality": "WEB-DL",
+      "stream.filename": "Filme.2026.1080p.WEB-DL.pt-BR.ENG-LCD" },
+    "🇧🇷", "💬"],
+  ["nao-dublado-legendado",
+    { "stream.type": "usenet", "service.shortName": "Usenet", "service.cached": true,
+      "stream.languages": ["en"], "stream.rseMatched": [],
+      "stream.resolution": "1080p", "stream.quality": "WEB-DL",
+      "stream.filename": "Filme.2026.1080p.WEB-DL.NAO.DUBLADO.Legendado-GRUPO" },
+    "💬", "🇧🇷"],
+];
+for (const [id, valores, esperado, proibido] of casosNuvio) {
+  const nome = renderNuvio(fmtNuvio.name, valores).replace(/\s+/g, " ").trim();
+  const ok = nome.includes(esperado) && !nome.includes(proibido);
+  if (!ok) erros++;
+  console.log(`${ok ? "OK  " : "FALHA"} nuvio ${id}: ${nome}`);
+}
+{
+  const desc = renderNuvio(fmtNuvio.description, {
+    "stream.size": 12884901888, "stream.bitrate": "30.2 Mbps", "stream.age": "2d",
+    "stream.duration": 3180, "stream.audioTags": ["Atmos", "DDP"],
+    "stream.audioChannels": ["5.1"], "stream.encode": "HEVC",
+    "stream.indexer": "Newznab1", "stream.releaseGroup": "BiOMA",
+    "stream.filename": "Dexter.Resurrection.S02E08.2160p.DUAL-BiOMA" });
+  const ok = desc.includes("📦 12 GB") && desc.includes("30.2 Mbps") &&
+    desc.includes("Atmos DDP 5.1") && desc.includes("Newznab1") &&
+    desc.includes("DUAL-BiOMA");
+  if (!ok) erros++;
+  console.log(`${ok ? "OK  " : "FALHA"} nuvio descricao: ${desc.replace(/\n/g, " | ")}`);
+}
+
 console.log(`Casos: ${casos.length} | erros: ${erros}`);
 process.exit(erros ? 1 : 0);
