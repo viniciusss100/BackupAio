@@ -1,102 +1,209 @@
 # BackupAio
 
-Backup das minhas configurações de **AIOStreams**, **Nuvio** e **StreamNZB**,
-com foco em releases dublados/PT-BR: expressões de stream, regex, selos
-(badges), filtros, grupos brasileiros e ordenação por qualidade.
+Configurações de **AIOStreams**, **Nuvio** e **StreamNZB** voltadas a
+releases com áudio em português (PT-BR/PT-PT): expressões de stream,
+regex, selos (badges), filtros rápidos, grupos brasileiros, formatter e
+perfis de ordenação por qualidade.
 
-> **Aviso sobre os caminhos:** vários arquivos são importados por URL *raw*
-> do GitHub. Não renomeie nem mova arquivos existentes sem atualizar quem
-> importa — o link quebra. Organização nova deve ser aditiva. Exceção:
-> os arquivos do StreamNZB foram movidos para `StreamNZB/` em dez/2026;
-> imports raw dos caminhos antigos na raiz precisam ser atualizados.
+A regra central, aplicada em todos os apps até onde cada formato
+permite:
 
-URL base raw (branch `main`):
+- **Dublado é áudio em português.** Release só com legenda PT não conta
+  como dublado, e `NAO/SEM DUBLADO` nunca casa como dublagem.
+- **Dublado fica acima de legendado** nos resultados.
+- **Dentro dos dublados, quem ordena é a qualidade** (hierarquia de
+  vídeo abaixo), não o tipo de evidência de idioma: faixa verificada,
+  marcador no nome do arquivo e grupo brasileiro conhecido valem
+  praticamente o mesmo, com a certeza servindo só de desempate.
+- **Hierarquia de vídeo** (dentro do mesmo nível de idioma):
+  UHD Remux > FHD Remux > UHD BluRay > FHD BluRay > UHD WEB-DL >
+  UHD WEBRip > FHD WEB-DL > FHD WEBRip > HD BluRay/Remux > HD WEB-DL >
+  HD WEBRip.
+
+## Como aplicar
+
+Vários arquivos são importados por URL *raw* do GitHub. A base é:
 
 ```
 https://raw.githubusercontent.com/viniciusss100/BackupAio/main/<caminho>
 ```
 
-## Índice
+Use sempre a URL raw (começando com `raw.githubusercontent.com`), não a
+página do GitHub, que devolve HTML em vez do arquivo. Ao atualizar,
+**substitua** o conjunto importado pelo novo em vez de mesclar: nomes de
+categorias/padrões duplicados quebram a ordenação silenciosamente.
+Depois de importar, salve a configuração no app.
 
 ### AIOStreams
 
-| Arquivo | O que é |
-| --- | --- |
-| `AiostreamsApp.css` | Tema "Cinema Lite" da lista de versões (TV/desktop/mobile): cores sólidas, foco instantâneo, selos desenhados na própria imagem. Só apresentação. |
-| `Regex/excluded-regex.json` | Regex de exclusão por extensão (iso, zip, rar, exe etc.). |
-| `ReleaseGroups/release-groups.json` | Lista de release groups brasileiros (478 grupos; união com os 448 do trash-guides-ptbr, branch stable, consulta em 2026-12-21). |
+O conjunto principal é `StreamExpression/Preferred/` (detalhes e
+justificativas no [README da pasta](StreamExpression/Preferred/README.md)).
+Importe nesta ordem, substituindo os conjuntos equivalentes:
 
-### StreamExpression (AIOStreams)
+1. `StreamExpression/Preferred/ranked-regex-patterns.json` em
+   **Ranked Regex Patterns** (42 padrões nomeados; sozinhos não ordenam
+   nada, são a biblioteca que as expressões usam via `regexMatched(...)`).
+2. `StreamExpression/Preferred/ranked-stream-expressions.json` em
+   **Ranked Stream Expressions** (68 categorias; a prioridade de idioma
+   está codificada no score: áudio PT ≈ 600 mil, legenda PT ≈ 500 mil,
+   indício abaixo disso, qualidade decidindo dentro de cada nível).
+3. `StreamExpression/Preferred/preferred-stream-expressions.json` em
+   **Preferred Stream Expressions** (3 tiers grossos: áudio PT, legenda
+   PT ou indício, demais).
 
-| Arquivo | O que é |
-| --- | --- |
-| `StreamExpression/Included/included-stream-expressions.json` | Inclusão: keywords PT/dublado/dual-\<grupo\> + idioma Portuguese. |
-| `StreamExpression/Included/Filtrar_Portugues.json` | Inclusão alternativa por idioma/faixa de áudio PT. |
-| `StreamExpression/Excluded/excluded.json` | Exclusão atual: TorBox sem cache, CAM/legendado/FR, qualidade CAM. |
-| `StreamExpression/Excluded/excluded-stream-expressions-2026-11-04.20-54.json` | Export datado anterior (sem a regra TorBox sem cache). |
-| `StreamExpression/Required/required-stream-expressions.json` | Obrigatórias: TorBox em cache ou Newznab (idioma PT e usenet estão desativadas). |
-| `StreamExpression/Prokio/ranked-stream-expressions-2026-11-08.18-06.json` | Expressões ranqueadas com score (61). |
-| `StreamExpression/Prokio/ranked-regex-patterns-2026-11-08.18-07.json` | Padrões regex ranqueados (42) — áudio PT verificado etc. |
-| `StreamExpression/Prokio/preferred-stream-expressions-2026-11-08.18-05.json` | Expressões preferidas (16), ligadas aos padrões acima via `rseMatched`. |
-| `StreamExpression/Preferred/` | **Mescla Prokio + Included para as expressões preferenciais** (dublado no topo): 3 tiers preferenciais grossos + 64 ranked (idioma codificado no score) + 42 padrões, README com a comparação e `testar.mjs` de ordenação. Importar substituindo os conjuntos Prokio equivalentes. |
+No **Sorting** (Global e overrides de Movies/Series, se existirem),
+deixe:
 
-### StreamNZB
+```
+Stream Expression Score (descendente) → Bitrate (Estimate) → Seeders
+```
 
-| Arquivo | O que é |
-| --- | --- |
-| `StreamNZB/Dublado-PT-BR-AIOStreams-.txt` | Perfil StreamNZB exportado (`SNZBP1:`, gzip+base64) "Dublado PT-BR (AIOStreams)", preset 4K, 66 regras. Importar no StreamNZB. |
-| `StreamNZB/streamnzb-defines.txt` | Defines do StreamNZB: detecção de áudio/legenda PT, exclusão de não-dublado e listas de grupos BR. |
+Sem o critério *Stream Expressions* acima do score: a prioridade de
+idioma já está no score, e um tier acima dele anula a ordenação por
+qualidade dentro dos dublados.
+
+Opcionais, conforme o uso:
+
+- **Formatter:** `Formatador/Teste/formatador-reduzido-aiosapp.json`
+  (campos `name` e `description`). Mostra 🇧🇷 quando há áudio PT
+  (metadado de faixa ou categoria ranked de áudio PT) e 💬 só quando há
+  legenda PT sem áudio PT. O selo do Nuvio e o filtro `[Dub]` dependem
+  dessa tag quando o nome do arquivo não traz marcador de áudio.
+- **Inclusão/exclusão/obrigatórias:**
+  `StreamExpression/Included/`, `StreamExpression/Excluded/` e
+  `StreamExpression/Required/` — conjuntos de backup, ajuste ao seu
+  uso antes de importar (ex.: a exclusão atual remove TorBox sem cache).
+- **Regex de exclusão:** `Regex/excluded-regex.json` (extensões como
+  iso, zip, rar, exe).
+- **Release groups:** `ReleaseGroups/release-groups.json` (478 grupos
+  brasileiros).
+- **CSS:** `AiostreamsApp.css`, tema da lista de versões, se a sua
+  instância suportar CSS customizado. Só apresentação.
+
+`StreamExpression/Prokio/` guarda os conjuntos originais que deram
+origem à mescla de `Preferred/`; não importe os dois ao mesmo tempo.
 
 ### Nuvio
 
-| Arquivo | O que é |
+- **Selos/badges:** importe `Selos/nuvio.json` pela URL raw no campo de
+  badge URLs (Fusion badge URLs). São 30 selos em 7 grupos (idioma,
+  resolução, fonte, tecnologia de vídeo, codec, bit depth e áudio). O
+  selo de idioma só aparece com evidência de **áudio** PT: a tag 🇧🇷 do
+  formatter ou marcador de áudio no nome do arquivo (`DUBLADO`,
+  `DUAL-<grupo BR>`, `BRASIL.DUB`, `[audio-[EN+PT]]`, lista de códigos
+  como `pt-BR.ENG`, `[Latino-Inglés-Portugués]`, entre outros). Grupo
+  brasileiro sozinho, sem contexto de áudio, não acende o selo. O
+  Nuvio mantém até 3 packs de selos, um ativo por vez; importar a mesma
+  URL de novo substitui a cópia.
+- **Ordenação nativa:** importe **um** dos perfis
+  `nuvio.stream-ranking`:
+  - `Nuvio/ordenacao_usenet_nativo.json` — "BR Best Quality
+    (Prokyo + Sterzeck)", voltado a fontes usenet nativas.
+  - `nuvio-sorting-Sterzeck-prioridade.json` — "BR Best Quality".
+  
+  Os dois seguem as mesmas bandas de score: áudio PT 6000, legenda PT
+  declarada 2000, marcador PT sem contexto (indício) 1500, com
+  penalidades contidas para falso BluRay/Remux de tracker público
+  (−1200), upscale/AI (−900) e grupo muito comprimido (−600), e tiers
+  de qualidade na hierarquia de vídeo acima. `preferredLanguages` é só
+  `["pt"]`: `multi`/`dual` genéricos, sem evidência de português, não
+  promovem o release.
+- **Filtros rápidos:** `Selos/filtros.json` traz `[Dub]`, `[TB]`,
+  `[NNTP]`, `[QB]`, `[AIO]`, `[EN]`, `4K`, `FHD`, `HDR`, `SDR`, `IMAX`
+  e `Extended`. O `[Dub]` segue a mesma regra do selo de idioma: casa
+  com áudio PT identificado (campo de idiomas de áudio, 🇧🇷 do
+  formatter ou marcador de áudio no nome do arquivo), não só com
+  legenda PT.
+
+### StreamNZB
+
+- `StreamNZB/streamnzb-defines.txt` — defines de detecção de áudio e
+  legenda PT, exclusão de não-dublado e listas de grupos brasileiros.
+  Cole/importe os defines no StreamNZB.
+- `StreamNZB/Dublado-PT-BR-AIOStreams-.txt` — perfil exportado
+  (`SNZBP1:`) "Dublado PT-BR (AIOStreams)", preset 4K. Importe o perfil
+  no StreamNZB.
+
+## Estrutura do repositório
+
+| Caminho | Conteúdo |
 | --- | --- |
-| `nuvio-sorting-Sterzeck-prioridade.json` | Perfil de ordenação "BR Best Quality" (10 tiers: 4K remux → …). |
-| `Nuvio/ordenacao_usenet_nativo.json` | Variante "BR Best Quality (Prokyo + Sterzeck)", voltada a usenet nativo. |
-| `Selos/nuvio.json` | Selos/badges do Nuvio (30 filtros em 7 grupos). Só o selo Dublado usa imagem deste repo (`Selos/imagens/dublado2.png`); os demais apontam para o repo externo `leonevz/Elite-Badges`. O selo Dublado aparece com áudio PT identificado (🇧🇷 do formatter ou marcador de áudio no filename), não só com legenda PT. |
-| `Formatador/Teste/` | Formatter AIOStreams de referência + casos e script para testar o marcador 🇧🇷/💬, a regra do selo Dublado e o quick filter [Dub] (`node Formatador/Teste/testar.mjs`). |
-| `Selos/filtros.json` | Quick filters: [Dub], [TB], [NNTP], [QB], [AIO], [EN], 4K/FHD, HDR/SDR, IMAX, Extended. O [Dub] segue a mesma regra do selo Dublado: casa com áudio PT identificado (field `languages`, 🇧🇷 do formatter no `name` ou marcador de áudio no filename), não só com legenda PT. |
-| `Selos/imagens/` | 50 badges PNG pequenos (~13–66 KB; 3 arquivos de ~4 MB com nome numérico). |
-| `Selos/imagens2/` | 21 badges PNG grandes (~3,7–5,7 MB cada, ~85 MB no total) + arquivo `info`. Nenhum arquivo do repo referencia esta pasta hoje. |
+| `StreamExpression/Preferred/` | Conjunto principal do AIOStreams (patterns + ranked + preferred) e seu README/testes. |
+| `StreamExpression/Prokio/`, `StreamExpression/Included/` | Conjuntos de origem da mescla, mantidos como backup. |
+| `StreamExpression/Excluded/`, `StreamExpression/Required/` | Expressões de exclusão e obrigatórias. |
+| `Formatador/Teste/` | Formatter de referência, casos de teste e script que valida a tag 🇧🇷/💬, o selo, o filtro `[Dub]` e os perfis de ordenação do Nuvio. |
+| `Selos/nuvio.json` | Pack de selos/badges do Nuvio. |
+| `Selos/filtros.json` | Filtros rápidos. |
+| `Selos/imagens/`, `Selos/imagens2/` | Imagens de selos hospedadas neste repo. |
+| `Nuvio/ordenacao_usenet_nativo.json` | Perfil de ordenação nativa do Nuvio (usenet). |
+| `nuvio-sorting-Sterzeck-prioridade.json` | Perfil de ordenação nativa do Nuvio. |
+| `StreamNZB/` | Defines e perfil do StreamNZB. |
+| `ReleaseGroups/release-groups.json` | Lista de release groups brasileiros. |
+| `Regex/excluded-regex.json` | Regex de exclusão por extensão. |
+| `AiostreamsApp.css` | Tema da lista de versões do AIOStreams. |
+| `scripts/validate.mjs` | Validador das configurações (ver abaixo). |
 
-## Como usar
+Não renomeie nem mova arquivos existentes sem atualizar quem importa:
+os links raw quebram. Organização nova deve ser aditiva.
 
-1. **AIOStreams:** importe as expressões de `StreamExpression/` (Included →
-   Excluded → Required; `Preferred/` para dublado no topo — ver o README
-   da pasta) e a regex de `Regex/`.
-   No Sorting (Global/Movies/Series), a ordem é Stream Expression
-   Score (desc) → Bitrate (Estimate) → Seeders, sem o critério Stream
-   Expressions: a prioridade de idioma está codificada no score da
-   mescla Preferred (ver README da pasta).
-   O CSS vai no campo de CSS customizado, se a sua instância suportar.
-2. **StreamNZB:** importe `StreamNZB/Dublado-PT-BR-AIOStreams-.txt` ou cole
-   os defines de `StreamNZB/streamnzb-defines.txt`.
-3. **Nuvio:** importe um dos perfis de ordenação, `Selos/nuvio.json` e
-   `Selos/filtros.json` pela URL raw ou pelo arquivo.
+## Limitações conhecidas
+
+- **Evidência de nome de arquivo é heurística.** Sem metadado de faixa,
+  a detecção depende de marcadores no nome (`DUBLADO`, `DUAL-<grupo>`,
+  lista de códigos etc.). Um release dublado sem nenhum marcador pode
+  ficar abaixo dos legendados, e um marcador mentiroso pode promover
+  um release sem áudio PT.
+- **Metadado varia por fonte.** Indexadores usenet costumam trazer a
+  faixa de áudio identificada; fontes de debrid geralmente só o nome
+  do arquivo. As bandas de score tratam os dois casos como equivalentes
+  para a qualidade decidir, mas a tag 🇧🇷 pode aparecer só onde há
+  metadado ou categoria correspondente.
+- **Nuvio nativo não tem score composto nem condição de bitrate.** Os
+  perfis de ordenação somam regras simples: não há como reproduzir o
+  score fino do AIOStreams, e o falso BluRay só é penalizado pelo grupo
+  com alerta (tracker público), sem conferir o bitrate real. O score
+  também é avaliado antes do tier de qualidade, então bônus pequenos
+  de grupo/áudio funcionam como desempate que pode cruzar tiers
+  vizinhos. O campo de idioma do perfil pode não distinguir faixa de
+  áudio de legenda em todas as fontes.
+- **Selos dependem de texto.** O pattern do selo é testado contra nome,
+  título, descrição e nome do arquivo; sem a tag 🇧🇷 do formatter e sem
+  marcador no nome, o selo de idioma não aparece. A maioria das imagens
+  dos selos vem do repositório externo
+  [leonevz/Elite-Badges](https://github.com/leonevz/Elite-Badges); se ele
+  sair do ar, esses selos somem (o selo de idioma usa imagem deste
+  repo).
+- **`Selos/imagens2/`** soma cerca de 85 MB e nenhum arquivo do repo a
+  referencia hoje; pode haver import externo por URL raw, por isso ela
+  é mantida.
 
 ## Validação
 
-Antes de commitar alterações nos JSON/regex/CSS:
+Antes de alterar JSON/regex/CSS, rode:
 
 ```bash
 node scripts/validate.mjs
+node Formatador/Teste/testar.mjs
+node StreamExpression/Preferred/testar.mjs
 ```
 
-Verifica: JSON parseável, regex compiláveis (traduz o `(?i)` do dialeto
-Nuvio/StreamNZB), chaves do CSS balanceadas, valores duplicados em listas,
-`merge(...)` bem formado, funções/serviços SEL existentes, keywords sem
-duplicar, nomes citados em `regexMatched`/`rseMatched` existentes e
-variáveis/modificadores do formatter conhecidos.
+O validador confere JSON parseável, regex compiláveis, contrato de
+importação dos ranked regex patterns, limites de tamanho das
+expressões, nomes referenciados existentes, variáveis do formatter e a
+estrutura/bandas dos selos, filtros rápidos e perfis do Nuvio. Os
+scripts de teste simulam casos reais de nome de arquivo contra o
+formatter, o selo, o filtro `[Dub]`, a ordenação do AIOStreams e os
+perfis do Nuvio.
 
-## Pendências conhecidas (decisão do dono)
+## Fontes e atribuições
 
-- `Selos/imagens2/` soma ~85 MB sem referência interna: otimizar/redimensionar
-  os PNG ou remover reduziria muito o repo — mas pode haver import externo
-  por URL raw; confirmar antes.
-- Nomes para padronizar um dia (quebra link raw, exige atualizar imports):
-  `StreamNZB/Dublado-PT-BR-AIOStreams-.txt` (hífen sobrando no fim),
-  `StreamExpression/Prokio/` (o perfil se chama "Prokyo"),
-  exports datados de novembro/2026.
-- `Selos/nuvio.json` depende das imagens do repo `leonevz/Elite-Badges`;
-  se ele sair do ar, os selos somem. As cópias locais em `Selos/imagens/`
-  cobrem parte disso.
+- Detecção PT-BR, grupos brasileiros e hierarquia de vídeo adaptados de
+  [marcosviniciusi/trash-guides-ptbr](https://github.com/marcosviniciusi/trash-guides-ptbr)
+  (Custom Formats PT-BR para Radarr/Sonarr).
+- Expressões base do AIOStreams: conjuntos **Prokio** e **Included**
+  (`StreamExpression/Prokio/` e `StreamExpression/Included/`), mesclados
+  em `StreamExpression/Preferred/`.
+- Perfis de ordenação do Nuvio: base **Sterzeck**, com regras de idioma
+  no estilo Prokio.
+- Imagens de selos: [leonevz/Elite-Badges](https://github.com/leonevz/Elite-Badges),
+  exceto o selo de idioma, hospedado neste repo.

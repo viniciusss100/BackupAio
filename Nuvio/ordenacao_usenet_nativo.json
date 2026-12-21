@@ -7,53 +7,103 @@
     "tiers": [
       {
         "name": "4K remux",
-        "resolutions": [2160],
-        "qualities": ["REMUX"]
-      },
-      {
-        "name": "4K Blu-ray encode",
-        "resolutions": [2160],
-        "qualities": ["BLURAY"]
+        "resolutions": [
+          2160
+        ],
+        "qualities": [
+          "REMUX"
+        ]
       },
       {
         "name": "1080p remux",
-        "resolutions": [1080],
-        "qualities": ["REMUX"]
+        "resolutions": [
+          1080
+        ],
+        "qualities": [
+          "REMUX"
+        ]
       },
       {
-        "name": "4K WEB-DL",
-        "resolutions": [2160],
-        "qualities": ["WEB_DL"]
-      },
-      {
-        "name": "4K WEBRip",
-        "resolutions": [2160],
-        "qualities": ["WEBRIP"]
+        "name": "4K Blu-ray encode",
+        "resolutions": [
+          2160
+        ],
+        "qualities": [
+          "BLURAY"
+        ]
       },
       {
         "name": "1080p Blu-ray encode",
-        "resolutions": [1080],
-        "qualities": ["BLURAY"]
+        "resolutions": [
+          1080
+        ],
+        "qualities": [
+          "BLURAY"
+        ]
+      },
+      {
+        "name": "4K WEB-DL",
+        "resolutions": [
+          2160
+        ],
+        "qualities": [
+          "WEB_DL"
+        ]
+      },
+      {
+        "name": "4K WEBRip",
+        "resolutions": [
+          2160
+        ],
+        "qualities": [
+          "WEBRIP"
+        ]
       },
       {
         "name": "1080p WEB-DL",
-        "resolutions": [1080],
-        "qualities": ["WEB_DL"]
+        "resolutions": [
+          1080
+        ],
+        "qualities": [
+          "WEB_DL"
+        ]
       },
       {
         "name": "1080p WEBRip",
-        "resolutions": [1080],
-        "qualities": ["WEBRIP"]
+        "resolutions": [
+          1080
+        ],
+        "qualities": [
+          "WEBRIP"
+        ]
       },
       {
         "name": "720p and HD",
-        "resolutions": [720],
-        "qualities": ["REMUX", "BLURAY", "WEB_DL", "WEBRIP", "HDTV"]
+        "resolutions": [
+          720
+        ],
+        "qualities": [
+          "REMUX",
+          "BLURAY",
+          "WEB_DL",
+          "WEBRIP",
+          "HDTV"
+        ]
       },
       {
         "name": "Other known HD",
-        "resolutions": [2160, 1440, 1080],
-        "qualities": ["REMUX", "BLURAY", "WEB_DL", "WEBRIP", "HDTV"]
+        "resolutions": [
+          2160,
+          1440,
+          1080
+        ],
+        "qualities": [
+          "REMUX",
+          "BLURAY",
+          "WEB_DL",
+          "WEBRIP",
+          "HDTV"
+        ]
       }
     ],
     "sort": [
@@ -74,13 +124,15 @@
         "descending": true
       }
     ],
-    "preferredLanguages": ["pt", "multi", "dual"],
+    "preferredLanguages": [
+      "pt"
+    ],
     "preferredMovieSizeGb": 0,
     "preferredEpisodeSizeGb": 0,
     "topPerBucket": 4,
     "rules": [
       {
-        "name": "Prokyo • Excluir CAM / TS / TC / SCR",
+        "name": "Excluir CAM / TS / TC / SCR",
         "enabled": true,
         "action": "EXCLUDE",
         "score": 0,
@@ -95,51 +147,141 @@
         "minimumRemaining": 0
       },
       {
-        "name": "Prokyo • Negacao de Dublagem (Nao Dublado)",
+        "name": "Negacao de dublagem (nao/sem dublado)",
         "enabled": true,
         "action": "BOOST",
-        "score": -10000,
+        "score": -4000,
         "matchAny": false,
         "conditions": [
           {
             "field": "TITLE",
             "operator": "MATCHES",
-            "value": "\\b(?:n[aã]o[-_. ]+dublad[oa]s?|sem[-_. ]+dublagem)\\b"
+            "value": "(?i)\\b(?:n[aã]o[-_. ]+dublad[oa]s?|sem[-_. ]+(?:dublad[oa]s?|dublagem)|(?:n[aã]o|sem)[-_. ]+(?:brasil|br)[-_. ]+(?:dub|dublad[oa]s?))\\b"
           }
         ],
         "minimumRemaining": 0
       },
       {
-        "name": "Prokyo • Audio PT-BR Confirmado (Faixa / Metadata)",
+        "name": "Audio PT (faixa/metadado ou evidencia no titulo)",
         "enabled": true,
         "action": "BOOST",
-        "score": 9000,
-        "matchAny": false,
+        "score": 6000,
+        "matchAny": true,
         "conditions": [
           {
             "field": "LANGUAGE",
             "operator": "IS",
             "value": "pt,pt-BR,pt-PT,por,Portuguese"
+          },
+          {
+            "field": "TITLE",
+            "operator": "MATCHES",
+            "value": "(?i)^(?![\\s\\S]*\\b(?:n[aã]o[-_. ]+dublad[oa]s?|sem[-_. ]+(?:dublad[oa]s?|dublagem)|(?:n[aã]o|sem)[-_. ]+(?:brasil|br)[-_. ]+(?:dub|dublad[oa]s?)|legendado[-_. ]+apenas|(?:subs?|subtitles?|legendas?)[-_.+ \\[\\]]*(?:(?:pt[-_. ]?(?:br|pt)|por(?:[-_. ]?(?:br|pt))?|pt)|(?:eng|en|spa|esp|lat|ita|fra|fre|deu|ger|jpn|kor|chi|zho|rus|ara|hin|nld|dut|pol|tur|dan|swe|nor|fin|ces|hun|ron|ukr|ell|heb|vie|tha|ind|msa))[-_.+ ](?:(?:pt[-_. ]?(?:br|pt)|por(?:[-_. ]?(?:br|pt))?|pt)|(?:eng|en|spa|esp|lat|ita|fra|fre|deu|ger|jpn|kor|chi|zho|rus|ara|hin|nld|dut|pol|tur|dan|swe|nor|fin|ces|hun|ron|ukr|ell|heb|vie|tha|ind|msa))\\b)\\b)[\\s\\S]*?(?:🇧🇷|\\b(?:(?:audio|áudio|dublado|dublada|dubbed|dub|dual(?:[-_. ]audio)?)[-_. ]+(?:pt[-_. ]?(?:br|pt)|por[-_. ](?:br|pt)|portuguese(?:[-_. ](?:brazil(?:ian)?|portugal))?|portugu[eê]s|brazilian[-_. ]portuguese|pt|por)|(?:pt[-_. ]?(?:br|pt)|por[-_. ](?:br|pt)|portuguese(?:[-_. ](?:brazil(?:ian)?|portugal))?|portugu[eê]s|brazilian[-_. ]portuguese|pt|por)[-_. ]+(?:audio|áudio|dublado|dublada|dubbed|dub|dual(?:[-_. ]audio)?)|brazilian[-_. ]+dual[-_. ]+audio|(?:brasil|br)[-_. ]+(?:dub|dublad[oa]|audio|áudio)|(?:dub|dublad[oa])[-_. ]+(?:brasil|br))\\b|\\[audio[-_. ]?\\[?[^\\]\\r\\n]*\\b(?:pt[-_. ]?(?:br|pt)|por[-_. ](?:br|pt)|portuguese(?:[-_. ](?:brazil(?:ian)?|portugal))?|portugu[eê]s|brazilian[-_. ]portuguese|pt|por)\\b[^\\]\\r\\n]*\\]|\\b(?:dublad[oa]s?|dublagem|nacional|glbo)\\b|(?:^|[^a-z0-9])(?:ita-por|dual-(?:www[-_.]?)?(?:varyg|toonshub|andremor|full3r|ben[-_.]?the[-_.]?(?:man|men)|btm|100real|3lton|7sprite7|aconduta|adamantium|alfahd|amantedoharpia|andrehsa|anitsu|anonimo|anonymous07|asm|asy|azx|bad|bdc|big|bioma|bnd|brhd|brremux|brt|bs|byjames|byoutou|c|c0ral|c76|cbr|chronod|cory|ct|cypher|cza|dalmaciojr|dks|dm|domlara|dsb|eck|eduvaldxd|elm4g0|emmid|eri|estagiario|extr3muss|fabr|fantasma223|fdx|ff|fido|filehd|fly|foxx|franceira|frncr|franzopl|freddiegellar|freedomhd|frncr|fusion|g4ris|gjumandi|gmn|gong|got|gris|gueira|inss|izards|jk|jkr|joekerr|jus|kallango|lapumia|lcd|levaculik|lmb|ltda|lucano22|lukas|madruga|marotinhos|master|mdg|mdl|mico|micoleaodublado|mlh|n3g4n|netope|nex|nogroup|nous3r|ntz|olympus|oscarniemeyer|pd|pf|piratadigital|plushd|plusHD|potatin|princeputt20|professorx|rarbr|rk|RptK|rick.sd|riper|rlee|rmb|ro455|sacerdoti|sh4down|shaka|shelby|sherlock|sigla|siz3d|spaghettimancer|tars|thecs|thr|tijuco|titans|tontom|toonshub|tossato|treecher|troidex|tupac|unknown96|upd|varyg|vnlls|wastake|witchhunter|wtv|wyrm|xar|xiquexique|xprince00|yatogam1|zmg|znm|pia|bludv|starckfilmes)|multi(?:[._ -]?audio)?[._ -]+(?:www[-_.]?)?(?:varyg|toonshub|andremor|full3r|ben[-_.]?the[-_.]?(?:man|men)|btm|100real|3lton|7sprite7|aconduta|adamantium|alfahd|amantedoharpia|andrehsa|anitsu|anonimo|anonymous07|asm|asy|azx|bad|bdc|big|bioma|bnd|brhd|brremux|brt|bs|byjames|byoutou|c|c0ral|c76|cbr|chronod|cory|ct|cypher|cza|dalmaciojr|dks|dm|domlara|dsb|eck|eduvaldxd|elm4g0|emmid|eri|estagiario|extr3muss|fabr|fantasma223|fdx|ff|fido|filehd|fly|foxx|franceira|frncr|franzopl|freddiegellar|freedomhd|frncr|fusion|g4ris|gjumandi|gmn|gong|got|gris|gueira|inss|izards|jk|jkr|joekerr|jus|kallango|lapumia|lcd|levaculik|lmb|ltda|lucano22|lukas|madruga|marotinhos|master|mdg|mdl|mico|micoleaodublado|mlh|n3g4n|netope|nex|nogroup|nous3r|ntz|olympus|oscarniemeyer|pd|pf|piratadigital|plushd|plusHD|potatin|princeputt20|professorx|rarbr|rk|RptK|rick.sd|riper|rlee|rmb|ro455|sacerdoti|sh4down|shaka|shelby|sherlock|sigla|siz3d|spaghettimancer|tars|thecs|thr|tijuco|titans|tontom|toonshub|tossato|treecher|troidex|tupac|unknown96|upd|varyg|vnlls|wastake|witchhunter|wtv|wyrm|xar|xiquexique|xprince00|yatogam1|zmg|znm|pia|bludv|starckfilmes)|(?:varyg|toonshub|andremor|full3r|ben[-_.]?the[-_.]?(?:man|men)|btm|100real|3lton|7sprite7|aconduta|adamantium|alfahd|amantedoharpia|andrehsa|anitsu|anonimo|anonymous07|asm|asy|azx|bad|bdc|big|bioma|bnd|brhd|brremux|brt|bs|byjames|byoutou|c|c0ral|c76|cbr|chronod|cory|ct|cypher|cza|dalmaciojr|dks|dm|domlara|dsb|eck|eduvaldxd|elm4g0|emmid|eri|estagiario|extr3muss|fabr|fantasma223|fdx|ff|fido|filehd|fly|foxx|franceira|frncr|franzopl|freddiegellar|freedomhd|frncr|fusion|g4ris|gjumandi|gmn|gong|got|gris|gueira|inss|izards|jk|jkr|joekerr|jus|kallango|lapumia|lcd|levaculik|lmb|ltda|lucano22|lukas|madruga|marotinhos|master|mdg|mdl|mico|micoleaodublado|mlh|n3g4n|netope|nex|nogroup|nous3r|ntz|olympus|oscarniemeyer|pd|pf|piratadigital|plushd|plusHD|potatin|princeputt20|professorx|rarbr|rk|RptK|rick.sd|riper|rlee|rmb|ro455|sacerdoti|sh4down|shaka|shelby|sherlock|sigla|siz3d|spaghettimancer|tars|thecs|thr|tijuco|titans|tontom|toonshub|tossato|treecher|troidex|tupac|unknown96|upd|varyg|vnlls|wastake|witchhunter|wtv|wyrm|xar|xiquexique|xprince00|yatogam1|zmg|znm|pia|bludv|starckfilmes)[._ -]+multi(?:[._ -]?audio)?)(?:$|[^a-z0-9])|\\[(?![^\\]]*\\b(?:subs?|subtitles?|legendas?)\\b)[^\\]]*(?:latino|ingl[eé]s|english|espa[nñ]ol|castellano)[^\\]]*(?:portugu[eéê]s|portuguese)[^\\]]*\\]|\\[(?![^\\]]*\\b(?:subs?|subtitles?|legendas?)\\b)[^\\]]*(?:portugu[eéê]s|portuguese)[^\\]]*(?:latino|ingl[eé]s|english|espa[nñ]ol|castellano)[^\\]]*\\]|\\bhdlatino\\b[^\\r\\n]*(?:portugu[eéê]s|portuguese)|\\b(?:portugu[eéê]s|portuguese)\\b[^\\r\\n]*\\bhdlatino\\b|\\b(?:(?:pt[-_. ]?(?:br|pt)|por(?:[-_. ]?(?:br|pt))?|pt)[-_.+ ](?:eng|en|spa|esp|lat|ita|fra|fre|deu|ger|jpn|kor|chi|zho|rus|ara|hin|nld|dut|pol|tur|dan|swe|nor|fin|ces|hun|ron|ukr|ell|heb|vie|tha|ind|msa)|(?:eng|en|spa|esp|lat|ita|fra|fre|deu|ger|jpn|kor|chi|zho|rus|ara|hin|nld|dut|pol|tur|dan|swe|nor|fin|ces|hun|ron|ukr|ell|heb|vie|tha|ind|msa)[-_.+ ](?:pt[-_. ]?(?:br|pt)|por(?:[-_. ]?(?:br|pt))?|pt))\\b(?![-_.+ ](?:subs?|subtitles?)\\b))"
           }
         ],
         "minimumRemaining": 0
       },
       {
-        "name": "Prokyo • Audio PT-BR Declarado no Titulo",
+        "name": "Legenda PT declarada (sem contexto de audio)",
         "enabled": true,
         "action": "BOOST",
-        "score": 8500,
-        "matchAny": true,
+        "score": 2000,
+        "matchAny": false,
         "conditions": [
           {
             "field": "TITLE",
             "operator": "MATCHES",
-            "value": "\\b(?:[aá]udio|dublad[oa]|dub(?:bed)?|dual(?:[-_. ]audio)?)[-_. ]+(?:pt(?:[-_. ](?:br|pt))?|por(?:[-_. ](?:br|pt))?|portugu[eê]s(?:e)?|brazilian[-_. ]portuguese)\\b"
-          },
+            "value": "(?i)^(?:(?![\\s\\S]*\\b(?:dual|dublad[oa]s?|dublagem|nacional|glbo)\\b)[\\s\\S]*?(?:\\b(?:(?:subs?|subtitles?|legendas?|legendad[oa])[-_. ]+(?:pt[-_. ]?(?:br|pt)|por[-_. ](?:br|pt)|portuguese(?:[-_. ](?:brazil(?:ian)?|portugal))?|portugu[eê]s|brazilian[-_. ]portuguese|pt|por)|(?:pt[-_. ]?(?:br|pt)|por[-_. ](?:br|pt)|portuguese(?:[-_. ](?:brazil(?:ian)?|portugal))?|portugu[eê]s|brazilian[-_. ]portuguese|pt|por)[-_. ]+(?:subs?|subtitles?|legendas?|legendad[oa]))\\b|\\[subs?[-_. ]?\\[?[^\\]\\r\\n]*\\b(?:pt[-_. ]?(?:br|pt)|por[-_. ](?:br|pt)|portuguese(?:[-_. ](?:brazil(?:ian)?|portugal))?|portugu[eê]s|brazilian[-_. ]portuguese|pt|por)\\b[^\\]\\r\\n]*\\]|\\blegendad[oa]s?\\b)|[\\s\\S]*?\\b(?:n[aã]o|sem)[-_. ]+(?:dublad[oa]s?|dublagem)\\b[\\s\\S]*?\\blegendad[oa]s?\\b)"
+          }
+        ],
+        "minimumRemaining": 0
+      },
+      {
+        "name": "Marcador PT no titulo (indicio, sem contexto)",
+        "enabled": true,
+        "action": "BOOST",
+        "score": 1500,
+        "matchAny": false,
+        "conditions": [
           {
             "field": "TITLE",
             "operator": "MATCHES",
-            "value": "\\b(?:pt(?:[-_. ](?:br|pt))?|por(?:[-_. ](?:br|pt))?|portugu[eê]s(?:e)?|brazilian[-_. ]portuguese)[-_. ]+(?:[aá]udio|dublad[oa]|dub(?:bed)?|dual(?:[-_. ]audio)?)\\b|\\[audio[-_. ][^\\]]*\\b(?:pt|por|portugu[eê]s)\\b[^\\]]*\\]"
+            "value": "(?i)^(?![\\s\\S]*\\b(?:dual|dublad[oa]s?|dublagem|nacional|glbo|legendad[oa]s?|subs?|subtitles?)\\b)(?![\\s\\S]*\\b(?:(?:pt[-_. ]?(?:br|pt)|por(?:[-_. ]?(?:br|pt))?|pt)[-_.+ ](?:eng|en|spa|esp|lat|ita|fra|fre|deu|ger|jpn|kor|chi|zho|rus|ara|hin|nld|dut|pol|tur|dan|swe|nor|fin|ces|hun|ron|ukr|ell|heb|vie|tha|ind|msa)|(?:eng|en|spa|esp|lat|ita|fra|fre|deu|ger|jpn|kor|chi|zho|rus|ara|hin|nld|dut|pol|tur|dan|swe|nor|fin|ces|hun|ron|ukr|ell|heb|vie|tha|ind|msa)[-_.+ ](?:pt[-_. ]?(?:br|pt)|por(?:[-_. ]?(?:br|pt))?|pt))\\b)[\\s\\S]*?\\b(?:PT[-_. ]?BR|PT[-_. ]?PT|POR[-_. ](?:BR|PT))\\b"
+          }
+        ],
+        "minimumRemaining": 0
+      },
+      {
+        "name": "BluRay/Remux de grupo com alerta (tracker publico)",
+        "enabled": true,
+        "action": "BOOST",
+        "score": -1200,
+        "matchAny": false,
+        "conditions": [
+          {
+            "field": "TITLE",
+            "operator": "MATCHES",
+            "value": "(?i)^(?=[\\s\\S]*\\b(?:blu[._-]?ray|bluray|remux)\\b)[\\s\\S]*\\b(?:bludv|starckfilmes|lapumia|comandotorrents|comando|brazukas|torrentdosfilmes|tdf|semtorrent|redecanais|wolverdon)\\b"
+          }
+        ],
+        "minimumRemaining": 0
+      },
+      {
+        "name": "Avoid labelled upscales when alternatives exist",
+        "enabled": true,
+        "action": "EXCLUDE",
+        "score": 100,
+        "matchAny": false,
+        "conditions": [
+          {
+            "field": "TITLE",
+            "operator": "MATCHES",
+            "value": "(?i)(?:^|[ ._-])(?:upscaled?|ai[ ._-]?enhanced|ai[ ._-]?upscale|ai2160p|ai1440p|ai1080p|ai720p|upscaling|uprez)(?:$|[ ._-])"
+          }
+        ],
+        "minimumRemaining": 5
+      },
+      {
+        "name": "Upscale / AI label",
+        "enabled": true,
+        "action": "BOOST",
+        "score": -900,
+        "matchAny": false,
+        "conditions": [
+          {
+            "field": "TITLE",
+            "operator": "MATCHES",
+            "value": "(?i)(?:^|[ ._-])(?:upscaled?|ai[ ._-]?enhanced|ai[ ._-]?upscale|ai2160p|ai1440p|ai1080p|ai720p|upscaling|uprez)(?:$|[ ._-])"
+          }
+        ],
+        "minimumRemaining": 0
+      },
+      {
+        "name": "Avoid heavily compressed groups when alternatives exist",
+        "enabled": true,
+        "action": "EXCLUDE",
+        "score": 100,
+        "matchAny": false,
+        "conditions": [
+          {
+            "field": "GROUP",
+            "operator": "IS",
+            "value": "aXXo,MeGusta,mSD,mHD,nHD,nSD,YIFY,YTS,FaNGDiNG0,GalaxyRG,worldmkv,HDHUB4U,PRODJi,Pahe,FRDS,PSA,EVO,RBB,FMD"
+          }
+        ],
+        "minimumRemaining": 5
+      },
+      {
+        "name": "Heavily compressed release group",
+        "enabled": true,
+        "action": "BOOST",
+        "score": -600,
+        "matchAny": false,
+        "conditions": [
+          {
+            "field": "GROUP",
+            "operator": "IS",
+            "value": "aXXo,MeGusta,mSD,mHD,nHD,nSD,YIFY,YTS,FaNGDiNG0,GalaxyRG,worldmkv,HDHUB4U,PRODJi,Pahe,FRDS,PSA,EVO,RBB,FMD"
           }
         ],
         "minimumRemaining": 0
@@ -148,7 +290,7 @@
         "name": "Sterzeck + Prokyo • Grupos PT-BR Tier 1",
         "enabled": true,
         "action": "BOOST",
-        "score": 7500,
+        "score": 30,
         "matchAny": true,
         "conditions": [
           {
@@ -198,7 +340,7 @@
         "name": "Sterzeck • Grupos PT-BR Tier 2",
         "enabled": true,
         "action": "BOOST",
-        "score": 7000,
+        "score": 20,
         "matchAny": true,
         "conditions": [
           {
@@ -215,40 +357,10 @@
         "minimumRemaining": 0
       },
       {
-        "name": "Prokyo • Indicacao de Dublagem / Dual (Grupos Desconhecidos)",
-        "enabled": true,
-        "action": "BOOST",
-        "score": 5500,
-        "matchAny": false,
-        "conditions": [
-          {
-            "field": "TITLE",
-            "operator": "MATCHES",
-            "value": "(?:^|[ ._-])(?:dublad[oa]s?|dublagem|dual(?:[ ._-]*audio)?|nacional)(?:$|[ ._-])"
-          }
-        ],
-        "minimumRemaining": 0
-      },
-      {
-        "name": "Prokyo • Marcador PT-BR / GLBO no Titulo",
-        "enabled": true,
-        "action": "BOOST",
-        "score": 4000,
-        "matchAny": false,
-        "conditions": [
-          {
-            "field": "TITLE",
-            "operator": "MATCHES",
-            "value": "\\b(?:PT[-_. ]?BR|POR[-_. ]BR|PORTUGUESE[-_. ]BRAZIL(?:IAN)?|PORTUGU[EÊ]S|BRAZILIAN[-_. ]PORTUGUESE|GLBO)\\b"
-          }
-        ],
-        "minimumRemaining": 0
-      },
-      {
         "name": "Sterzeck • Tier 3 Publicos BR & Multi Animes",
         "enabled": true,
         "action": "BOOST",
-        "score": 3500,
+        "score": 10,
         "matchAny": true,
         "conditions": [
           {
@@ -265,30 +377,10 @@
         "minimumRemaining": 0
       },
       {
-        "name": "Prokyo • Legenda PT-BR Confirmada / Declarada",
-        "enabled": true,
-        "action": "BOOST",
-        "score": 2000,
-        "matchAny": true,
-        "conditions": [
-          {
-            "field": "TITLE",
-            "operator": "MATCHES",
-            "value": "\\b(?:(?:subs?|subtitles?|legendas?|legendad[oa])[-_. ]+(?:pt(?:[-_. ](?:br|pt))?|por(?:[-_. ](?:br|pt))?|portugu[eê]s(?:e)?)|legendad[oa])\\b"
-          },
-          {
-            "field": "TITLE",
-            "operator": "MATCHES",
-            "value": "\\b(?:pt(?:[-_. ](?:br|pt))?|por(?:[-_. ](?:br|pt))?|portugu[eê]s(?:e)?)[-_. ]+(?:subs?|subtitles?|legendas?|legendad[oa])\\b|\\[subs?[-_. ][^\\]]*\\b(?:pt|por|portugu[eê]s)\\b[^\\]]*\\]"
-          }
-        ],
-        "minimumRemaining": 0
-      },
-      {
         "name": "Remux • leading groups",
         "enabled": true,
         "action": "BOOST",
-        "score": 300,
+        "score": 30,
         "matchAny": false,
         "conditions": [
           {
@@ -308,7 +400,7 @@
         "name": "Remux • established groups",
         "enabled": true,
         "action": "BOOST",
-        "score": 200,
+        "score": 20,
         "matchAny": false,
         "conditions": [
           {
@@ -328,7 +420,7 @@
         "name": "Remux • other recommended groups",
         "enabled": true,
         "action": "BOOST",
-        "score": 100,
+        "score": 10,
         "matchAny": false,
         "conditions": [
           {
@@ -348,7 +440,7 @@
         "name": "WEB • leading groups",
         "enabled": true,
         "action": "BOOST",
-        "score": 300,
+        "score": 30,
         "matchAny": false,
         "conditions": [
           {
@@ -368,7 +460,7 @@
         "name": "WEB • established groups",
         "enabled": true,
         "action": "BOOST",
-        "score": 200,
+        "score": 20,
         "matchAny": false,
         "conditions": [
           {
@@ -388,7 +480,7 @@
         "name": "WEB • other recommended groups",
         "enabled": true,
         "action": "BOOST",
-        "score": 100,
+        "score": 10,
         "matchAny": false,
         "conditions": [
           {
@@ -408,7 +500,7 @@
         "name": "Blu-ray • leading groups",
         "enabled": true,
         "action": "BOOST",
-        "score": 250,
+        "score": 25,
         "matchAny": false,
         "conditions": [
           {
@@ -425,61 +517,16 @@
         "minimumRemaining": 0
       },
       {
-        "name": "Avoid heavily compressed groups when alternatives exist",
-        "enabled": true,
-        "action": "EXCLUDE",
-        "score": 100,
-        "matchAny": false,
-        "conditions": [
-          {
-            "field": "GROUP",
-            "operator": "IS",
-            "value": "aXXo,MeGusta,mSD,mHD,nHD,nSD,YIFY,YTS,FaNGDiNG0,GalaxyRG,worldmkv,HDHUB4U,PRODJi,Pahe,FRDS,PSA,EVO,RBB,FMD"
-          }
-        ],
-        "minimumRemaining": 5
-      },
-      {
-        "name": "Avoid labelled upscales when alternatives exist",
-        "enabled": true,
-        "action": "EXCLUDE",
-        "score": 100,
-        "matchAny": false,
-        "conditions": [
-          {
-            "field": "TITLE",
-            "operator": "MATCHES",
-            "value": "(?:^|[ ._-])(?:upscaled?|ai[ ._-]?enhanced|ai[ ._-]?upscale|ai2160p|ai1440p|ai1080p|ai720p|upscaling|uprez)(?:$|[ ._-])"
-          }
-        ],
-        "minimumRemaining": 5
-      },
-      {
-        "name": "Heavily compressed release group",
-        "enabled": true,
-        "action": "BOOST",
-        "score": -1000,
-        "matchAny": false,
-        "conditions": [
-          {
-            "field": "GROUP",
-            "operator": "IS",
-            "value": "aXXo,MeGusta,mSD,mHD,nHD,nSD,YIFY,YTS,FaNGDiNG0,GalaxyRG,worldmkv,HDHUB4U,PRODJi,Pahe,FRDS,PSA,EVO,RBB,FMD"
-          }
-        ],
-        "minimumRemaining": 0
-      },
-      {
         "name": "Repack / proper",
         "enabled": true,
         "action": "BOOST",
-        "score": 15,
+        "score": 5,
         "matchAny": false,
         "conditions": [
           {
             "field": "TITLE",
             "operator": "MATCHES",
-            "value": "(?:^|[ ._-])(?:repack[0-9]*|proper[0-9]*)(?:$|[ ._-])"
+            "value": "(?i)(?:^|[ ._-])(?:repack[0-9]*|proper[0-9]*)(?:$|[ ._-])"
           }
         ],
         "minimumRemaining": 0
@@ -488,7 +535,7 @@
         "name": "Hybrid HDR / Dolby Vision",
         "enabled": true,
         "action": "BOOST",
-        "score": 10,
+        "score": 5,
         "matchAny": false,
         "conditions": [
           {
@@ -503,28 +550,13 @@
         "name": "Lossless / immersive audio",
         "enabled": true,
         "action": "BOOST",
-        "score": 10,
+        "score": 5,
         "matchAny": false,
         "conditions": [
           {
             "field": "AUDIO",
             "operator": "IS",
             "value": "ATMOS,TRUEHD,DTS_HD"
-          }
-        ],
-        "minimumRemaining": 0
-      },
-      {
-        "name": "Upscale / AI label",
-        "enabled": true,
-        "action": "BOOST",
-        "score": -5000,
-        "matchAny": false,
-        "conditions": [
-          {
-            "field": "TITLE",
-            "operator": "MATCHES",
-            "value": "(?:^|[ ._-])(?:upscaled?|ai[ ._-]?enhanced|ai[ ._-]?upscale|ai2160p|ai1440p|ai1080p|ai720p|upscaling|uprez)(?:$|[ ._-])"
           }
         ],
         "minimumRemaining": 0

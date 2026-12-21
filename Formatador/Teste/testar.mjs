@@ -131,5 +131,68 @@ for (const [arquivo, nome, esperado] of casosPadrao) {
   console.log(`${ok ? "OK  " : "FALHA"} padrao '${nome}' em "${arquivo}": ${casou ? "casa" : "não casa"}`);
 }
 
+// Perfis de ordenação do Nuvio nativo (nuvio.stream-ranking): as regras
+// somam, então as evidências de áudio PT vivem numa regra só (6000) e
+// legenda/indício ficam em bandas abaixo (2000/1500), sem empilhar
+// certeza contra qualidade. Penalidades (falso BluRay de tracker
+// público, upscale, grupo muito comprimido) não derrubam um dublado
+// para baixo de um legendado. Simulação dos campos TITLE/LANGUAGE/
+// GROUP/QUALITY; VISUAL/AUDIO valem 0 aqui.
+function compilaTitulo(v) {
+  let src = v, flags = "";
+  if (src.startsWith("(?i)")) { src = src.slice(4); flags = "i"; }
+  return new RegExp(src, flags);
+}
+function pontuaRanking(perfil, caso) {
+  let total = 0;
+  for (const regra of perfil.rules) {
+    if (regra.action !== "BOOST" || regra.enabled === false) continue;
+    const res = regra.conditions.map((c) => {
+      if (c.field === "TITLE") return compilaTitulo(c.value).test(caso.titulo);
+      if (c.field === "LANGUAGE") return c.value.split(",").includes(caso.language);
+      if (c.field === "GROUP") return c.value.split(",").map((x) => x.trim()).includes(caso.group);
+      if (c.field === "QUALITY") return c.value.split(",").includes(caso.quality);
+      return false;
+    });
+    if (regra.matchAny ? res.some(Boolean) : res.every(Boolean)) total += regra.score;
+  }
+  return total;
+}
+const casosRanking = [
+  // [id, titulo, language, group, quality, scoreEsperado]
+  ["dual-bioma-2160", "Dexter.Resurrection.S02E08.2160p.ATV.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265.DUAL-BiOMA", null, "BiOMA", "WEB_DL", 6030],
+  ["pmtp-dual-pia", "Dexter.Ressurreicao.S02E08.PMTP.WEB-DL.DDP5.1.DV.HDR.H.265.DUAL-PiA", "pt", "PiA", "WEB_DL", 6000],
+  ["pt-br-eng-lcd", "Dexter.Resurrection.S02E08.Rule.Number.One.1080p.AMZN.WEB-DL.DDP5.1.H.264.pt-BR.ENG-LCD", null, "LCD", "WEB_DL", 6030],
+  ["legendado-pt-br", "Filme.2026.2160p.WEB-DL.PT-BR.Legendado-GRUPO", null, null, "WEB_DL", 2000],
+  ["marcador-pt-br-so", "Filme.2026.1080p.WEB-DL.PT-BR-GRUPO", null, null, "WEB_DL", 1500],
+  ["multi-sem-pt", "Movie.2026.1080p.WEB-DL.MULTI.AUDIO-GROUP", null, null, "WEB_DL", 0],
+  ["dual-alemao", "Film.2026.1080p.WEB-DL.GERMAN.DL.DUAL-GRUPO", null, null, "WEB_DL", 0],
+  ["nao-dublado-legendado", "Filme.2026.1080p.WEB-DL.NAO.DUBLADO.Legendado-GRUPO", null, null, "WEB_DL", -2000],
+  ["falso-bluray-bludv", "2001.Uma.Odisseia.no.Espaco.1961.1080p.BluRay.5.1.x264.DUAL-WWW.BLUDV.COM", null, "BLUDV", "BLURAY", 4800],
+  ["webdl-bludv", "Filme.2026.1080p.WEB-DL.DUAL-BLUDV", null, "BLUDV", "WEB_DL", 6000],
+  ["hdlatino-lista", "Como robar un banco (2026) [1080p] X265 [Latino-Ingles-Portugues] vip.hdlatino.us", null, null, "WEB_DL", 6000],
+  ["subs-pt-br-eng", "Filme.2026.1080p.WEB-DL.SUBS.pt-BR.ENG-GRUPO", null, null, "WEB_DL", 2000],
+];
+for (const arquivo of ["Nuvio/ordenacao_usenet_nativo.json", "nuvio-sorting-Sterzeck-prioridade.json"]) {
+  const perfil = JSON.parse(readFileSync(join(raiz, arquivo), "utf8")).profile;
+  // Hierarquia de vídeo (trash-guides): FHD Remux acima de UHD BluRay/WEB.
+  const tiers = perfil.tiers.map((t) => t.name);
+  const esperadoTiers = ["4K remux", "1080p remux", "4K Blu-ray encode", "1080p Blu-ray encode",
+    "4K WEB-DL", "4K WEBRip", "1080p WEB-DL", "1080p WEBRip", "720p and HD", "Other known HD"];
+  if (JSON.stringify(tiers) !== JSON.stringify(esperadoTiers)) {
+    console.error(`ERRO: tiers fora da hierarquia em ${arquivo}: ${tiers.join(" > ")}`); erros++;
+  }
+  if (JSON.stringify(perfil.preferredLanguages) !== JSON.stringify(["pt"])) {
+    console.error(`ERRO: preferredLanguages deveria ser só ["pt"] em ${arquivo}`); erros++;
+  }
+  for (const [id, titulo, language, group, quality, esperado] of casosRanking) {
+    const obtido = pontuaRanking(perfil, { titulo, language, group, quality });
+    const ok = obtido === esperado;
+    if (!ok) erros++;
+    console.log(`${ok ? "OK  " : "FALHA"} ranking ${arquivo} ${id}: score=${obtido}` +
+      (ok ? "" : ` (esperado ${esperado})`));
+  }
+}
+
 console.log(`Casos: ${casos.length} | erros: ${erros}`);
 process.exit(erros ? 1 : 0);
