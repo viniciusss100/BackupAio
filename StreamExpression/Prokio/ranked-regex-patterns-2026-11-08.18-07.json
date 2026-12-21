@@ -1,6 +1,6 @@
 [
   {
-    "pattern": "/\\b(?:(?:AUDIO|[AÁ]UDIO|DUBLADO|DUBLADA|DUBBED|DUB|DUAL(?:[-_. ]AUDIO)?)[-_. ]+(?:PT[-_. ]?(?:BR|PT)|POR[-_. ](?:BR|PT)|PORTUGUESE(?:[-_. ](?:BRAZIL(?:IAN)?|PORTUGAL))?|PORTUGU[EÊ]S|BRAZILIAN[-_. ]PORTUGUESE|PT|POR)|(?:PT[-_. ]?(?:BR|PT)|POR[-_. ](?:BR|PT)|PORTUGUESE(?:[-_. ](?:BRAZIL(?:IAN)?|PORTUGAL))?|PORTUGU[EÊ]S|BRAZILIAN[-_. ]PORTUGUESE|PT|POR)[-_. ]+(?:AUDIO|[AÁ]UDIO|DUBLADO|DUBLADA|DUBBED|DUB|DUAL(?:[-_. ]AUDIO)?)|BRAZILIAN[-_. ]+DUAL[-_. ]+AUDIO)\\b|\\[audio[-_. ][^\\]\\r\\n]*\\b(?:(?:PT[-_. ]?(?:BR|PT)|POR[-_. ](?:BR|PT)|PORTUGUESE(?:[-_. ](?:BRAZIL(?:IAN)?|PORTUGAL))?|PORTUGU[EÊ]S|BRAZILIAN[-_. ]PORTUGUESE|PT|POR)|PT|POR)\\b[^\\]\\r\\n]*\\]/i",
+    "pattern": "/(?<!\\b(?:NAO|NÃO|SEM)[ ._-]*)\\b(?:(?:AUDIO|[AÁ]UDIO|DUBLADO|DUBLADA|DUBBED|DUB|DUAL(?:[-_. ]AUDIO)?)[-_. ]+(?:PT[-_. ]?(?:BR|PT)|POR[-_. ](?:BR|PT)|PORTUGUESE(?:[-_. ](?:BRAZIL(?:IAN)?|PORTUGAL))?|PORTUGU[EÊ]S|BRAZILIAN[-_. ]PORTUGUESE|PT|POR)|(?:PT[-_. ]?(?:BR|PT)|POR[-_. ](?:BR|PT)|PORTUGUESE(?:[-_. ](?:BRAZIL(?:IAN)?|PORTUGAL))?|PORTUGU[EÊ]S|BRAZILIAN[-_. ]PORTUGUESE|PT|POR)[-_. ]+(?:AUDIO|[AÁ]UDIO|DUBLADO|DUBLADA|DUBBED|DUB|DUAL(?:[-_. ]AUDIO)?)|BRAZILIAN[-_. ]+DUAL[-_. ]+AUDIO)\\b|\\[audio[-_. ][^\\]\\r\\n]*\\b(?:(?:PT[-_. ]?(?:BR|PT)|POR[-_. ](?:BR|PT)|PORTUGUESE(?:[-_. ](?:BRAZIL(?:IAN)?|PORTUGAL))?|PORTUGU[EÊ]S|BRAZILIAN[-_. ]PORTUGUESE|PT|POR)|PT|POR)\\b[^\\]\\r\\n]*\\]/i",
     "name": "PT Audio declarado",
     "score": 0
   },
@@ -15,12 +15,12 @@
     "score": 0
   },
   {
-    "pattern": "/\\bDUBLAD[OA]\\b/i",
+    "pattern": "/(?<!\\b(?:NAO|NÃO|SEM)[ ._-]*)\\bDUBLAD[OA]\\b/i",
     "name": "Dublagem sem idioma explicito",
     "score": 0
   },
   {
-    "pattern": "/\\b(?:DUAL(?:[ ._-]*AUDIO)?|NACIONAL|DUBLAD[OA]|DUBBED|DUB)\\b/i",
+    "pattern": "/(?<!\\b(?:NAO|NÃO|SEM)[ ._-]*)\\b(?:DUAL(?:[ ._-]*AUDIO)?|NACIONAL|DUBLAD[OA]|DUBBED|DUB)\\b/i",
     "name": "TRASH contexto audio",
     "score": 0
   },

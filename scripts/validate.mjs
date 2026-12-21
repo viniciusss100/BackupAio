@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-// Valida as configurações deste backup: JSON, regex, CSS e duplicados.
+// Valida as configurações deste backup: JSON, regex, CSS, duplicados,
+// expressões SEL do AIOStreams (funções/serviços/nomes referenciados) e
+// variáveis/modificadores do custom formatter.
 // Uso: node scripts/validate.mjs   (sem dependências; Node >= 18)
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, extname } from "node:path";
@@ -28,6 +30,106 @@ function checkPattern(value, where) {
   const m = value.match(/^\/(.*)\/([a-z]*)$/s);
   if (m) checkRegex(m[1], m[2], where); else checkRegex(value, "", where);
 }
+
+// --- SEL (Stream Expression Language) do AIOStreams ---
+// Funções e serviços conforme a referência oficial
+// (aiostreams.org/reference/stream-expressions), revisão de dez/2026.
+const SEL_FUNCS = new Set(("merge negate slice perGroup values health query header includes matches " +
+  "indexer resolution quality encode mediaInfoQuality mediaInfoSource type visualTag dvProfile " +
+  "audioTag audioChannels language subtitle subtitles audioTrack subtitleTrack editions network " +
+  "container extension seeders age size folderSize bitrate service cached uncached releaseGroup " +
+  "seasonPack addon library idMatched message seadex keyword keywords regexMatched " +
+  "regexMatchedInRange seMatched seMatchedInRange rseMatched streamExpressionScore regexScore " +
+  "passthrough pin count max min avg mean sum median mode range variance stddev percentile q1 q3 iqr skewness kurtosis").split(" "));
+const SEL_SERVICES = new Set(("realdebrid debridlink premiumize alldebrid torbox easydebrid debrider " +
+  "putio pikpak offcloud seedr easynews nzbdav altmount nntp stremthru_newz aiostreams torrin qbittorrent").split(" "));
+
+// Argumentos (texto entre parênteses balanceados) de cada chamada fn(...).
+function callArgs(fn, x) {
+  const out = []; const re = new RegExp(`\\b${fn}\\s*\\(`, "g"); let m;
+  while ((m = re.exec(x))) {
+    let i = re.lastIndex, d = 1; const s = i;
+    while (i < x.length && d > 0) { if (x[i] === "(") d++; else if (x[i] === ")") d--; i++; }
+    out.push(x.slice(s, i - 1));
+  }
+  return out;
+}
+const quoted = (s) => [...s.matchAll(/'([^']*)'/g)].map((m) => m[1]);
+// Argumentos de topo (separados por vírgula fora de parênteses/aspas).
+function topArgs(args) {
+  const out = []; let d = 0, cur = "", q = false;
+  for (const ch of args) {
+    if (ch === "'") q = !q;
+    if (!q && ch === "(") d++;
+    if (!q && ch === ")") d--;
+    if (!q && d === 0 && ch === ",") { out.push(cur.trim()); cur = ""; }
+    else cur += ch;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+const topQuoted = (args) => topArgs(args).slice(1)
+  .map((a) => a.match(/^'([^']*)'$/)?.[1]).filter((a) => a !== undefined);
+
+const expressions = []; // {expr, where} para checar nomes referenciados no fim
+function checkExpression(v, where) {
+  expressions.push({ expr: v, where });
+  if (/\bmerge\s+\w+\(/.test(v)) fail(where, "merge sem parêntese: use merge(...)");
+  const open = (v.match(/\(/g) || []).length, close = (v.match(/\)/g) || []).length;
+  if (open !== close) fail(where, `parênteses desbalanceados (${open} abertos, ${close} fechados)`);
+  // funções chamadas (ignora texto entre aspas, ex.: 'Portuguese (Brazil)')
+  const semAspas = v.replace(/'[^']*'/g, "''").replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const m of semAspas.matchAll(/\b([a-zA-Z]+)\s*\(/g))
+    if (!SEL_FUNCS.has(m[1])) fail(where, `função SEL desconhecida: ${m[1]}()`);
+  for (const args of callArgs("service", v))
+    for (const s of topQuoted(args))
+      if (!SEL_SERVICES.has(s)) fail(where, `service id fora da lista oficial: '${s}'`);
+  for (const args of callArgs("keyword", v).concat(callArgs("keywords", v))) {
+    const kws = topQuoted(args).slice(1).map((k) => k.toLowerCase()); // 1º é o atributo
+    const dup = kws.filter((k, i) => kws.indexOf(k) !== i);
+    if (dup.length) fail(where, `keywords duplicadas: ${[...new Set(dup)].join(", ")}`);
+  }
+}
+
+// --- Custom formatter do AIOStreams ---
+const FMT_VARS = new Set(("config.addonName stream.type stream.proxied stream.library stream.idMatched " +
+  "stream.failovers stream.indexer stream.message stream.infoHash stream.filename stream.folderName " +
+  "stream.size stream.folderSize stream.bitrate stream.duration stream.container stream.extension " +
+  "stream.quality stream.resolution stream.visualTags stream.dvProfile stream.dvCompatibilityId " +
+  "stream.dvLevel stream.encode stream.network stream.hasChapters stream.audioTags stream.audioChannels " +
+  "stream.audioTracks stream.languages stream.languageEmojis stream.languageCodes stream.smallLanguageCodes " +
+  "stream.uLanguages stream.uLanguageEmojis stream.uLanguageCodes stream.uSmallLanguageCodes stream.dubbed " +
+  "stream.subtitles stream.subtitleEmojis stream.subtitleCodes stream.smallSubtitleCodes stream.uSubtitles " +
+  "stream.uSubtitleEmojis stream.uSubtitleCodes stream.uSmallSubtitleCodes stream.subtitleTracks stream.subbed " +
+  "stream.mediaInfoQuality stream.mediaInfoSource stream.title stream.year stream.country stream.date " +
+  "stream.releaseGroup stream.site stream.editions stream.repack stream.proper stream.regraded " +
+  "stream.uncensored stream.unrated stream.upscaled stream.seasonPack stream.seasons stream.formattedSeasons " +
+  "stream.folderSeasons stream.formattedFolderSeasons stream.episodes stream.formattedEpisodes " +
+  "stream.folderEpisodes stream.formattedFolderEpisodes stream.seasonEpisode stream.episodeTitle " +
+  "stream.seeders stream.private stream.freeleech stream.age stream.ageHours stream.seadex stream.seadexBest " +
+  "stream.regexMatched stream.rankedRegexMatched stream.regexScore stream.nRegexScore stream.seScore " +
+  "stream.nSeScore stream.seMatched stream.rseMatched service.id service.shortName service.name service.cached " +
+  "addon.presetId addon.name addon.manifestUrl metadata.queryType metadata.type metadata.isAnime " +
+  "metadata.title metadata.titles metadata.year metadata.yearEnd metadata.runtime metadata.episodeRuntime " +
+  "metadata.genres metadata.originalLanguage metadata.country metadata.season metadata.episode " +
+  "metadata.absoluteEpisode metadata.relativeAbsoluteEpisode metadata.episodeTitle metadata.episodeTitles " +
+  "metadata.latestSeason metadata.daysSinceRelease metadata.daysSinceFirstAired metadata.daysSinceLastAired " +
+  "metadata.hasNextEpisode metadata.daysUntilNextEpisode metadata.anilistId metadata.malId metadata.hasSeaDex " +
+  "user.languages user.subtitles user.resolutions user.qualities user.visualTags user.audioTags " +
+  "user.audioChannels user.encodes user.streamTypes user.releaseGroups user.keywords debug.json debug.jsonf " +
+  "tools.newLine tools.removeLine").split(" ").map((s) => s.toLowerCase()));
+const FMT_MODS = new Set(("default string upper lower trim smallcaps subscript superscript translate title " +
+  "replace remove truncate date length reverse base64 languagecode languageemoji bytes bytes10 sbytes " +
+  "sbytes10 bytes2 sbytes2 rbytes rbytes10 rbytes2 bitrate rbitrate sbitrate time star pstar hex octal " +
+  "binary join keep unique slice first last random sort rsort lsort where pluck each istrue isfalse " +
+  "exists in and or xor").split(" "));
+function checkFormatter(text, where) {
+  for (const m of text.matchAll(/\{([a-zA-Z]+\.[a-zA-Z]+)/g))
+    if (!FMT_VARS.has(m[1].toLowerCase())) fail(where, `variável de formatter desconhecida: {${m[1]}}`);
+  for (const m of text.matchAll(/::([a-zA-Z]+)(?=\(|::|\[|\}|$)/g))
+    if (!FMT_MODS.has(m[1].toLowerCase())) fail(where, `modificador de formatter desconhecido: ::${m[1]}`);
+}
+
 function scan(node, where) {
   if (Array.isArray(node)) {
     const strs = node.filter((x) => typeof x === "string").map((x) => x.toLowerCase());
@@ -37,15 +139,13 @@ function scan(node, where) {
   } else if (node && typeof node === "object") {
     for (const [k, v] of Object.entries(node)) {
       if ((k === "pattern" || k === "query") && typeof v === "string") checkPattern(v, `${where}.${k}`);
-      else if (k === "expression" && typeof v === "string") {
-        if (/\bmerge\s+\w+\(/.test(v)) fail(`${where}.expression`, "merge sem parêntese: use merge(...)");
-        const open = (v.match(/\(/g) || []).length, close = (v.match(/\)/g) || []).length;
-        if (open !== close) fail(`${where}.expression`, `parênteses desbalanceados (${open} abertos, ${close} fechados)`);
-      } else scan(v, `${where}.${k}`);
+      else if (k === "expression" && typeof v === "string") checkExpression(v, `${where}.expression`);
+      else scan(v, `${where}.${k}`);
     }
   }
 }
 
+const patternNames = new Set(), expressionNames = new Set();
 for (const file of walk(root)) {
   const rel = file.slice(root.length);
   const ext = extname(file).toLowerCase();
@@ -57,6 +157,17 @@ for (const file of walk(root)) {
     scan(data, rel);
     if (rel.endsWith("excluded-regex.json"))
       for (const v of data.values || []) checkRegex(v, "i", rel);
+    if (Array.isArray(data)) for (const e of data) {
+      if (e && typeof e.name === "string" && typeof e.pattern === "string") patternNames.add(e.name);
+      if (e && typeof e.expression === "string") {
+        const m = e.expression.match(/^\/\*\s*(.+?)\s*\*\//);
+        if (m) expressionNames.add(m[1]);
+      }
+    }
+    if (data && typeof data.name === "string" && typeof data.description === "string" && rel.includes("Formatador")) {
+      checkFormatter(data.name, `${rel}.name`);
+      checkFormatter(data.description, `${rel}.description`);
+    }
   } else if (ext === ".css") {
     const css = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
     const open = (css.match(/\{/g) || []).length, close = (css.match(/\}/g) || []).length;
@@ -66,6 +177,16 @@ for (const file of walk(root)) {
     for (const m of text.matchAll(/matches "([^"]+)"/g)) checkRegex(m[1], "", rel);
   }
   if (statSync(file).size === 0) fail(rel, "arquivo vazio");
+}
+
+// Nomes citados em regexMatched()/rseMatched() precisam existir.
+for (const { expr, where } of expressions) {
+  for (const args of callArgs("regexMatched", expr))
+    for (const n of topQuoted(args))
+      if (!patternNames.has(n)) fail(where, `regexMatched cita padrão inexistente: '${n}'`);
+  for (const args of callArgs("rseMatched", expr))
+    for (const n of topQuoted(args))
+      if (!expressionNames.has(n)) fail(where, `rseMatched cita expressão inexistente: '${n}'`);
 }
 
 console.log(`JSON: ${jsonCount} arquivos | regex verificadas: ${regexCount} | erros: ${errors}`);

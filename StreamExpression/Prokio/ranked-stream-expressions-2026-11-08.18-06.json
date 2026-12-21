@@ -215,7 +215,7 @@
     "enabled": true
   },
   {
-    "expression": "/* SNNTP */ service(streams, 'stremio_nntp')",
+    "expression": "/* SNNTP */ service(streams, 'nntp')",
     "score": 0,
     "enabled": true
   },

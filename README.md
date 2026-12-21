@@ -77,8 +77,10 @@ node scripts/validate.mjs
 ```
 
 Verifica: JSON parseável, regex compiláveis (traduz o `(?i)` do dialeto
-Nuvio/StreamNZB), chaves do CSS balanceadas, valores duplicados em listas e
-`merge(...)` bem formado nas expressões.
+Nuvio/StreamNZB), chaves do CSS balanceadas, valores duplicados em listas,
+`merge(...)` bem formado, funções/serviços SEL existentes, keywords sem
+duplicar, nomes citados em `regexMatched`/`rseMatched` existentes e
+variáveis/modificadores do formatter conhecidos.
 
 ## Pendências conhecidas (decisão do dono)
 

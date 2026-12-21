@@ -79,5 +79,31 @@ for (const caso of casos) {
     (ok ? "" : ` (esperado marcador=${caso.esperadoMarcador || "(nenhum)"} selo=${caso.esperadoSelo ? "mostra" : "oculta"} filtro[Dub]=${caso.esperadoFiltro ? "casa" : "não casa"}) texto="${texto}"`));
 }
 
+// Padrões ranqueados (Prokio): "NAO/SEM DUBLADO" não é dublagem — antes
+// casava 'Dublagem sem idioma explicito', 'TRASH contexto audio' e até
+// 'PT Audio declarado' (NAO.DUBLADO.PT-BR), virando possível áudio PT.
+const padroes = JSON.parse(readFileSync(join(raiz, "StreamExpression", "Prokio",
+  "ranked-regex-patterns-2026-11-08.18-07.json"), "utf8"));
+const porNome = Object.fromEntries(padroes.map((p) => {
+  const m = p.pattern.match(/^\/(.*)\/([a-z]*)$/s);
+  return [p.name, new RegExp(m[1], m[2])];
+}));
+const casosPadrao = [
+  // [filename, padrão, deveCasar]
+  ["Filme.2026.NAO.DUBLADO.Legendado-GRUPO", "Dublagem sem idioma explicito", false],
+  ["Filme.2026.NAO.DUBLADO.PT-BR-GRUPO", "PT Audio declarado", false],
+  ["Filme.2026.SEM.DUBLADO-GRUPO", "TRASH contexto audio", false],
+  ["Filme.2026.DUBLADO-GRUPO", "Dublagem sem idioma explicito", true],
+  ["Filme.2026.DUAL.AUDIO.PT-BR-GRUPO", "PT Audio declarado", true],
+  ["Filme.2026.PT-BR.Legendado-GRUPO", "PT Audio declarado", false],
+  ["Filme.2026.PT-BR.Legendado-GRUPO", "PT Legenda declarada", true],
+];
+for (const [arquivo, nome, esperado] of casosPadrao) {
+  const casou = porNome[nome].test(arquivo);
+  const ok = casou === esperado;
+  if (!ok) erros++;
+  console.log(`${ok ? "OK  " : "FALHA"} padrao '${nome}' em "${arquivo}": ${casou ? "casa" : "não casa"}`);
+}
+
 console.log(`Casos: ${casos.length} | erros: ${erros}`);
 process.exit(erros ? 1 : 0);
