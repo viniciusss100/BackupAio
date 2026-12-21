@@ -313,5 +313,10 @@
     "expression": "/* Indicio PT (grupos Included) */ negate(rseMatched(streams, 'Audio PT verificado na faixa', 'Audio PT confirmado pela fonte', 'Possivel audio PT', 'Audio PT provavel (Included)', 'Legenda PT confirmada', 'Legenda PT forcada', 'Possivel legenda PT', 'Indicio PT sem trilha'), keyword(streams, 'filename', '0-sf', '1-sf', 'brstream', 'andremor', 'cr4ck3r', 'eck', 'fuzeer', 'highvoltage', 'ita-por', 'lactato', 'multi-mwr', 'porb', 'porbr', 'ptbr', 'resu', 'sgf', 'silveira-team', 'starkfilmes', 'tr-pt', 'turing', 'wastaken', 'pia'))",
     "score": 0,
     "enabled": true
+  },
+  {
+    "expression": "/* Em cache - desempate */ cached(streams)",
+    "score": 500,
+    "enabled": true
   }
 ]
