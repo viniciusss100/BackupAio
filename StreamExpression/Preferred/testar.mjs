@@ -99,13 +99,19 @@ const byScore = (list) => [...list].sort((a, b) => b.score - a.score || (b.bitra
 let errors = 0;
 const check = (label, ok) => { console.log(`${ok ? "OK  " : "FALHA"} ${label}`); if (!ok) errors++; };
 
-// Escala de idioma: degraus de 250.000 > faixa total de qualidade
-// (V10–V100 + bônus ≈ 107.000; pior caso com LQ/upscale ≈ -75.000).
+// Escala de idioma: degraus de 100.000. O AIOStreams limita o score de
+// cada expressão ranked a ±1.000.000 (schemas.ts: z.number().min(-1_000_000)
+// .max(1_000_000)) — os bônus antigos de até 2.000.000 eram rejeitados/
+// zerados na importação. Qualidade reescalada ÷4 (V10–V100 viram
+// 2.500–25.000; amplitude total com bônus/penalidades ≈ -21.250..+26.563,
+// menor que o degrau de 100.000: nenhum salto de qualidade atravessa um
+// nível de idioma, e o total máximo ≈ 826.563 < 1.000.000.
 const escala = ["Audio PT verificado na faixa", "Audio PT confirmado pela fonte",
   "Possivel audio PT", "Legenda PT confirmada", "Legenda PT forcada",
   "Possivel legenda PT", "Indicio PT sem trilha", "Indicio PT (grupos Included)"];
-check("escala de idioma em degraus de 250.000",
-  escala.every((n, i) => scoreOf(n) === 2000000 - i * 250000) &&
+check("escala de idioma em degraus de 100.000, teto de 1.000.000",
+  escala.every((n, i) => scoreOf(n) === 800000 - i * 100000) &&
+  ranked.every((e) => Math.abs(e.score) <= 1000000) &&
   scoreOf("Audio PT provavel (Included)") === scoreOf("Possivel audio PT"));
 check("preferenciais: só 3 tiers grossos", preferred.length === 3);
 check("legenda/indício excluem áudio PT (um bônus só por stream)",
@@ -176,7 +182,7 @@ check("screenshot2: DUAL-BiOMA no topo apesar do bitrate menor",
 // casa grupo PT mas MULTI não era contexto de áudio. Correções: keyword
 // dual-marotinhos, MULTI como contexto (só promove com grupo/marcador PT)
 // e ben-the-men no selo/[Dub]. Por score, todos os DUAL possivel/provavel
-// ficam acima do MULTI (que ainda leva LQ -50.000).
+// ficam acima do MULTI (que ainda leva LQ -12.500).
 const screenshot3 = [
   { id: "remux-dv-dual-rick", filename: "Spider-Man.Brand.New.Day.2026.2026.2160p.UHD.BluRay.Remux.HDR.DV.TrueHD.Atmos.7.1.H265.DUAL-Rick.SD", bitrate: 77.7 },
   { id: "webdl-dv-dual-c76", filename: "Spider-Man.Brand.New.Day.2026.2160p.iT.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265.DUAL-C76", bitrate: 25.6 },
@@ -195,7 +201,7 @@ check("screenshot3: Remux DUAL-Rick no topo", pos3("remux-dv-dual-rick") === 0);
 check("screenshot3: DUAL-Marotinhos casa provavel (keyword nova)",
   screenshot3[3].cat === "Audio PT provavel (Included)");
 check("screenshot3: MULTI-Ben.The.Men casa possivel (MULTI + grupo PT), com LQ",
-  screenshot3[6].cat === "Possivel audio PT" && screenshot3[6].score < 1600000);
+  screenshot3[6].cat === "Possivel audio PT" && screenshot3[6].score < 620000);
 check("screenshot3: MULTI abaixo de todos os DUAL, incl. DomLara e 1080p",
   pos3("remux-multi-ben") === s3.length - 1 &&
   pos3("webdl-dual-domlara") < pos3("remux-multi-ben"));

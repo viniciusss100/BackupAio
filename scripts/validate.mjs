@@ -123,9 +123,20 @@ const FMT_MODS = new Set(("default string upper lower trim smallcaps subscript s
   "sbytes10 bytes2 sbytes2 rbytes rbytes10 rbytes2 bitrate rbitrate sbitrate time star pstar hex octal " +
   "binary join keep unique slice first last random sort rsort lsort where pluck each istrue isfalse " +
   "exists in and or xor").split(" "));
+const FMT_ARRAY_VARS = new Set(("stream.visualTags stream.audioTags stream.audioChannels stream.languages " +
+  "stream.languageEmojis stream.languageCodes stream.smallLanguageCodes stream.uLanguages stream.uLanguageEmojis " +
+  "stream.uLanguageCodes stream.uSmallLanguageCodes stream.subtitles stream.subtitleEmojis stream.subtitleCodes " +
+  "stream.smallSubtitleCodes stream.uSubtitles stream.uSubtitleEmojis stream.uSubtitleCodes " +
+  "stream.uSmallSubtitleCodes stream.editions stream.seasons stream.episodes stream.seasonEpisode " +
+  "stream.rankedRegexMatched stream.rseMatched metadata.titles metadata.genres").split(" ").map((s) => s.toLowerCase()));
 function checkFormatter(text, where) {
   for (const m of text.matchAll(/\{([a-zA-Z]+\.[a-zA-Z]+)/g))
     if (!FMT_VARS.has(m[1].toLowerCase())) fail(where, `variável de formatter desconhecida: {${m[1]}}`);
+  // Variável array sem modificador quebra a importação do formatter
+  // (ex.: {stream.rseMatched} cru); exige ::join/::first/condicional etc.
+  for (const m of text.matchAll(/\{([a-zA-Z]+\.[a-zA-Z]+)(::[a-zA-Z]+)?/g))
+    if (FMT_ARRAY_VARS.has(m[1].toLowerCase()) && !m[2])
+      fail(where, `variável array sem modificador no formatter: {${m[1]}} (use ::join(', '))`);
   for (const m of text.matchAll(/::([a-zA-Z]+)(?=\(|::|\[|\}|$)/g))
     if (!FMT_MODS.has(m[1].toLowerCase())) fail(where, `modificador de formatter desconhecido: ::${m[1]}`);
 }
@@ -157,6 +168,12 @@ for (const file of walk(root)) {
     scan(data, rel);
     if (rel.endsWith("excluded-regex.json"))
       for (const v of data.values || []) checkRegex(v, "i", rel);
+    // Teto do AIOStreams: score de expressão/padrão ranked é
+    // z.number().min(-1_000_000).max(1_000_000) (schemas.ts oficial);
+    // acima disso a entrada é rejeitada/zerada na importação.
+    if (Array.isArray(data)) for (const e of data)
+      if (e && typeof e.score === "number" && Math.abs(e.score) > 1000000)
+        fail(rel, `score fora do teto do AIOStreams (±1.000.000): ${e.score}`);
     if (Array.isArray(data)) for (const e of data) {
       if (e && typeof e.name === "string" && typeof e.pattern === "string") patternNames.add(e.name);
       if (e && typeof e.expression === "string") {

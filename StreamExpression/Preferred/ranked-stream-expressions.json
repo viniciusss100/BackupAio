@@ -1,162 +1,162 @@
 [
   {
     "expression": "/* V100 UHD Remux */ quality(resolution(streams, '2160p'), 'BluRay REMUX')",
-    "score": 100000,
+    "score": 25000,
     "enabled": true
   },
   {
     "expression": "/* V90 UHD BluRay encode */ quality(resolution(streams, '2160p'), 'BluRay')",
-    "score": 90000,
+    "score": 22500,
     "enabled": true
   },
   {
     "expression": "/* V85 UHD WEB-DL */ quality(resolution(streams, '2160p'), 'WEB-DL')",
-    "score": 85000,
+    "score": 21250,
     "enabled": true
   },
   {
     "expression": "/* V80 FHD Remux */ quality(resolution(streams, '1080p'), 'BluRay REMUX')",
-    "score": 80000,
-    "enabled": true
-  },
-  {
-    "expression": "/* V75 UHD WEBRip */ quality(resolution(streams, '2160p'), 'WEBRip')",
-    "score": 75000,
-    "enabled": true
-  },
-  {
-    "expression": "/* V70 FHD BluRay encode */ quality(resolution(streams, '1080p'), 'BluRay')",
-    "score": 70000,
-    "enabled": true
-  },
-  {
-    "expression": "/* V65 FHD WEB-DL */ quality(resolution(streams, '1080p'), 'WEB-DL')",
-    "score": 65000,
-    "enabled": true
-  },
-  {
-    "expression": "/* V60 FHD WEBRip */ quality(resolution(streams, '1080p'), 'WEBRip')",
-    "score": 60000,
-    "enabled": true
-  },
-  {
-    "expression": "/* V50 HD BluRay ou Remux */ quality(resolution(streams, '720p'), 'BluRay', 'BluRay REMUX')",
-    "score": 50000,
-    "enabled": true
-  },
-  {
-    "expression": "/* V45 HD WEB-DL */ quality(resolution(streams, '720p'), 'WEB-DL')",
-    "score": 45000,
-    "enabled": true
-  },
-  {
-    "expression": "/* V40 HD WEBRip */ quality(resolution(streams, '720p'), 'WEBRip')",
-    "score": 40000,
-    "enabled": true
-  },
-  {
-    "expression": "/* V70 UHD fonte nao classificada */ negate(rseMatched(streams), resolution(streams, '2160p'))",
-    "score": 70000,
-    "enabled": true
-  },
-  {
-    "expression": "/* V60 QHD fonte nao classificada */ negate(rseMatched(streams), resolution(streams, '1440p'))",
-    "score": 60000,
-    "enabled": true
-  },
-  {
-    "expression": "/* V50 FHD fonte nao classificada */ negate(rseMatched(streams), resolution(streams, '1080p'))",
-    "score": 50000,
-    "enabled": true
-  },
-  {
-    "expression": "/* V30 HD fonte nao classificada */ negate(rseMatched(streams), resolution(streams, '720p'))",
-    "score": 30000,
-    "enabled": true
-  },
-  {
-    "expression": "/* V20 Fonte SD identificada */ negate(rseMatched(streams), quality(streams, 'DVD REMUX', 'DVDRip', 'BluRay', 'WEB-DL', 'WEBRip', 'HDTV', 'HDRip', 'HC HD-Rip'))",
     "score": 20000,
     "enabled": true
   },
   {
-    "expression": "/* V10 Fonte desconhecida */ negate(rseMatched(streams), streams)",
+    "expression": "/* V75 UHD WEBRip */ quality(resolution(streams, '2160p'), 'WEBRip')",
+    "score": 18750,
+    "enabled": true
+  },
+  {
+    "expression": "/* V70 FHD BluRay encode */ quality(resolution(streams, '1080p'), 'BluRay')",
+    "score": 17500,
+    "enabled": true
+  },
+  {
+    "expression": "/* V65 FHD WEB-DL */ quality(resolution(streams, '1080p'), 'WEB-DL')",
+    "score": 16250,
+    "enabled": true
+  },
+  {
+    "expression": "/* V60 FHD WEBRip */ quality(resolution(streams, '1080p'), 'WEBRip')",
+    "score": 15000,
+    "enabled": true
+  },
+  {
+    "expression": "/* V50 HD BluRay ou Remux */ quality(resolution(streams, '720p'), 'BluRay', 'BluRay REMUX')",
+    "score": 12500,
+    "enabled": true
+  },
+  {
+    "expression": "/* V45 HD WEB-DL */ quality(resolution(streams, '720p'), 'WEB-DL')",
+    "score": 11250,
+    "enabled": true
+  },
+  {
+    "expression": "/* V40 HD WEBRip */ quality(resolution(streams, '720p'), 'WEBRip')",
     "score": 10000,
     "enabled": true
   },
   {
+    "expression": "/* V70 UHD fonte nao classificada */ negate(rseMatched(streams), resolution(streams, '2160p'))",
+    "score": 17500,
+    "enabled": true
+  },
+  {
+    "expression": "/* V60 QHD fonte nao classificada */ negate(rseMatched(streams), resolution(streams, '1440p'))",
+    "score": 15000,
+    "enabled": true
+  },
+  {
+    "expression": "/* V50 FHD fonte nao classificada */ negate(rseMatched(streams), resolution(streams, '1080p'))",
+    "score": 12500,
+    "enabled": true
+  },
+  {
+    "expression": "/* V30 HD fonte nao classificada */ negate(rseMatched(streams), resolution(streams, '720p'))",
+    "score": 7500,
+    "enabled": true
+  },
+  {
+    "expression": "/* V20 Fonte SD identificada */ negate(rseMatched(streams), quality(streams, 'DVD REMUX', 'DVDRip', 'BluRay', 'WEB-DL', 'WEBRip', 'HDTV', 'HDRip', 'HC HD-Rip'))",
+    "score": 5000,
+    "enabled": true
+  },
+  {
+    "expression": "/* V10 Fonte desconhecida */ negate(rseMatched(streams), streams)",
+    "score": 2500,
+    "enabled": true
+  },
+  {
     "expression": "/* T1 */ queryType=='movie' ? merge(quality(regexMatched(streams, 'TRaSH Radarr Remux T1'), 'BluRay REMUX'), quality(resolution(regexMatched(streams, 'TRaSH Radarr BluRay T1'), '2160p'), 'BluRay'), quality(regexMatched(streams, 'TRaSH Radarr WEB T1'), 'WEB-DL', 'WEBRip')) : queryType=='series' ? merge(quality(regexMatched(streams, 'TRaSH Sonarr Remux T1'), 'BluRay REMUX'), quality(negate(resolution(streams, '2160p'), regexMatched(streams, 'TRaSH Sonarr BluRay T1')), 'BluRay'), quality(regexMatched(streams, 'TRaSH Sonarr WEB T1'), 'WEB-DL', 'WEBRip')) : []",
-    "score": 3000,
+    "score": 750,
     "enabled": true
   },
   {
     "expression": "/* T2 */ queryType=='movie' ? merge(quality(regexMatched(streams, 'TRaSH Radarr Remux T2'), 'BluRay REMUX'), quality(resolution(regexMatched(streams, 'TRaSH Radarr BluRay T2'), '2160p'), 'BluRay'), quality(regexMatched(streams, 'TRaSH Radarr WEB T2'), 'WEB-DL', 'WEBRip')) : queryType=='series' ? merge(quality(regexMatched(streams, 'TRaSH Sonarr Remux T2'), 'BluRay REMUX'), quality(negate(resolution(streams, '2160p'), regexMatched(streams, 'TRaSH Sonarr BluRay T2')), 'BluRay'), quality(regexMatched(streams, 'TRaSH Sonarr WEB T2'), 'WEB-DL', 'WEBRip')) : []",
-    "score": 2000,
+    "score": 500,
     "enabled": true
   },
   {
     "expression": "/* T3 */ queryType=='movie' ? merge(quality(regexMatched(streams, 'TRaSH Radarr Remux T3'), 'BluRay REMUX'), quality(resolution(regexMatched(streams, 'TRaSH Radarr BluRay T3'), '2160p'), 'BluRay'), quality(regexMatched(streams, 'TRaSH Radarr WEB T3'), 'WEB-DL', 'WEBRip')) : queryType=='series' ? quality(regexMatched(streams, 'TRaSH Sonarr WEB T3'), 'WEB-DL', 'WEBRip') : []",
-    "score": 1000,
+    "score": 250,
     "enabled": true
   },
   {
     "expression": "/* Transformacao upscale ou AI declarada */ visualTag(streams, 'Upscaled', 'AI')",
-    "score": -35000,
+    "score": -8750,
     "enabled": true
   },
   {
     "expression": "/* Imagem DV declarada */ visualTag(streams, 'DV', 'HDR+DV')",
-    "score": 1000,
+    "score": 250,
     "enabled": true
   },
   {
     "expression": "/* Imagem HDR10+ - apenas bonus HDR10 */ negate(visualTag(streams, 'DV', 'HDR+DV'), visualTag(streams, 'HDR10+'))",
-    "score": 800,
-    "enabled": true
-  },
-  {
-    "expression": "/* Imagem HDR10 declarada */ negate(visualTag(streams, 'DV', 'HDR+DV', 'HDR10+'), visualTag(streams, 'HDR10'))",
-    "score": 800,
-    "enabled": true
-  },
-  {
-    "expression": "/* Imagem HDR ou HLG declarada */ negate(visualTag(streams, 'DV', 'HDR+DV', 'HDR10+', 'HDR10'), visualTag(streams, 'HDR', 'HLG'))",
-    "score": 600,
-    "enabled": true
-  },
-  {
-    "expression": "/* Audio lossless anunciado no arquivo */ audioTag(streams, 'TrueHD', 'DTS-HD MA', 'DTS:X', 'FLAC', 'PCM')",
-    "score": 800,
-    "enabled": true
-  },
-  {
-    "expression": "/* Audio com perdas multicanal anunciado */ negate(audioTag(streams, 'TrueHD', 'DTS-HD MA', 'DTS:X', 'FLAC', 'PCM'), audioTag(streams, 'DD+', 'DTS-HD', 'DTS', 'DTS-ES'))",
-    "score": 400,
-    "enabled": true
-  },
-  {
-    "expression": "/* Audio com perdas anunciado */ negate(audioTag(streams, 'TrueHD', 'DTS-HD MA', 'DTS:X', 'FLAC', 'PCM', 'DD+', 'DTS-HD', 'DTS', 'DTS-ES'), audioTag(streams, 'AAC', 'OPUS', 'DD'))",
     "score": 200,
     "enabled": true
   },
   {
-    "expression": "/* Audio Atmos - desempate */ audioTag(streams, 'Atmos')",
+    "expression": "/* Imagem HDR10 declarada */ negate(visualTag(streams, 'DV', 'HDR+DV', 'HDR10+'), visualTag(streams, 'HDR10'))",
+    "score": 200,
+    "enabled": true
+  },
+  {
+    "expression": "/* Imagem HDR ou HLG declarada */ negate(visualTag(streams, 'DV', 'HDR+DV', 'HDR10+', 'HDR10'), visualTag(streams, 'HDR', 'HLG'))",
     "score": 150,
     "enabled": true
   },
   {
-    "expression": "/* SeaDex Best exato - somente anime */ isAnime ? seadex(streams, 'best', 'hash') : []",
-    "score": 300,
+    "expression": "/* Audio lossless anunciado no arquivo */ audioTag(streams, 'TrueHD', 'DTS-HD MA', 'DTS:X', 'FLAC', 'PCM')",
+    "score": 200,
     "enabled": true
   },
   {
-    "expression": "/* TRASH grupo premium - desempate */ regexMatched(streams, 'TRASH premium grupos 1', 'TRASH premium grupos 2')",
+    "expression": "/* Audio com perdas multicanal anunciado */ negate(audioTag(streams, 'TrueHD', 'DTS-HD MA', 'DTS:X', 'FLAC', 'PCM'), audioTag(streams, 'DD+', 'DTS-HD', 'DTS', 'DTS-ES'))",
     "score": 100,
     "enabled": true
   },
   {
+    "expression": "/* Audio com perdas anunciado */ negate(audioTag(streams, 'TrueHD', 'DTS-HD MA', 'DTS:X', 'FLAC', 'PCM', 'DD+', 'DTS-HD', 'DTS', 'DTS-ES'), audioTag(streams, 'AAC', 'OPUS', 'DD'))",
+    "score": 50,
+    "enabled": true
+  },
+  {
+    "expression": "/* Audio Atmos - desempate */ audioTag(streams, 'Atmos')",
+    "score": 38,
+    "enabled": true
+  },
+  {
+    "expression": "/* SeaDex Best exato - somente anime */ isAnime ? seadex(streams, 'best', 'hash') : []",
+    "score": 75,
+    "enabled": true
+  },
+  {
+    "expression": "/* TRASH grupo premium - desempate */ regexMatched(streams, 'TRASH premium grupos 1', 'TRASH premium grupos 2')",
+    "score": 25,
+    "enabled": true
+  },
+  {
     "expression": "/* LQ */ merge(merge(regexMatched(streams, 'TRaSH LQ origem antes de DUAL/MULTI', 'Curupira grupos com alerta', 'TRASH grupos com alerta', 'TRASH LQ Release Title (Radarr)', 'TRASH LQ Release Title (Sonarr)'), isAnime ? regexMatched(streams, 'TRASH Anime LQ') : [] ))",
-    "score": -50000,
+    "score": -12500,
     "enabled": true
   },
   {
@@ -271,52 +271,52 @@
   },
   {
     "expression": "/* Audio PT verificado na faixa */ merge(audioTrack(streams, 'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por', '!commentary', '!visualImpaired', '!title~commentary|comentário|comentario|audio description|audio-description|audio descr|audiodescri|descriptive audio|described video'), audioTrack(streams, '!lang', 'title=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|Brazilian Portuguese|European Portuguese|Português|Português (Brasil)|Português (Portugal)|Português Brasileiro|pt|pt-BR|pt-PT|por', '!commentary', '!visualImpaired', '!title~commentary|comentário|comentario|audio description|audio-description|audio descr|audiodescri|descriptive audio|described video'))",
-    "score": 2000000,
+    "score": 800000,
     "enabled": true
   },
   {
     "expression": "/* Audio PT confirmado pela fonte */ negate(merge(merge(audioTrack(streams, 'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por'), audioTrack(streams, '!lang', 'title=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|Brazilian Portuguese|European Portuguese|Português|Português (Brasil)|Português (Portugal)|Português Brasileiro|pt|pt-BR|pt-PT|por')), negate(audioTrack(streams, '!lang'), audioTrack(streams, 'lang'))), merge(indexer(addon(streams, 'Curupira'), 'Curupira (audio PT declarado)'), indexer(addon(streams, 'CapybaraBR'), 'CapybaraBR (audio PT declarado)')))",
-    "score": 1750000,
+    "score": 700000,
     "enabled": true
   },
   {
     "expression": "/* Legenda PT confirmada */ negate(rseMatched(streams, 'Audio PT verificado na faixa', 'Audio PT confirmado pela fonte', 'Possivel audio PT', 'Audio PT provavel (Included)'), merge(merge(subtitleTrack(streams, 'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por', '!forced', '!title~forced|forçad|forcad'), subtitleTrack(streams, '!lang', 'title=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|Brazilian Portuguese|European Portuguese|Português|Português (Brasil)|Português (Portugal)|Português Brasileiro|pt|pt-BR|pt-PT|por', '!forced', '!title~forced|forçad|forcad')), negate(merge(subtitleTrack(streams, 'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por'), subtitleTrack(streams, '!lang', 'title=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|Brazilian Portuguese|European Portuguese|Português|Português (Brasil)|Português (Portugal)|Português Brasileiro|pt|pt-BR|pt-PT|por')), subtitle(streams, 'Portuguese', 'Portuguese (Brazil)'))))",
-    "score": 1250000,
-    "enabled": true
-  },
-  {
-    "expression": "/* Legenda PT forcada */ negate(merge(rseMatched(streams, 'Audio PT verificado na faixa', 'Audio PT confirmado pela fonte', 'Possivel audio PT', 'Audio PT provavel (Included)'), rseMatched(streams, 'Legenda PT confirmada')), merge(subtitleTrack(streams, 'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por'), subtitleTrack(streams, '!lang', 'title=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|Brazilian Portuguese|European Portuguese|Português|Português (Brasil)|Português (Portugal)|Português Brasileiro|pt|pt-BR|pt-PT|por')))",
-    "score": 1000000,
-    "enabled": true
-  },
-  {
-    "expression": "/* Possivel audio PT */ negate(merge(rseMatched(streams, 'Audio PT verificado na faixa', 'Audio PT confirmado pela fonte'), merge(audioTrack(streams, 'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por'), audioTrack(streams, '!lang', 'title=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|Brazilian Portuguese|European Portuguese|Português|Português (Brasil)|Português (Portugal)|Português Brasileiro|pt|pt-BR|pt-PT|por')), negate(audioTrack(streams, '!lang'), audioTrack(streams, 'lang')), merge(indexer(addon(streams, 'Curupira'), 'Curupira (audio PT declarado)', 'Curupira (audio declarado)'), indexer(addon(streams, 'CapybaraBR'), 'CapybaraBR (audio PT declarado)', 'CapybaraBR (audio declarado)'))), merge(regexMatched(streams, 'PT Audio declarado'), negate(merge(regexMatched(streams, 'PT Legenda declarada'), rseMatched(streams, 'Legenda PT confirmada', 'Legenda PT forcada'), regexMatched(streams, 'TRASH contexto legenda')), regexMatched(merge(regexMatched(streams, 'PT Marcador sem trilha'), regexMatched(streams, 'TRASH PT grupos 1', 'TRASH PT grupos 2', 'TRASH PT grupos 3', 'TRASH PT grupos 4', 'TRASH PT grupos 5', 'TRASH PT grupos 6', 'TRASH PT grupos 7', 'TRASH PT grupos 8', 'Sterzeck PT-BR Group')), 'TRASH contexto audio'))))",
-    "score": 1500000,
-    "enabled": true
-  },
-  {
-    "expression": "/* Possivel legenda PT */ negate(merge(rseMatched(streams, 'Audio PT verificado na faixa', 'Audio PT confirmado pela fonte', 'Possivel audio PT', 'Audio PT provavel (Included)', 'Legenda PT confirmada', 'Legenda PT forcada'), negate(subtitleTrack(streams, '!lang'), subtitleTrack(streams, 'lang'))), merge(regexMatched(streams, 'PT Legenda declarada'), negate(merge(regexMatched(streams, 'PT Audio declarado'), regexMatched(streams, 'TRASH contexto audio')), regexMatched(merge(negate(regexMatched(streams, 'TRASH contexto legenda'), language(streams, 'Portuguese', 'Portuguese (Brazil)')), regexMatched(streams, 'PT Marcador sem trilha')), 'TRASH contexto legenda'))))",
-    "score": 750000,
-    "enabled": true
-  },
-  {
-    "expression": "/* Indicio PT sem trilha */ negate(merge(rseMatched(streams, 'Audio PT verificado na faixa', 'Audio PT confirmado pela fonte', 'Possivel audio PT', 'Audio PT provavel (Included)', 'Legenda PT confirmada', 'Legenda PT forcada', 'Possivel legenda PT'), regexMatched(merge(merge(audioTrack(streams, 'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por'), audioTrack(streams, '!lang', 'title=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|Brazilian Portuguese|European Portuguese|Português|Português (Brasil)|Português (Portugal)|Português Brasileiro|pt|pt-BR|pt-PT|por')), negate(audioTrack(streams, '!lang'), audioTrack(streams, 'lang')), merge(indexer(addon(streams, 'Curupira'), 'Curupira (audio PT declarado)', 'Curupira (audio declarado)'), indexer(addon(streams, 'CapybaraBR'), 'CapybaraBR (audio PT declarado)', 'CapybaraBR (audio declarado)'))), 'PT Audio declarado'), regexMatched(negate(subtitleTrack(streams, '!lang'), subtitleTrack(streams, 'lang')), 'PT Legenda declarada')), merge(merge(negate(regexMatched(streams, 'TRASH contexto legenda'), language(streams, 'Portuguese', 'Portuguese (Brazil)')), regexMatched(streams, 'PT Marcador sem trilha')), regexMatched(streams, 'Dublagem sem idioma explicito', 'TRASH plataforma GLBO')))",
     "score": 500000,
     "enabled": true
   },
   {
+    "expression": "/* Legenda PT forcada */ negate(merge(rseMatched(streams, 'Audio PT verificado na faixa', 'Audio PT confirmado pela fonte', 'Possivel audio PT', 'Audio PT provavel (Included)'), rseMatched(streams, 'Legenda PT confirmada')), merge(subtitleTrack(streams, 'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por'), subtitleTrack(streams, '!lang', 'title=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|Brazilian Portuguese|European Portuguese|Português|Português (Brasil)|Português (Portugal)|Português Brasileiro|pt|pt-BR|pt-PT|por')))",
+    "score": 400000,
+    "enabled": true
+  },
+  {
+    "expression": "/* Possivel audio PT */ negate(merge(rseMatched(streams, 'Audio PT verificado na faixa', 'Audio PT confirmado pela fonte'), merge(audioTrack(streams, 'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por'), audioTrack(streams, '!lang', 'title=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|Brazilian Portuguese|European Portuguese|Português|Português (Brasil)|Português (Portugal)|Português Brasileiro|pt|pt-BR|pt-PT|por')), negate(audioTrack(streams, '!lang'), audioTrack(streams, 'lang')), merge(indexer(addon(streams, 'Curupira'), 'Curupira (audio PT declarado)', 'Curupira (audio declarado)'), indexer(addon(streams, 'CapybaraBR'), 'CapybaraBR (audio PT declarado)', 'CapybaraBR (audio declarado)'))), merge(regexMatched(streams, 'PT Audio declarado'), negate(merge(regexMatched(streams, 'PT Legenda declarada'), rseMatched(streams, 'Legenda PT confirmada', 'Legenda PT forcada'), regexMatched(streams, 'TRASH contexto legenda')), regexMatched(merge(regexMatched(streams, 'PT Marcador sem trilha'), regexMatched(streams, 'TRASH PT grupos 1', 'TRASH PT grupos 2', 'TRASH PT grupos 3', 'TRASH PT grupos 4', 'TRASH PT grupos 5', 'TRASH PT grupos 6', 'TRASH PT grupos 7', 'TRASH PT grupos 8', 'Sterzeck PT-BR Group')), 'TRASH contexto audio'))))",
+    "score": 600000,
+    "enabled": true
+  },
+  {
+    "expression": "/* Possivel legenda PT */ negate(merge(rseMatched(streams, 'Audio PT verificado na faixa', 'Audio PT confirmado pela fonte', 'Possivel audio PT', 'Audio PT provavel (Included)', 'Legenda PT confirmada', 'Legenda PT forcada'), negate(subtitleTrack(streams, '!lang'), subtitleTrack(streams, 'lang'))), merge(regexMatched(streams, 'PT Legenda declarada'), negate(merge(regexMatched(streams, 'PT Audio declarado'), regexMatched(streams, 'TRASH contexto audio')), regexMatched(merge(negate(regexMatched(streams, 'TRASH contexto legenda'), language(streams, 'Portuguese', 'Portuguese (Brazil)')), regexMatched(streams, 'PT Marcador sem trilha')), 'TRASH contexto legenda'))))",
+    "score": 300000,
+    "enabled": true
+  },
+  {
+    "expression": "/* Indicio PT sem trilha */ negate(merge(rseMatched(streams, 'Audio PT verificado na faixa', 'Audio PT confirmado pela fonte', 'Possivel audio PT', 'Audio PT provavel (Included)', 'Legenda PT confirmada', 'Legenda PT forcada', 'Possivel legenda PT'), regexMatched(merge(merge(audioTrack(streams, 'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por'), audioTrack(streams, '!lang', 'title=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|Brazilian Portuguese|European Portuguese|Português|Português (Brasil)|Português (Portugal)|Português Brasileiro|pt|pt-BR|pt-PT|por')), negate(audioTrack(streams, '!lang'), audioTrack(streams, 'lang')), merge(indexer(addon(streams, 'Curupira'), 'Curupira (audio PT declarado)', 'Curupira (audio declarado)'), indexer(addon(streams, 'CapybaraBR'), 'CapybaraBR (audio PT declarado)', 'CapybaraBR (audio declarado)'))), 'PT Audio declarado'), regexMatched(negate(subtitleTrack(streams, '!lang'), subtitleTrack(streams, 'lang')), 'PT Legenda declarada')), merge(merge(negate(regexMatched(streams, 'TRASH contexto legenda'), language(streams, 'Portuguese', 'Portuguese (Brazil)')), regexMatched(streams, 'PT Marcador sem trilha')), regexMatched(streams, 'Dublagem sem idioma explicito', 'TRASH plataforma GLBO')))",
+    "score": 200000,
+    "enabled": true
+  },
+  {
     "expression": "/* Audio PT provavel (Included) */ negate(rseMatched(streams, 'Audio PT verificado na faixa', 'Audio PT confirmado pela fonte', 'Possivel audio PT'), merge(keyword(streams, 'filename', 'dual-100real', 'dual-3lton', 'dual-7sprite7', 'dual-aconduta', 'dual-adamantium', 'dual-alfahd', 'dual-amantedoharpia', 'dual-andrehsa', 'dual-anitsu', 'dual-anonimo', 'dual-anonymous07', 'dual-asm', 'dual-asy', 'dual-azx', 'dual-bad', 'dual-bdc', 'dual-big', 'dual-bioma', 'dual-bnd', 'dual-brhd', 'dual-brremux', 'dual-brt', 'dual-bs', 'dual-byjames', 'dual-byoutou', 'dual-c', 'dual-c0ral', 'dual-c76', 'dual-cbr', 'dual-chronod', 'dual-cory', 'dual-ct', 'dual-cypher', 'dual-cza', 'dual-dalmaciojr', 'dual-dks', 'dual-dm', 'dual-domlara', 'dual-dsb', 'dual-eck', 'dual-eduvaldxd', 'dual-elm4g0', 'dual-emmid', 'dual-eri', 'dual-estagiario', 'dual-extr3muss', 'dual-fabr', 'dual-fantasma223', 'dual-ff', 'dual-fido', 'dual-filehd', 'dual-fly', 'dual-foxx', 'dual-franceira', 'dual-franzopl', 'dual-freddiegellar', 'dual-freedomhd', 'dual-frncr', 'dual-fusion', 'dual-g4ris', 'dual-gjumandi', 'dual-gmn', 'dual-gong', 'dual-got', 'dual-gris', 'dual-gueira', 'dual-inss', 'dual-izards', 'dual-jk', 'dual-jkr', 'dual-joekerr', 'dual-jus', 'dual-kallango', 'dual-lapumia', 'dual-lcd', 'dual-levaculik', 'dual-lmb', 'dual-ltda', 'dual-lucano22', 'dual-lukas', 'dual-madruga', 'dual-marotinhos', 'dual-master', 'dual-mdg', 'dual-mdl', 'dual-mico', 'dual-micoleaodublado', 'dual-mlh', 'dual-n3g4n', 'dual-netope', 'dual-nex', 'dual-nogroup', 'dual-nous3r', 'dual-ntz', 'dual-olympus', 'dual-oscarniemeyer', 'dual-pd', 'dual-pf', 'dual-piratadigital', 'dual-plushd', 'dual-potatin', 'dual-princeputt20', 'dual-professorx', 'dual-rarbr', 'dual-riper', 'dual-rk', 'dual-rlee', 'dual-rmb', 'dual-ro455', 'DUAL-RptK', 'dual-sacerdoti', 'dual-sh4down', 'dual-shaka', 'dual-shelby', 'dual-sherlock', 'dual-sigla', 'dual-siz3d', 'dual-spaghettimancer', 'dual-tars', 'dual-thecs', 'dual-thr', 'dual-tijuco', 'dual-titans', 'dual-tontom', 'dual-toonshub', 'dual-tossato', 'dual-treecher', 'dual-troidex', 'dual-tupac', 'dual-unknown96', 'dual-upd', 'dual-varyg', 'dual-vnlls', 'dual-wastake', 'dual-witchhunter', 'dual-wtv', 'dual-wyrm', 'dual-xar', 'dual-xiquexique', 'dual-xprince00', 'dual-yatogam1', 'dual-zmg', 'dual-znm'), regexMatched(streams, 'Dublagem sem idioma explicito')))",
-    "score": 1500000,
+    "score": 600000,
     "enabled": true
   },
   {
     "expression": "/* Indicio PT (grupos Included) */ negate(rseMatched(streams, 'Audio PT verificado na faixa', 'Audio PT confirmado pela fonte', 'Possivel audio PT', 'Audio PT provavel (Included)', 'Legenda PT confirmada', 'Legenda PT forcada', 'Possivel legenda PT', 'Indicio PT sem trilha'), keyword(streams, 'filename', '0-sf', '1-sf', 'brstream', 'andremor', 'cr4ck3r', 'eck', 'fuzeer', 'highvoltage', 'ita-por', 'lactato', 'multi-mwr', 'porb', 'porbr', 'ptbr', 'resu', 'sgf', 'silveira-team', 'starkfilmes', 'tr-pt', 'turing', 'wastaken', 'pia'))",
-    "score": 250000,
+    "score": 100000,
     "enabled": true
   },
   {
     "expression": "/* Em cache - desempate */ cached(streams)",
-    "score": 500,
+    "score": 125,
     "enabled": true
   }
 ]
