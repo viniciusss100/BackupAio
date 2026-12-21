@@ -117,6 +117,49 @@ check("preferenciais: só 3 tiers grossos", preferred.length === 3);
 check("legenda/indício excluem áudio PT (um bônus só por stream)",
   ["Legenda PT confirmada", "Legenda PT forcada", "Possivel legenda PT", "Indicio PT sem trilha"]
     .every((n) => exprOf(n).expression.includes("'Audio PT provavel (Included)'")));
+
+// Exclusividade de verdade depende da ORDEM na lista: rseMatched só
+// enxerga categorias ranked já avaliadas (acima na lista). Print de
+// 2026-12-21 01:28 (A Odisseia): "Legenda PT confirmada" e "forcada"
+// estavam ANTES de "Possivel audio PT"/"Audio PT provavel (Included)",
+// então o negate(rseMatched(...)) delas nunca disparava e o stream
+// somava 600.000 (provavel) + 500.000 (legenda) + qualidade =
+// 1.123.025, acima do teto e dos verificados (~826 mil). A ordem tem
+// que ser prioridade decrescente, cada categoria negando todas as
+// acima dela (confirmado exclui verificado pela condição audioTrack,
+// superconjunto da do verificado, não por nome).
+const prioridade = ["Audio PT verificado na faixa", "Audio PT confirmado pela fonte",
+  "Possivel audio PT", "Audio PT provavel (Included)", "Legenda PT confirmada",
+  "Legenda PT forcada", "Possivel legenda PT", "Indicio PT sem trilha",
+  "Indicio PT (grupos Included)"];
+const nomeDe = (e) => e.expression.match(/^\/\* (.*?) \*\//)[1];
+const posicao = new Map(ranked.map((e, i) => [nomeDe(e), i]));
+check("idioma em ordem de prioridade decrescente na lista ranked",
+  prioridade.every((n, i) => i === 0 || posicao.get(prioridade[i - 1]) < posicao.get(n)) &&
+  prioridade.every((n, i) => i === 0 || scoreOf(prioridade[i - 1]) >= scoreOf(n)));
+check("cada categoria de idioma nega todas as de prioridade maior",
+  prioridade.slice(2).every((n, i) =>
+    prioridade.slice(0, i + 2).every((h) => exprOf(n).expression.includes(`'${h}'`))) &&
+  exprOf("Audio PT confirmado pela fonte").expression
+    .includes("negate(merge(merge(audioTrack(streams, 'lang=Portuguese"));
+// Nenhuma referência rseMatched para categoria que ainda não foi
+// avaliada (nome entre parênteses exige varredura com balanceamento).
+const refsRse = (expr) => {
+  const refs = [];
+  for (const m of expr.matchAll(/rseMatched\(streams,/g)) {
+    let depth = 1, i = m.index + m[0].length, buf = "";
+    while (i < expr.length && depth > 0) {
+      const c = expr[i++];
+      if (c === "(") depth++; else if (c === ")") depth--;
+      if (depth > 0) buf += c;
+    }
+    refs.push(...[...buf.matchAll(/'([^']*)'/g)].map((x) => x[1]));
+  }
+  return refs;
+};
+check("nenhum rseMatched aponta para categoria abaixo na lista",
+  ranked.every((e, i) => refsRse(e.expression)
+    .every((r) => !posicao.has(r) || posicao.get(r) < i)));
 check(`keywords dual-grupo: ${dualGroups.length}`, dualGroups.length === 143);
 check(`keywords de indício: ${weakGroups.length}`, weakGroups.length === 22);
 
@@ -206,5 +249,29 @@ check("screenshot3: MULTI abaixo de todos os DUAL, incl. DomLara e 1080p",
   pos3("remux-multi-ben") === s3.length - 1 &&
   pos3("webdl-dual-domlara") < pos3("remux-multi-ben"));
 
-console.log(`Casos: ${cases.length} + ${screenshot.length} + ${screenshot2.length} + ${screenshot3.length} (screenshots) | erros: ${errors}`);
+// Screenshot 4 (A Odisseia, 2026-12-21 01:28): verificados ~826 mil no
+// topo, mas abaixo "Audio PT provavel (Included)" + "Legenda PT
+// confirmada" somando 1.123.025/1.121.725 — dois bônus de idioma no
+// mesmo stream (ordem da lista, ver checks acima). Pós-fix: um bônus
+// só, o maior nível: provavel+legenda ≈ 623 mil, abaixo de qualquer
+// verificado; possivel+provavel simultâneo também é um bônus só.
+const screenshot4 = [
+  { id: "verificado-2160p-remux", filename: "The.Odyssey.2026.2160p.UHD.BluRay.Remux.DV.TrueHD.Atmos.DUAL-Rick.SD", bitrate: 80, cached: true, audioLangs: ["English", "Portuguese (Brazil)"], subtitleLangs: ["Portuguese (Brazil)"] },
+  { id: "provavel-mais-legenda", filename: "The.Odyssey.2026.2160p.UHD.BluRay.DV.DDP5.1.Atmos.DUBLADO-GRUPO", bitrate: 30, cached: true, subtitleLangs: ["Portuguese (Brazil)"] },
+  { id: "possivel-mais-provavel-mais-legenda", filename: "The.Odyssey.2026.2160p.WEB-DL.DDP5.1.Atmos.DV.DUAL.AUDIO.PT-BR.DUAL-BiOMA", bitrate: 28, cached: true, subtitleLangs: ["Portuguese (Brazil)"] },
+].map(enrich);
+const s4 = byScore(screenshot4);
+console.log("--- screenshot 4 A Odisseia (só score) ---");
+for (const s of s4) console.log(`score=${s.score} ${s.id} categoria=${s.cat}`);
+check("screenshot4: provavel+legenda = um bônus só (~623 mil, nunca >826 mil)",
+  screenshot4[1].cat === "Audio PT provavel (Included)" &&
+  screenshot4[1].score > 600000 && screenshot4[1].score < 700000);
+check("screenshot4: possivel+provavel+legenda = um bônus só (possivel)",
+  screenshot4[2].cat === "Possivel audio PT" &&
+  screenshot4[2].score > 600000 && screenshot4[2].score < 700000);
+check("screenshot4: verificado acima dos provavel/possivel, teto teórico 826.563",
+  s4[0].id === "verificado-2160p-remux" &&
+  screenshot4.every((s) => s.score <= 826563));
+
+console.log(`Casos: ${cases.length} + ${screenshot.length} + ${screenshot2.length} + ${screenshot3.length} + ${screenshot4.length} (screenshots) | erros: ${errors}`);
 process.exit(errors ? 1 : 0);

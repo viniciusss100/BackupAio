@@ -87,10 +87,24 @@ evidência, quem decide é a qualidade (2160p DV > 2160p > 1080p, cache
 +125 só desempata). `scripts/validate.mjs` reprova qualquer score
 individual fora de ±1.000.000.
 
-As categorias são **mutuamente exclusivas** (uma só por stream): as de
-áudio já se excluíam via `negate`, e legenda/indício agora também
-excluem as quatro categorias de áudio PT — sem isso, um stream
-dublado+legendado somaria dois bônus e atravessaria o degrau acima.
+As categorias são **mutuamente exclusivas** (um bônus de idioma só por
+stream, o de maior nível aplicável): cada uma nega todas as de
+prioridade maior via `negate(rseMatched(...))` — legenda/indício
+excluem as quatro de áudio PT, provável exclui possível, e assim por
+diante (confirmado exclui verificado pela condição `audioTrack`).
+**A ordem das categorias na lista ranked faz parte da exclusividade**:
+`rseMatched` só enxerga categorias já avaliadas, ou seja, acima na
+lista. Por isso o bloco de idioma está em prioridade decrescente
+(verificado → confirmado → possível → provável → legenda confirmada →
+forçada → possível legenda → indício sem trilha → indício grupos) e
+não deve ser reordenado. Foi esse o bug do print de 2026-12-21 01:28
+(A Odisseia): legenda confirmada/forçada estavam antes de
+possível/provável, o `negate` delas nunca disparava, e streams
+provável+legenda somavam 600.000 + 500.000 + qualidade = **1.123.025**
+— acima do teto de 1.000.000 e dos verificados (~826 mil) em score
+bruto. Pós-fix, esses itens ficam em ≈ 623 mil (um bônus só), abaixo
+de qualquer verificado. `testar.mjs` reprova ordem errada e qualquer
+`rseMatched` apontando para categoria abaixo na lista.
 
 **Sorting recomendado** (Global e overrides Movies/Series):
 **Stream Expression Score (descendente) → Bitrate (Estimate) →
@@ -159,7 +173,15 @@ no nome). Ele mostra por stream:
   DUAL = bônus de idioma não atuando (ranked antigo/não
   importado/desativado, ou bônus acima do teto de 1.000.000 rejeitado).
 - `{stream.seMatched}` — tier preferred casado (`Audio PT`,
-  `Legenda PT ou indicio` ou `Outras opcoes por qualidade`).
+  `Legenda PT ou indicio` ou `Outras opcoes por qualidade`). Se ele
+  mostrar nome de tier antigo (ex.: `Audio PT verificado na faixa -
+  em cache`, com divisão cache/sem cache), o conjunto preferred
+  antigo ainda está importado e/ou o critério **Stream Expressions**
+  continua acima do score no Sorting — foi o que segurou os itens de
+  1.123.025 abaixo dos verificados no print da Odisseia, apesar do
+  score bruto maior. Para o score mandar sozinho: reimporte o
+  preferred (3 tiers grossos) substituindo o atual e remova o
+  critério Stream Expressions de **Global, Movies e Series**.
 - `{stream.rseMatched}` — categorias ranked casadas; é aqui que aparece
   se o stream caiu em `Audio PT verificado na faixa` (metadado de faixa
   PT do indexador, invisível no filename) ou só em `Possivel audio PT`.
@@ -196,7 +218,7 @@ Passo de verificação, sem simulação:
 
 1. Abra **Filters → Stream Expression → Ranked**, localize a categoria
    **`Possivel audio PT`** e confira o score exibido: tem que ser
-   **600000**. Se mostrar **0** ou **600000**, o conjunto é o antigo (o de 600000 é rejeitado pelo teto).
+   **600000**. Se mostrar **0** ou **1500000**, o conjunto é o antigo (o de 1500000 é rejeitado pelo teto).
 2. Reimporte `ranked-stream-expressions.json` em modo
    **substituir/replace**, não mesclar/somar. Se a instância usa
    **synced URL**, confira se a URL aponta para este arquivo na `main`
@@ -211,7 +233,7 @@ Passo de verificação, sem simulação:
    | Audio PT confirmado pela fonte | 700000 |
    | Possivel audio PT | 600000 |
    | Audio PT provavel (Included) | 600000 |
-   | Legenda PT confirmada | 200000 |
+   | Legenda PT confirmada | 500000 |
    | Legenda PT forcada | 400000 |
    | Possivel legenda PT | 300000 |
    | Indicio PT sem trilha | 200000 |
