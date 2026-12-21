@@ -92,7 +92,13 @@ function score(s) {
   const f = s.filename;
   let total = s.cat ? scoreOf(s.cat) : 0;
   const res = /2160p/i.test(f) ? "2160p" : /1080p/i.test(f) ? "1080p" : /720p/i.test(f) ? "720p" : null;
-  if (!res) throw new Error(`resolução não simulada: ${s.id}`);
+  // Sem resolução no filename (print 09:33): nenhum degrau casa; cai
+  // em "Fonte SD identificada" (quality WEB-DL etc. sem resolução) ou
+  // "Fonte desconhecida" — nunca degrau alto.
+  if (!res) {
+    total += scoreOf(/WEB-DL|WEBRip|BluRay|HDTV|DVDRip/i.test(f)
+      ? "Fonte SD identificada" : "Fonte desconhecida");
+  } else
   if (/REMUX/i.test(f)) total += scoreOf(res === "2160p" ? "UHD Remux" : res === "1080p" ? "FHD Remux" : "HD BluRay ou Remux");
   else if (/WEB-DL/i.test(f)) total += scoreOf(res === "2160p" ? "UHD WEB-DL" : res === "1080p" ? "FHD WEB-DL" : "HD WEB-DL");
   else if (/\bWEB\b/i.test(f)) total += scoreOf(res === "2160p" ? "UHD WEBRip" : res === "1080p" ? "FHD WEBRip" : "HD WEBRip");
@@ -131,20 +137,27 @@ const byScore = (list) => [...list].sort((a, b) => b.score - a.score || (b.bitra
 let errors = 0;
 const check = (label, ok) => { console.log(`${ok ? "OK  " : "FALHA"} ${label}`); if (!ok) errors++; };
 
-// Escala de idioma: degraus de 100.000. O AIOStreams limita o score de
+// Escala de idioma: áudio PT num platô só (~600 mil), legenda/
+// indício em degraus de 100.000 abaixo. O AIOStreams limita o score de
 // cada expressão ranked a ±1.000.000 (schemas.ts: z.number().min(-1_000_000)
 // .max(1_000_000)) — os bônus antigos de até 2.000.000 eram rejeitados/
 // zerados na importação. Qualidade segue a hierarquia de vídeo do
 // trash-guides-ptbr (ver seção de hierarquia abaixo): degraus de
 // 8.000–30.000 espaçados de 2.000; amplitude total com
-// bônus/penalidades ≈ -33.750..+31.575 (~65.325), menor que o degrau
-// de 100.000: nenhum salto de qualidade atravessa um nível de idioma,
-// e o total máximo ≈ 831.575 < 1.000.000.
+// bônus/penalidades ≈ -33.750..+31.575 (~65.325), menor que a
+// distância áudio→legenda (100.000): nenhum salto de qualidade faz
+// legenda passar áudio PT, e o total máximo ≈ 633.575 < 1.000.000.
+// DENTRO do áudio PT a certeza da evidência é só desempate (print
+// 09:33): verificado +2.000 e confirmado +1.000 sobre possivel/
+// provavel — antes eram degraus de 100.000 e um WEB-DL sem resolução
+// com faixa verificada (usenet com metadado) vencia 2160p Atmos
+// possivel (debrid sem metadado de faixa).
 const escala = ["Audio PT verificado na faixa", "Audio PT confirmado pela fonte",
   "Possivel audio PT", "Legenda PT confirmada", "Legenda PT forcada",
   "Possivel legenda PT", "Indicio PT sem trilha", "Indicio PT (grupos Included)"];
-check("escala de idioma em degraus de 100.000, teto de 1.000.000",
-  escala.every((n, i) => scoreOf(n) === 800000 - i * 100000) &&
+const escalaEsperada = [602000, 601000, 600000, 500000, 400000, 300000, 200000, 100000];
+check("escala: áudio PT platô 600-602 mil (certeza=desempate), legenda/indício -100 mil/degrau",
+  escala.every((n, i) => scoreOf(n) === escalaEsperada[i]) &&
   ranked.every((e) => Math.abs(e.score) <= 1000000) &&
   provavelCats.every((n) => scoreOf(n) === scoreOf("Possivel audio PT")));
 check("preferenciais: só 3 tiers grossos", preferred.length === 3);
@@ -158,7 +171,7 @@ check("legenda/indício excluem áudio PT (um bônus só por stream)",
 // estavam ANTES de "Possivel audio PT"/"Audio PT provavel (Included)",
 // então o negate(rseMatched(...)) delas nunca disparava e o stream
 // somava 600.000 (provavel) + 500.000 (legenda) + qualidade =
-// 1.123.025, acima do teto e dos verificados (~830 mil na escala
+// 1.123.025, acima do teto e dos verificados (~624 mil na escala
 // atual). A ordem tem
 // que ser prioridade decrescente, cada categoria negando todas as
 // acima dela (confirmado exclui verificado pela condição audioTrack,
@@ -312,15 +325,15 @@ const screenshot4 = [
 const s4 = byScore(screenshot4);
 console.log("--- screenshot 4 A Odisseia (só score) ---");
 for (const s of s4) console.log(`score=${s.score} ${s.id} categoria=${s.cat}`);
-check("screenshot4: provavel+legenda = um bônus só (~624 mil, nunca >830 mil)",
+check("screenshot4: provavel+legenda = um bônus só (~624 mil)",
   screenshot4[1].cat === "Audio PT provavel (Included)" &&
   screenshot4[1].score > 600000 && screenshot4[1].score < 700000);
 check("screenshot4: possivel+provavel+legenda = um bônus só (possivel)",
   screenshot4[2].cat === "Possivel audio PT" &&
   screenshot4[2].score > 600000 && screenshot4[2].score < 700000);
-check("screenshot4: verificado acima dos provavel/possivel, teto teórico 831.575",
+check("screenshot4: verificado 2160p Remux no topo, teto teórico 633.575",
   s4[0].id === "verificado-2160p-remux" &&
-  screenshot4.every((s) => s.score <= 831575));
+  screenshot4.every((s) => s.score <= 633575));
 
 // Variantes do trash-guides-ptbr (branch stable, consulta 2026-12-21):
 // BRASIL/BR + DUB, [audio-[EN+PT]], PORT-BR e [subs-[PT]] que os
@@ -451,25 +464,25 @@ console.log("--- print 08:27 falso BluRay BLUDV (só score) ---");
 for (const s of sp) console.log(`score=${s.score} bitrate=${s.bitrate ?? "?"} ${s.id.padEnd(28)} categoria=${s.cat ?? "(nenhuma)"}`);
 const posp = (id) => sp.findIndex((s) => s.id === id);
 const byId = (id) => print0827.find((s) => s.id === id);
-check("print0827: falso BluRay BLUDV abaixo dos WEB-DL reais (antes: 822.125)",
+check("print0827: falso BluRay BLUDV abaixo dos WEB-DL reais (antes: 624.125)",
   posp("falso-bluray-bludv") > posp("webdl-dual-bludv") &&
   posp("falso-bluray-bludv") > posp("webdl-dual-starck") &&
-  byId("falso-bluray-bludv").score === 800125);
+  byId("falso-bluray-bludv").score === 602125);
 check("print0827: FHD Remux legítimo 33,6 Mbps intacto, acima do falso",
-  byId("fhd-remux-dual-lactato").score === 828125 &&
+  byId("fhd-remux-dual-lactato").score === 630125 &&
   posp("fhd-remux-dual-lactato") < posp("falso-bluray-bludv"));
 check("print0827: BluRay 1080p legítimo (14 Mbps) sem penalidade",
-  byId("bluray-legitimo-1080p").score === 822125);
+  byId("bluray-legitimo-1080p").score === 624125);
 check("print0827: BLUDV BluRay com bitrate alto só perde o grupo (-6.000)",
-  byId("bluray-bludv-bitrate-alto").score === 816125);
-check("print0827: falso UHD BluRay/Remux cai abaixo de UHD WEB-DL (820.000)",
-  byId("falso-uhd-bluray").score === 808125 &&
-  byId("falso-uhd-remux").score === 814125);
+  byId("bluray-bludv-bitrate-alto").score === 618125);
+check("print0827: falso UHD BluRay/Remux cai abaixo de UHD WEB-DL (622.000)",
+  byId("falso-uhd-bluray").score === 610125 &&
+  byId("falso-uhd-remux").score === 616125);
 check("print0827: BluRay sem bitrate conhecido não é penalizado",
-  byId("bluray-sem-bitrate").score === 822125);
+  byId("bluray-sem-bitrate").score === 624125);
 check("print0827: WEB-DL BLUDV/STARCK sem penalidade de grupo",
-  byId("webdl-dual-bludv").score === 816125 &&
-  byId("webdl-dual-starck").score === 816125);
+  byId("webdl-dual-bludv").score === 618125 &&
+  byId("webdl-dual-starck").score === 618125);
 
 
 // Print 2026-12-21 08:38 ("algo quebrou a priorização de dublados"):
@@ -481,7 +494,7 @@ check("print0827: WEB-DL BLUDV/STARCK sem penalidade de grupo",
 // ~15,5 mil ≤ 50.000). Endurecimento: provavel dividido em 3
 // (maior expressão agora 1.341) para caber em tetos menores de
 // instância, sem mudar score nem exclusividade. Com o conjunto
-// atuando, o mesmo cenário ordena dublado ~816-830 mil no topo e
+// atuando, o mesmo cenário ordena dublado ~616-632 mil no topo e
 // prologue/extras sem PT ≤ ~32 mil, apesar do bitrate gigante.
 const print0838 = [
   { id: "prologue-sem-pt", filename: "The.Odyssey.Prologue.2025.IMAX.2160p.WEB-DL-hutaoing.mov", bitrate: 1020, cached: true, audioLangs: ["English"] },
@@ -495,7 +508,7 @@ const s38 = byScore(print0838);
 console.log("--- print 08:38 priorização de dublados (só score) ---");
 for (const s of s38) console.log(`score=${s.score} bitrate=${s.bitrate} ${s.id.padEnd(26)} categoria=${s.cat ?? "(nenhuma)"}`);
 check("print0838: dublados no topo, prologue/extras sem PT ≤ ~32 mil no fim",
-  s38.slice(0, 3).every((s) => s.score > 800000) &&
+  s38.slice(0, 3).every((s) => s.score > 600000) &&
   s38.slice(3).every((s) => s.score <= 32000) &&
   s38[0].id === "uhd-remux-dublado");
 check("print0838: ordem é score, não bitrate (prologue 1 Gbps por último entre sem-PT de qualidade menor ou abaixo dos dublados)",
@@ -550,5 +563,48 @@ check("print0911: PT-BR.Legendado continua legenda confirmada, abaixo dos dublad
 check("print0911: DUAL isolado sem PT parseado não é promovido",
   byId911("dual-isolado-sem-pt").cat === null);
 
-console.log(`Casos: ${cases.length} + ${screenshot.length} + ${screenshot2.length} + ${screenshot3.length} + ${screenshot4.length} (screenshots) + ${trash.length} (trash) + ${hier.length} (hierarquia) + ${print0827.length} (falso BluRay) + ${print0838.length} (print 08:38) + ${print0911.length} (print 09:11) | erros: ${errors}`);
+// Print 2026-12-21 09:33 (Dexter Resurrection S02E08, Nuvio):
+// "Este primeiro release usenet fica no topo e não entendi o motivo.
+// Funciona bem em debrid". O 1º (PMTP WEB-DL DV sem resolução no
+// filename, 2,17 GB) tem metadado de faixa PT no Newznab -> "Audio
+// PT verificado na faixa"; os DUAL-BiOMA 2160p Atmos só têm
+// evidência de filename -> Possivel. Com degraus de certeza de
+// 100.000 (800/700/600 mil), o verificado sem resolução (~804 mil)
+// vencia o 2160p possivel (~620 mil) por ~184 mil — qualidade
+// (~30 mil no máximo) nunca alcançava. Em debrid ninguém tem
+// metadado de faixa, todos caem em possivel/provavel e a qualidade
+// decide: por isso lá "funciona bem". Correção: certeza vira
+// desempate (602/601/600 mil); dentro dos dublados manda a
+// hierarquia de vídeo, como na regra do Ethan. Trade-off: possivel
+// falso (filename mentindo) pode passar verificado de qualidade
+// menor — mitigado porque possivel exige evidência forte (grupo PT
+// + contexto DUAL, marcador declarado, language PT + contexto).
+const print0933 = [
+  { id: "pmtp-sem-resolucao-verificado", filename: "Dexter.Ressurreicao.S02E08.PMTP.WEB-DL.DDP5.1.DV.HDR.H.265.DUAL-PiA", bitrate: 5.47, cached: true, audioLangs: ["English", "Portuguese (Brazil)"] },
+  { id: "2160p-atv-dual-bioma", filename: "Dexter.Resurrection.S02E08.2160p.ATV.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265.DUAL-BiOMA", bitrate: 30.2, cached: true },
+  { id: "2160p-amzn-dual-bioma", filename: "Dexter.Resurrection.S02E08.2160p.AMZN.WEB-DL.DDP5.1.Atmos.H.265.DUAL-BiOMA", bitrate: 19.2, cached: true },
+  { id: "1080p-webdl-dual", filename: "Dexter.Resurrection.S02E08.1080p.WEB-DL.DDP5.1.H.265.DUAL-BiOMA", bitrate: 9.64, cached: true },
+  { id: "2160p-verificado-desempate", filename: "Dexter.Resurrection.S02E08.2160p.ATV.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265.DUAL-BiOMA", bitrate: 30.2, cached: true, audioLangs: ["English", "Portuguese (Brazil)"] },
+  { id: "2160p-legendado-0933", filename: "Dexter.Resurrection.S02E08.2160p.WEB-DL.PT-BR.Legendado-GRUPO.mkv", bitrate: 25, cached: true, subtitleLangs: ["Portuguese (Brazil)"] },
+].map(enrich);
+const s933 = byScore(print0933);
+console.log("--- print 09:33 usenet verificado x possivel (só score) ---");
+for (const s of s933) console.log(`score=${s.score} bitrate=${s.bitrate} ${s.id.padEnd(32)} categoria=${s.cat ?? "(nenhuma)"}`);
+const pos933 = (id) => s933.findIndex((s) => s.id === id);
+const byId933 = (id) => print0933.find((s) => s.id === id);
+check("print0933: PMTP é verificado, BiOMA é possivel (causa do print)",
+  byId933("pmtp-sem-resolucao-verificado").cat === "Audio PT verificado na faixa" &&
+  byId933("2160p-atv-dual-bioma").cat === "Possivel audio PT");
+check("print0933: 2160p possivel acima do verificado sem resolução",
+  pos933("2160p-atv-dual-bioma") < pos933("pmtp-sem-resolucao-verificado") &&
+  pos933("2160p-amzn-dual-bioma") < pos933("pmtp-sem-resolucao-verificado") &&
+  byId933("pmtp-sem-resolucao-verificado").score === 606475);
+check("print0933: verificado 2160p vence possivel 2160p no desempate (+2.000)",
+  s933[0].id === "2160p-verificado-desempate" &&
+  byId933("2160p-verificado-desempate").score ===
+    byId933("2160p-atv-dual-bioma").score + 2000);
+check("print0933: legendado abaixo de qualquer áudio PT",
+  pos933("2160p-legendado-0933") === s933.length - 1);
+
+console.log(`Casos: ${cases.length} + ${screenshot.length} + ${screenshot2.length} + ${screenshot3.length} + ${screenshot4.length} (screenshots) + ${trash.length} (trash) + ${hier.length} (hierarquia) + ${print0827.length} (falso BluRay) + ${print0838.length} (print 08:38) + ${print0911.length} (print 09:11) + ${print0933.length} (print 09:33) | erros: ${errors}`);
 process.exit(errors ? 1 : 0);

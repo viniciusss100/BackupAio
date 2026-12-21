@@ -281,12 +281,12 @@
   },
   {
     "expression": "/* Audio PT verificado na faixa */ merge(audioTrack(streams, 'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por', '!commentary', '!visualImpaired', '!title~commentary|comentário|comentario|audio description|audio-description|audio descr|audiodescri|descriptive audio|described video'), audioTrack(streams, '!lang', 'title=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|Brazilian Portuguese|European Portuguese|Português|Português (Brasil)|Português (Portugal)|Português Brasileiro|pt|pt-BR|pt-PT|por', '!commentary', '!visualImpaired', '!title~commentary|comentário|comentario|audio description|audio-description|audio descr|audiodescri|descriptive audio|described video'))",
-    "score": 800000,
+    "score": 602000,
     "enabled": true
   },
   {
     "expression": "/* Audio PT confirmado pela fonte */ negate(merge(merge(audioTrack(streams, 'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por'), audioTrack(streams, '!lang', 'title=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|Brazilian Portuguese|European Portuguese|Português|Português (Brasil)|Português (Portugal)|Português Brasileiro|pt|pt-BR|pt-PT|por')), negate(audioTrack(streams, '!lang'), audioTrack(streams, 'lang'))), merge(indexer(addon(streams, 'Curupira'), 'Curupira (audio PT declarado)'), indexer(addon(streams, 'CapybaraBR'), 'CapybaraBR (audio PT declarado)')))",
-    "score": 700000,
+    "score": 601000,
     "enabled": true
   },
   {

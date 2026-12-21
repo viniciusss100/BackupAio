@@ -57,8 +57,8 @@ grossos que não separam dublados entre si.
 
 | Categoria de idioma | Bônus |
 | --- | ---: |
-| Audio PT verificado na faixa | +800.000 |
-| Audio PT confirmado pela fonte | +700.000 |
+| Audio PT verificado na faixa | +602.000 |
+| Audio PT confirmado pela fonte | +601.000 |
 | Possivel audio PT / Audio PT provavel (Included) | +600.000 |
 | Legenda PT confirmada | +500.000 |
 | Legenda PT forcada | +400.000 |
@@ -73,20 +73,23 @@ grossos que não separam dublados entre si.
 desta escala usava bônus de até 2.000.000 e eles eram rejeitados/zerados
 na importação — foi o que o print de 2026-12-21 01:12 mostrou (scores só
 de qualidade, 85–102 mil, nenhum bônus). A escala atual cabe com folga:
-degraus de idioma de 100.000 e **qualidade na hierarquia de vídeo do
+áudio PT num platô só (~600 mil, certeza da evidência como desempate
+de +1.000/+2.000 — ver print 09:33 abaixo), legenda/indício em
+degraus de 100.000 abaixo, e **qualidade na hierarquia de vídeo do
 trash-guides-ptbr** (tabela na seção da atualização abaixo; degraus de
 8.000–30.000 espaçados de 2.000). A amplitude total da qualidade fica
 ≈ -33.750 (HD BluRay 12.000 + falso BluRay -16.000 + grupo com alerta
 -6.000 + LQ -12.500 + upscale -11.250) a
 +31.575 (UHD Remux 30.000 + T1/DV/lossless/Atmos/cache/SeaDex), ou
-seja ~65.325 — menor que o degrau de 100.000, então nenhum salto de
-qualidade atravessa um nível de idioma (margem > 34.000 entre níveis
-adjacentes no pior caso). Score individual máximo 800.000 e total
-teórico máximo ≈ 831.575, ambos abaixo do teto. Resultado: qualquer
+seja ~65.325 — menor que a distância áudio→legenda (100.000), então
+nenhum salto de qualidade faz legenda passar áudio PT (margem
+> 34.000 no pior caso). Score individual máximo 602.000 e total
+teórico máximo ≈ 633.575, ambos abaixo do teto. Resultado: qualquer
 áudio PT, mesmo 720p, vence qualquer não-PT 2160p Remux; legenda PT
-fica acima de sem-PT e abaixo de qualquer áudio PT; dentro do mesmo
-nível de evidência, quem decide é a hierarquia de vídeo dele (FHD
-Remux acima de UHD BluRay/WEB; cache +125 só desempata).
+fica acima de sem-PT e abaixo de qualquer áudio PT; **dentro dos
+dublados quem decide é a hierarquia de vídeo** (FHD Remux acima de
+UHD BluRay/WEB), com a certeza da evidência (verificado/confirmado)
+valendo só desempate de +2.000/+1.000 e cache +125.
 `scripts/validate.mjs` reprova qualquer score individual fora de
 ±1.000.000.
 
@@ -105,8 +108,7 @@ não deve ser reordenado. Foi esse o bug do print de 2026-12-21 01:28
 possível/provável, o `negate` delas nunca disparava, e streams
 provável+legenda somavam 600.000 + 500.000 + qualidade = **1.123.025**
 — acima do teto de 1.000.000 e dos verificados em score bruto.
-Pós-fix, esses itens ficam em ≈ 624 mil (um bônus só), abaixo
-de qualquer verificado. `testar.mjs` reprova ordem errada e qualquer
+Pós-fix, esses itens ficam em ≈ 624 mil (um bônus só). `testar.mjs` reprova ordem errada e qualquer
 `rseMatched` apontando para categoria abaixo na lista.
 
 **Sorting recomendado** (Global e overrides Movies/Series):
@@ -188,7 +190,8 @@ pela penalidade LQ (-12.500) e os grupos premium US pelos padrões
   UHD Remux upscale continuar caindo abaixo do UHD WEB-DL). Amplitude
   da qualidade ≈ -33.750..+31.575 (~65.325, já com as penalidades
   anti-falso-BluRay abaixo), menor que o degrau de
-  idioma de 100.000; total teórico máximo ≈ 831.575 < 1.000.000. As
+  distância áudio→legenda de 100.000; total teórico máximo
+  ≈ 633.575 < 1.000.000. As
   categorias de qualidade perderam o prefixo `V*` (a numeração antiga
   não refletia mais a ordem) — reimporte o ranked substituindo.
 
@@ -215,14 +218,14 @@ pela penalidade LQ (-12.500) e os grupos premium US pelos padrões
      BluRay REMUX declarado. WEB-DL do mesmo grupo não é penalizado e
      o bônus de idioma fica intacto — BLUDV continua fonte de dublado,
      só não ganha degrau de vídeo que não entregou.
-  Resultado no print (áudio PT verificado, +800.000): falso BLUDV
-  822.125 → **800.125**, abaixo dos WEB-DL reais (816.125) e até do
-  FHD WEBRip; FHD Remux legítimo segue 828.125; BluRay 1080p de
-  14 Mbps segue 822.125 sem penalidade; BLUDV BluRay com bitrate alto
-  perde só os -6.000 do grupo (816.125, nível de WEB-DL). Falso UHD
-  BluRay (8 Mbps) 808.125 e falso UHD Remux (15 Mbps) 814.125, abaixo
-  do UHD WEB-DL (820.000). Amplitude pior caso com tudo empilhado:
-  ≈ -33.750..+31.575 (~65.325) < degrau de idioma de 100.000.
+  Resultado no print (áudio PT verificado, +602.000): falso BLUDV
+  624.125 → **602.125**, abaixo dos WEB-DL reais (618.125) e até do
+  FHD WEBRip; FHD Remux legítimo segue 630.125; BluRay 1080p de
+  14 Mbps segue 624.125 sem penalidade; BLUDV BluRay com bitrate alto
+  perde só os -6.000 do grupo (618.125, nível de WEB-DL). Falso UHD
+  BluRay (8 Mbps) 610.125 e falso UHD Remux (15 Mbps) 616.125, abaixo
+  do UHD WEB-DL (622.000). Amplitude pior caso com tudo empilhado:
+  ≈ -33.750..+31.575 (~65.325) < distância áudio→legenda (100.000).
 
 Descartado (não aplicado): penalidade dura para DV sem fallback HDR e HDR dinâmico
 gerado (-100.000 lá) não tem detecção confiável via SEL/filename;
@@ -336,8 +339,8 @@ Passo de verificação, sem simulação:
 
    | Categoria | Score |
    | --- | ---: |
-   | Audio PT verificado na faixa | 800000 |
-   | Audio PT confirmado pela fonte | 700000 |
+   | Audio PT verificado na faixa | 602000 |
+   | Audio PT confirmado pela fonte | 601000 |
    | Possivel audio PT | 600000 |
    | Audio PT provavel (Included) | 600000 |
    | Legenda PT confirmada | 500000 |
@@ -386,7 +389,7 @@ possíveis desse sintoma, nesta ordem de conferência:
    com folga (1.500 / 20.000).
 
 Com o conjunto atuando, o cenário do print ordena: dublados
-~816–830 mil no topo, prologue/extras/UHD sem PT ≤ ~32 mil abaixo,
+~616–632 mil no topo, prologue/extras/UHD sem PT ≤ ~32 mil abaixo,
 apesar do bitrate. Conferência rápida: Filters → Stream Expression →
 Ranked tem que listar **68 categorias** e `Possivel audio PT` = 600000.
 
@@ -421,3 +424,30 @@ Correção em duas vias, sem promover só-legendado:
 DUAL isolado sem PT parseado **não** é promovido de propósito:
 promoveria DUAL alemão/francês junto, e título traduzido não é
 detectável genericamente — quem cobre o caso é o idioma parseado.
+
+## Usenet verificado vencendo 2160p possivel (print 09:33)
+
+Print de 2026-12-21 09:33 (Dexter Resurrection S02E08, Nuvio): o 1º
+era `Dexter.Ressurreicao.S02E08.PMTP.WEB-DL.DDP5.1.DV.HDR.H.265.DUAL-PiA`
+(2,17 GB, sem resolução no filename), acima de dois 2160p WEB-DL
+Atmos `DUAL-BiOMA`. Motivo: o release usenet traz metadado de faixa
+PT no Newznab e caía em **Audio PT verificado na faixa** (+800.000 na
+escala antiga); os BiOMA só têm evidência de filename e caem em
+**Possivel audio PT** (+600.000). O degrau de certeza (200.000)
+engolia qualquer diferença de qualidade (máx. ~30.000): ~804 mil
+contra ~620 mil. Em debrid ninguém tem metadado de faixa, todos
+caem em possivel/provavel e a qualidade decide — por isso lá
+funcionava bem.
+
+Correção: dentro do áudio PT, a certeza da evidência vira só
+desempate — verificado **602.000**, confirmado **601.000**,
+possivel/provavel **600.000** — e quem ordena os dublados é a
+hierarquia de vídeo. Legenda confirmada continua um degrau cheio
+abaixo (500.000), então nenhum salto de qualidade faz legendado
+passar dublado. No print: 2160p ATV DUAL-BiOMA 620.550 > 2160p AMZN
+620.300 > 1080p DUAL 616.225 > PMTP verificado sem resolução
+606.475; verificado 2160p venceria o possivel 2160p por +2.000.
+Trade-off assumido: um possivel falso (filename mentindo) pode
+passar um verificado de qualidade menor — mitigado porque possivel
+exige evidência forte (grupo PT + contexto DUAL, marcador
+declarado, `language(PT)` + contexto de áudio).
