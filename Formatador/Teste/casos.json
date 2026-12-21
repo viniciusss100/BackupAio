@@ -316,6 +316,45 @@
       "legendaPT": false,
       "nome": "🔰 [TB] ⚡",
       "rseMatched": []
+    },
+    {
+      "id": "ptbr-eng-lcd",
+      "nome": "🔰 [TB] ⚡",
+      "arquivo": "Dexter.Resurrection.S02E08.Rule.Number.One.1080p.AMZN.WEB-DL.DDP5.1.H.264.pt-BR.ENG-LCD",
+      "audioPT": false,
+      "legendaPT": true,
+      "rseMatched": [
+        "Possivel audio PT"
+      ],
+      "esperadoMarcador": "🇧🇷",
+      "esperadoSelo": true,
+      "esperadoFiltro": true
+    },
+    {
+      "id": "subs-ptbr-eng",
+      "nome": "🔰 [TB] ⚡",
+      "arquivo": "Filme.2026.1080p.WEB-DL.SUBS.pt-BR.ENG-GRUPO.mkv",
+      "audioPT": false,
+      "legendaPT": true,
+      "rseMatched": [
+        "Legenda PT confirmada"
+      ],
+      "esperadoMarcador": "💬",
+      "esperadoSelo": false,
+      "esperadoFiltro": false
+    },
+    {
+      "id": "ptbr-sozinho-lcd",
+      "nome": "🔰 [TB] ⚡",
+      "arquivo": "Filme.2026.1080p.WEB-DL.pt-BR-LCD.mkv",
+      "audioPT": false,
+      "legendaPT": true,
+      "rseMatched": [
+        "Legenda PT confirmada"
+      ],
+      "esperadoMarcador": "💬",
+      "esperadoSelo": false,
+      "esperadoFiltro": false
     }
   ],
   "descricao": "Casos para validar o formatter (marcador no nome), o selo dublado2 (Selos/nuvio.json, filtro lang-pt) e o quick filter [Dub] (Selos/filtros.json). audioPT/legendaPT representam o metadado de faixa que o AIOStreams identificou (uLanguages/uSubtitles); rseMatched são as categorias ranked de idioma que casaram (evidência de filename/fonte) — a 🇧🇷 acende por qualquer uma das duas vias de áudio PT, a 💬 só sem áudio PT e com legenda PT por qualquer via. nome/arquivo são o texto testado contra o pattern do selo (nome já formatado + filename) e contra os fields do [Dub]."

@@ -606,5 +606,75 @@ check("print0933: verificado 2160p vence possivel 2160p no desempate (+2.000)",
 check("print0933: legendado abaixo de qualquer áudio PT",
   pos933("2160p-legendado-0933") === s933.length - 1);
 
-console.log(`Casos: ${cases.length} + ${screenshot.length} + ${screenshot2.length} + ${screenshot3.length} + ${screenshot4.length} (screenshots) + ${trash.length} (trash) + ${hier.length} (hierarquia) + ${print0827.length} (falso BluRay) + ${print0838.length} (print 08:38) + ${print0911.length} (print 09:11) + ${print0933.length} (print 09:33) | erros: ${errors}`);
+// Print 2026-12-21 09:42 (Dexter Resurrection S02E08, pós-PR #17
+// "Funcionou"): o 4º item, 1080p AMZN WEB-DL "...H.264.pt-BR.ENG-LCD"
+// com selo DUBLADO + 🇧🇷, ficou ABAIXO de dois 2160p legendados 💬
+// (playWEB/NORViNE). "pt-BR.ENG" é lista de faixas de áudio (pt-BR +
+// ENG), mas nenhum padrão casava: pt-BR sozinho deliberadamente não
+// promove (pode ser legenda), não há DUAL/DUBLADO/MULTI para o ramo
+// language(PT)+contexto do PR #16 e LCD só está nas listas de grupo
+// (grupo + contexto de áudio). Só casava "PT Marcador sem trilha" e,
+// com legenda PT no metadado, caía em "Legenda PT confirmada"
+// (516.225), abaixo dos 2160p legendados (520.225/520.125). A 🇧🇷
+// vinha do uLanguages (idioma parseado do filename).
+// Correção: lista de códigos de idioma contendo PT no padrão
+// "PT Audio declarado" — código PT (pt-BR/pt-PT/ptBR/POR/PT) adjacente
+// a outro código (ENG/EN/SPA/LAT/ITA/...) com separador . - _ + ou
+// espaço, em qualquer ordem. Não promove: pt-BR sozinho,
+// pt-BR.Legendado, lista de legendas (SUBS.pt-BR.ENG, [subs pt-BR
+// eng], pt-BR.ENG.SUB), ENG sozinho, NAO DUBLADO antes da lista.
+// Alinhado no selo dublado2, no [Dub] e nos defines do StreamNZB
+// (define própria, RE2 sem lookbehind). Pós-fix o LCD é Possivel
+// (616.225): acima dos legendados e também do PMTP verificado sem
+// resolução (606.475) — dentro dos dublados manda a qualidade
+// (PR #17), e FHD WEB-DL > WEB-DL sem resolução declarada.
+const print0942 = [
+  { id: "pmtp-verificado-0942", filename: "Dexter.Ressurreicao.S02E08.PMTP.WEB-DL.DDP5.1.DV.HDR.H.265.DUAL-PiA", bitrate: 5.47, cached: true, audioLangs: ["English", "Portuguese (Brazil)"] },
+  { id: "2160p-playweb-legendado", filename: "Dexter.Resurrection.S02E08.Rule.Number.One.2160p.SKST.WEB-DL.DD_5.1.H.265-playWEB", bitrate: 19.3, cached: true, subtitleLangs: ["Portuguese (Brazil)"] },
+  { id: "2160p-norvine-legendado", filename: "Dexter.Resurrection.S02E08.NORDiC.2160p.SKST.WEB-DL.H.265-NORViNE", bitrate: 16.6, cached: true, subtitleLangs: ["Portuguese (Brazil)"] },
+  { id: "1080p-ptbr-eng-lcd", filename: "Dexter.Resurrection.S02E08.Rule.Number.One.1080p.AMZN.WEB-DL.DDP5.1.H.264.pt-BR.ENG-LCD", bitrate: 9.64, cached: true, parsedLangs: ["Portuguese (Brazil)", "English"], subtitleLangs: ["Portuguese (Brazil)"] },
+  { id: "eng-ptbr", filename: "Filme.2026.1080p.WEB-DL.ENG.pt-BR-GRUPO.mkv", bitrate: 12, cached: true },
+  { id: "ptbr-eng-hifen", filename: "Filme.2026.1080p.WEB-DL.pt-BR-ENG.mkv", bitrate: 12, cached: true },
+  { id: "por-eng", filename: "Filme.2026.1080p.WEB-DL.POR.ENG-GRUPO.mkv", bitrate: 12, cached: true },
+  { id: "eng-por", filename: "Filme.2026.1080p.WEB-DL.ENG.POR-GRUPO.mkv", bitrate: 12, cached: true },
+  { id: "ptbr-eng-minusculo", filename: "Filme.2026.1080p.WEB-DL.ptBR.eng-GRUPO.mkv", bitrate: 12, cached: true },
+  { id: "en-mais-pt", filename: "Filme.2026.1080p.WEB-DL.EN+PT-GRUPO.mkv", bitrate: 12, cached: true },
+  { id: "ptbr-sozinho", filename: "Filme.2026.1080p.WEB-DL.pt-BR-LCD.mkv", bitrate: 12, cached: true, subtitleLangs: ["Portuguese (Brazil)"] },
+  { id: "ptbr-legendado-0942", filename: "Filme.2026.1080p.WEB-DL.PT-BR.Legendado-GRUPO.mkv", bitrate: 12, cached: true, subtitleLangs: ["Portuguese (Brazil)"] },
+  { id: "subs-ptbr-eng", filename: "Filme.2026.1080p.WEB-DL.SUBS.pt-BR.ENG-GRUPO.mkv", bitrate: 12, cached: true, subtitleLangs: ["Portuguese (Brazil)"] },
+  { id: "subs-bracket-ptbr-eng", filename: "Filme.2026.1080p.WEB-DL.[subs pt-BR eng]-GRUPO.mkv", bitrate: 12, cached: true, subtitleLangs: ["Portuguese (Brazil)"] },
+  { id: "eng-sozinho", filename: "Filme.2026.1080p.WEB-DL.ENG-GRUPO.mkv", bitrate: 12, cached: true },
+  { id: "ptbr-sub", filename: "Filme.2026.1080p.WEB-DL.pt-BR.SUB-GRUPO.mkv", bitrate: 12, cached: true, subtitleLangs: ["Portuguese (Brazil)"] },
+  { id: "ptbr-eng-sub", filename: "Filme.2026.1080p.WEB-DL.pt-BR.ENG.SUB-GRUPO.mkv", bitrate: 12, cached: true, subtitleLangs: ["Portuguese (Brazil)"] },
+  { id: "nao-dublado-lista-codigos", filename: "Filme.2026.1080p.WEB-DL.NAO.DUBLADO.pt-BR.ENG-GRUPO.mkv", bitrate: 12, cached: true, subtitleLangs: ["Portuguese (Brazil)"] },
+].map(enrich);
+const s942 = byScore(print0942);
+console.log("--- print 09:42 lista de códigos pt-BR.ENG (só score) ---");
+for (const s of s942) console.log(`score=${s.score} bitrate=${s.bitrate} ${s.id.padEnd(28)} categoria=${s.cat ?? "(nenhuma)"}`);
+const pos942 = (id) => s942.findIndex((s) => s.id === id);
+const byId942 = (id) => print0942.find((s) => s.id === id);
+check("print0942: pt-BR.ENG-LCD = possivel (616.225), acima dos 2160p legendados",
+  byId942("1080p-ptbr-eng-lcd").cat === "Possivel audio PT" &&
+  byId942("1080p-ptbr-eng-lcd").score === 616225 &&
+  pos942("1080p-ptbr-eng-lcd") < pos942("2160p-playweb-legendado") &&
+  pos942("1080p-ptbr-eng-lcd") < pos942("2160p-norvine-legendado"));
+check("print0942: LCD acima do PMTP verificado sem resolução (qualidade manda, PR #17)",
+  pos942("1080p-ptbr-eng-lcd") < pos942("pmtp-verificado-0942") &&
+  byId942("pmtp-verificado-0942").score === 606475);
+check("print0942: variantes da lista casam possivel (ENG.pt-BR, pt-BR-ENG, POR.ENG, ENG.POR, ptBR.eng, EN+PT)",
+  ["eng-ptbr", "ptbr-eng-hifen", "por-eng", "eng-por", "ptbr-eng-minusculo", "en-mais-pt"]
+    .every((id) => byId942(id).cat === "Possivel audio PT"));
+check("print0942: pt-BR sozinho e PT-BR.Legendado continuam legenda confirmada",
+  byId942("ptbr-sozinho").cat === "Legenda PT confirmada" &&
+  byId942("ptbr-legendado-0942").cat === "Legenda PT confirmada");
+check("print0942: lista de legendas não promove (SUBS.pt-BR.ENG, [subs pt-BR eng], pt-BR.ENG.SUB)",
+  ["subs-ptbr-eng", "subs-bracket-ptbr-eng", "ptbr-eng-sub"]
+    .every((id) => byId942(id).cat === "Legenda PT confirmada"));
+check("print0942: ENG sozinho sem categoria; pt-BR.SUB é legenda",
+  byId942("eng-sozinho").cat === null &&
+  byId942("ptbr-sub").cat === "Legenda PT confirmada");
+check("print0942: NAO DUBLADO antes da lista não casa como áudio",
+  byId942("nao-dublado-lista-codigos").cat === "Legenda PT confirmada");
+
+console.log(`Casos: ${cases.length} + ${screenshot.length} + ${screenshot2.length} + ${screenshot3.length} + ${screenshot4.length} (screenshots) + ${trash.length} (trash) + ${hier.length} (hierarquia) + ${print0827.length} (falso BluRay) + ${print0838.length} (print 08:38) + ${print0911.length} (print 09:11) + ${print0933.length} (print 09:33) + ${print0942.length} (print 09:42) | erros: ${errors}`);
 process.exit(errors ? 1 : 0);
