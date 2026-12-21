@@ -31,6 +31,54 @@ function checkPattern(value, where) {
   if (m) checkRegex(m[1], m[2], where); else checkRegex(value, "", where);
 }
 
+// Contrato de importação dos ranked regex patterns no AIOStreams
+// (upstream 2.39.2, consulta 2026-12-21): o handler do frontend
+// (RankedRegexInputs) só aceita array em que todo item tem
+// pattern string e score number — fora disso, "Invalid import
+// format"; o schema do servidor (db/schemas.ts) exige pattern
+// min(1), name string opcional e score em ±1.000.000, sem limite
+// de tamanho de pattern/total; ao salvar, validateRegexes compila
+// cada pattern com parseRegex (/^\/(.+)\/([gimuyn]*)$/, sem flag s:
+// quebra de linha faz as barras virarem parte da regex) + RegExp,
+// removendo a flag customizada n. Nome duplicado torna o
+// regexMatched('nome') ambíguo e pattern duplicado é deduplicado
+// no sync — ambos falham aqui antes de chegar na instância.
+function checkRankedRegexImport(data, where) {
+  if (!Array.isArray(data)) {
+    fail(where, "import de ranked regex espera array [{pattern, name, score}]");
+    return;
+  }
+  const names = new Set(), patterns = new Set();
+  data.forEach((e, i) => {
+    const w = `${where}[${i}]`;
+    if (!e || typeof e !== "object") { fail(w, "item não é objeto {pattern, name, score}"); return; }
+    if (typeof e.pattern !== "string" || e.pattern.length < 1)
+      fail(w, "pattern precisa ser string não vazia (handler de import + schema)");
+    if (typeof e.score !== "number" || !Number.isFinite(e.score))
+      fail(w, "score precisa ser number (handler de import rejeita o arquivo inteiro sem isso)");
+    if (e.name !== undefined && typeof e.name !== "string")
+      fail(w, "name precisa ser string quando presente");
+    if (typeof e.pattern !== "string") return;
+    if (/[\r\n]/.test(e.pattern))
+      fail(w, "pattern com quebra de linha: parseRegex oficial não casa /.../flags e as barras viram regex");
+    if (e.pattern.startsWith("/")) {
+      const m = e.pattern.match(/^\/(.+)\/([gimuyn]*)$/);
+      if (!m) fail(w, "pattern /.../ com flags fora de [gimuyn] (parseRegex oficial)");
+      else {
+        regexCount++;
+        try { new RegExp(m[1], m[2].replace("n", "") || undefined); }
+        catch (err) { fail(w, `regex inválida no compile oficial: ${err.message}`); }
+      }
+    }
+    if (e.name) {
+      if (names.has(e.name)) fail(w, `name duplicado: '${e.name}'`);
+      names.add(e.name);
+    }
+    if (patterns.has(e.pattern)) fail(w, "pattern duplicado");
+    patterns.add(e.pattern);
+  });
+}
+
 // --- SEL (Stream Expression Language) do AIOStreams ---
 // Funções e serviços conforme a referência oficial
 // (aiostreams.org/reference/stream-expressions), revisão de dez/2026.
@@ -166,6 +214,8 @@ for (const file of walk(root)) {
     try { data = JSON.parse(readFileSync(file, "utf8")); }
     catch (e) { fail(rel, `JSON inválido: ${e.message}`); continue; }
     scan(data, rel);
+    if (/(^|\/)ranked-regex-patterns[^/]*\.json$/.test(rel))
+      checkRankedRegexImport(data, rel);
     if (rel.endsWith("excluded-regex.json"))
       for (const v of data.values || []) checkRegex(v, "i", rel);
     // Teto do AIOStreams: score de expressão/padrão ranked é
