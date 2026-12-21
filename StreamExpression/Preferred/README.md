@@ -82,6 +82,52 @@ ranked contariam em dobro):
 O Included pode continuar importado como inclusão se você quer proteger
 esses streams de exclusão — ele não ordena, só protege.
 
+### Checklist de importação (se o dublado não subir)
+
+Sintoma de conjunto **não atuando**: a lista sai em ordem pura de
+bitrate, o dublado fica no meio e as estrelas de score somem do nome
+(`nSeScore` zerado). Isso significa empate nos dois primeiros critérios
+do Sorting — nenhum tier preferred casou e o score ranked é 0 para
+todos. Os arquivos em si estão íntegros (nomes de categoria conferem,
+`DUAL-<grupo BR>` casa `Possivel audio PT`); o problema é importação/
+configuração. Confira, nesta ordem:
+
+1. **Contagens e enabled**: Filters → Regex → Ranked deve ter **42**
+   padrões; Filters → Stream Expression → Ranked, **64** expressões;
+   Preferred, **9** tiers — todos com o toggle **enabled** ligado. Se
+   alguma contagem estiver zerada/menor, aquele JSON não entrou (ou
+   entrou no lugar errado: patterns ≠ ranked ≠ preferred). Importar só
+   o Preferred não basta: os tiers citam categorias ranked via
+   `rseMatched(...)`; sem as ranked importadas, nenhum tier casa e
+   todos caem em `Outras opcoes por qualidade` (`streams`), que mascara
+   a falha — a lista continua "funcionando", só sem priorizar.
+2. **Ordem de importação**: patterns → ranked → preferred, sempre
+   **substituindo** o conjunto anterior (não mesclar/somar: nomes
+   duplicados e scores em dobro). Se a tela oferecer merge/replace,
+   escolha replace para estes três.
+3. **URL sincronizada (synced URL)**: instâncias públicas podem
+   bloquear URLs de sincronização SEL/regex (ex.:
+   `raw.githubusercontent.com`) conforme `SEL_SYNC_ACCESS`/
+   `REGEX_FILTER_ACCESS` da instância — a lista fica vazia sem erro
+   visível. Se importou por URL e as contagens não batem, importe
+   colando o conteúdo do JSON (import manual) em vez da URL.
+4. **Salvar**: nada muda até clicar **Save** no topo da página de
+   configuração (doc oficial). O app AIOStreams pega a mudança sozinho;
+   no Stremio, reinstalar só é necessário para catálogos/recursos novos,
+   mas se a lista não mudar, reinstale o addon para descartar cache.
+5. **Diagnóstico no formatter** (temporário): adicione
+   `{stream.seMatched}` e `{stream.seScore}` ao nome.
+   - Dublado com `seMatched = Possivel ou provavel audio PT` (ou
+     verificado/confirmado) e `seScore` alto (ex.: 86550): conjunto
+     atuando; se mesmo assim não subir, o problema é a ordem do Sorting.
+   - Todos com `seMatched = Outras opcoes por qualidade` e
+     `seScore = 0`: ranked/preferred não importados ou desativados —
+     volte ao passo 1.
+   - `seScore` alto mas `seMatched` vazio/último tier: ranked ok,
+     preferred não entrou.
+   - `seMatched` certo mas `seScore = 0`: preferred ok, ranked não
+     entrou (dentro do tier quem decide vira o bitrate).
+
 ## Ordem no Sorting e o caso do score que não decidia
 
 Ordem recomendada em Results → Sort order (Global e, se usar override,
