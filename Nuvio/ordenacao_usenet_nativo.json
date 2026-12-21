@@ -3,7 +3,7 @@
   "version": 1,
   "profile": {
     "version": 1,
-    "name": "BR Best Quality (Prokyo + Sterzeck)",
+    "name": "BR Best Quality (Vex)",
     "tiers": [
       {
         "name": "4K remux",
@@ -150,54 +150,89 @@
         "name": "Negacao de dublagem (nao/sem dublado)",
         "enabled": true,
         "action": "BOOST",
-        "score": -4000,
+        "score": -8000,
         "matchAny": false,
         "conditions": [
           {
             "field": "TITLE",
             "operator": "MATCHES",
-            "value": "(?i)\\b(?:n[aã]o[-_. ]+dublad[oa]s?|sem[-_. ]+(?:dublad[oa]s?|dublagem)|(?:n[aã]o|sem)[-_. ]+(?:brasil|br)[-_. ]+(?:dub|dublad[oa]s?))\\b"
+            "value": "\\b(?:n[aã]o[._ -]+dublad[oa]s?|sem[._ -]+(?:dublad[oa]s?|dublagem)|(?:n[aã]o|sem)[._ -]+(?:brasil|br)[._ -]+(?:dub|dublad[oa]s?))\\b"
           }
         ],
         "minimumRemaining": 0
       },
       {
-        "name": "Audio PT (faixa/metadado ou evidencia no titulo)",
+        "name": "Audio PT (evidencia de audio no titulo)",
         "enabled": true,
         "action": "BOOST",
         "score": 6000,
         "matchAny": true,
         "conditions": [
           {
-            "field": "LANGUAGE",
-            "operator": "IS",
-            "value": "pt,pt-BR,pt-PT,por,Portuguese"
+            "field": "TITLE",
+            "operator": "MATCHES",
+            "value": "(?:^|[^a-z0-9])(?:dublad[oa]s?|dublagem|nacional|glbo|brasil[._ -]?dub|br[._ -]dub|dub[._ -]brasil|🇧🇷)(?:$|[^a-z0-9])"
           },
           {
             "field": "TITLE",
             "operator": "MATCHES",
-            "value": "(?i)^(?![\\s\\S]*\\b(?:n[aã]o[-_. ]+dublad[oa]s?|sem[-_. ]+(?:dublad[oa]s?|dublagem)|(?:n[aã]o|sem)[-_. ]+(?:brasil|br)[-_. ]+(?:dub|dublad[oa]s?)|legendado[-_. ]+apenas|(?:subs?|subtitles?|legendas?)[-_.+ \\[\\]]*(?:(?:pt[-_. ]?(?:br|pt)|por(?:[-_. ]?(?:br|pt))?|pt)|(?:eng|en|spa|esp|lat|ita|fra|fre|deu|ger|jpn|kor|chi|zho|rus|ara|hin|nld|dut|pol|tur|dan|swe|nor|fin|ces|hun|ron|ukr|ell|heb|vie|tha|ind|msa))[-_.+ ](?:(?:pt[-_. ]?(?:br|pt)|por(?:[-_. ]?(?:br|pt))?|pt)|(?:eng|en|spa|esp|lat|ita|fra|fre|deu|ger|jpn|kor|chi|zho|rus|ara|hin|nld|dut|pol|tur|dan|swe|nor|fin|ces|hun|ron|ukr|ell|heb|vie|tha|ind|msa))\\b)\\b)[\\s\\S]*?(?:🇧🇷|\\b(?:(?:audio|áudio|dublado|dublada|dubbed|dub|dual(?:[-_. ]audio)?)[-_. ]+(?:pt[-_. ]?(?:br|pt)|por[-_. ](?:br|pt)|portuguese(?:[-_. ](?:brazil(?:ian)?|portugal))?|portugu[eê]s|brazilian[-_. ]portuguese|pt|por)|(?:pt[-_. ]?(?:br|pt)|por[-_. ](?:br|pt)|portuguese(?:[-_. ](?:brazil(?:ian)?|portugal))?|portugu[eê]s|brazilian[-_. ]portuguese|pt|por)[-_. ]+(?:audio|áudio|dublado|dublada|dubbed|dub|dual(?:[-_. ]audio)?)|brazilian[-_. ]+dual[-_. ]+audio|(?:brasil|br)[-_. ]+(?:dub|dublad[oa]|audio|áudio)|(?:dub|dublad[oa])[-_. ]+(?:brasil|br))\\b|\\[audio[-_. ]?\\[?[^\\]\\r\\n]*\\b(?:pt[-_. ]?(?:br|pt)|por[-_. ](?:br|pt)|portuguese(?:[-_. ](?:brazil(?:ian)?|portugal))?|portugu[eê]s|brazilian[-_. ]portuguese|pt|por)\\b[^\\]\\r\\n]*\\]|\\b(?:dublad[oa]s?|dublagem|nacional|glbo)\\b|(?:^|[^a-z0-9])(?:ita-por|dual-(?:www[-_.]?)?(?:varyg|toonshub|andremor|full3r|ben[-_.]?the[-_.]?(?:man|men)|btm|100real|3lton|7sprite7|aconduta|adamantium|alfahd|amantedoharpia|andrehsa|anitsu|anonimo|anonymous07|asm|asy|azx|bad|bdc|big|bioma|bnd|brhd|brremux|brt|bs|byjames|byoutou|c|c0ral|c76|cbr|chronod|cory|ct|cypher|cza|dalmaciojr|dks|dm|domlara|dsb|eck|eduvaldxd|elm4g0|emmid|eri|estagiario|extr3muss|fabr|fantasma223|fdx|ff|fido|filehd|fly|foxx|franceira|frncr|franzopl|freddiegellar|freedomhd|frncr|fusion|g4ris|gjumandi|gmn|gong|got|gris|gueira|inss|izards|jk|jkr|joekerr|jus|kallango|lapumia|lcd|levaculik|lmb|ltda|lucano22|lukas|madruga|marotinhos|master|mdg|mdl|mico|micoleaodublado|mlh|n3g4n|netope|nex|nogroup|nous3r|ntz|olympus|oscarniemeyer|pd|pf|piratadigital|plushd|plusHD|potatin|princeputt20|professorx|rarbr|rk|RptK|rick.sd|riper|rlee|rmb|ro455|sacerdoti|sh4down|shaka|shelby|sherlock|sigla|siz3d|spaghettimancer|tars|thecs|thr|tijuco|titans|tontom|toonshub|tossato|treecher|troidex|tupac|unknown96|upd|varyg|vnlls|wastake|witchhunter|wtv|wyrm|xar|xiquexique|xprince00|yatogam1|zmg|znm|pia|bludv|starckfilmes)|multi(?:[._ -]?audio)?[._ -]+(?:www[-_.]?)?(?:varyg|toonshub|andremor|full3r|ben[-_.]?the[-_.]?(?:man|men)|btm|100real|3lton|7sprite7|aconduta|adamantium|alfahd|amantedoharpia|andrehsa|anitsu|anonimo|anonymous07|asm|asy|azx|bad|bdc|big|bioma|bnd|brhd|brremux|brt|bs|byjames|byoutou|c|c0ral|c76|cbr|chronod|cory|ct|cypher|cza|dalmaciojr|dks|dm|domlara|dsb|eck|eduvaldxd|elm4g0|emmid|eri|estagiario|extr3muss|fabr|fantasma223|fdx|ff|fido|filehd|fly|foxx|franceira|frncr|franzopl|freddiegellar|freedomhd|frncr|fusion|g4ris|gjumandi|gmn|gong|got|gris|gueira|inss|izards|jk|jkr|joekerr|jus|kallango|lapumia|lcd|levaculik|lmb|ltda|lucano22|lukas|madruga|marotinhos|master|mdg|mdl|mico|micoleaodublado|mlh|n3g4n|netope|nex|nogroup|nous3r|ntz|olympus|oscarniemeyer|pd|pf|piratadigital|plushd|plusHD|potatin|princeputt20|professorx|rarbr|rk|RptK|rick.sd|riper|rlee|rmb|ro455|sacerdoti|sh4down|shaka|shelby|sherlock|sigla|siz3d|spaghettimancer|tars|thecs|thr|tijuco|titans|tontom|toonshub|tossato|treecher|troidex|tupac|unknown96|upd|varyg|vnlls|wastake|witchhunter|wtv|wyrm|xar|xiquexique|xprince00|yatogam1|zmg|znm|pia|bludv|starckfilmes)|(?:varyg|toonshub|andremor|full3r|ben[-_.]?the[-_.]?(?:man|men)|btm|100real|3lton|7sprite7|aconduta|adamantium|alfahd|amantedoharpia|andrehsa|anitsu|anonimo|anonymous07|asm|asy|azx|bad|bdc|big|bioma|bnd|brhd|brremux|brt|bs|byjames|byoutou|c|c0ral|c76|cbr|chronod|cory|ct|cypher|cza|dalmaciojr|dks|dm|domlara|dsb|eck|eduvaldxd|elm4g0|emmid|eri|estagiario|extr3muss|fabr|fantasma223|fdx|ff|fido|filehd|fly|foxx|franceira|frncr|franzopl|freddiegellar|freedomhd|frncr|fusion|g4ris|gjumandi|gmn|gong|got|gris|gueira|inss|izards|jk|jkr|joekerr|jus|kallango|lapumia|lcd|levaculik|lmb|ltda|lucano22|lukas|madruga|marotinhos|master|mdg|mdl|mico|micoleaodublado|mlh|n3g4n|netope|nex|nogroup|nous3r|ntz|olympus|oscarniemeyer|pd|pf|piratadigital|plushd|plusHD|potatin|princeputt20|professorx|rarbr|rk|RptK|rick.sd|riper|rlee|rmb|ro455|sacerdoti|sh4down|shaka|shelby|sherlock|sigla|siz3d|spaghettimancer|tars|thecs|thr|tijuco|titans|tontom|toonshub|tossato|treecher|troidex|tupac|unknown96|upd|varyg|vnlls|wastake|witchhunter|wtv|wyrm|xar|xiquexique|xprince00|yatogam1|zmg|znm|pia|bludv|starckfilmes)[._ -]+multi(?:[._ -]?audio)?)(?:$|[^a-z0-9])|\\[(?![^\\]]*\\b(?:subs?|subtitles?|legendas?)\\b)[^\\]]*(?:latino|ingl[eé]s|english|espa[nñ]ol|castellano)[^\\]]*(?:portugu[eéê]s|portuguese)[^\\]]*\\]|\\[(?![^\\]]*\\b(?:subs?|subtitles?|legendas?)\\b)[^\\]]*(?:portugu[eéê]s|portuguese)[^\\]]*(?:latino|ingl[eé]s|english|espa[nñ]ol|castellano)[^\\]]*\\]|\\bhdlatino\\b[^\\r\\n]*(?:portugu[eéê]s|portuguese)|\\b(?:portugu[eéê]s|portuguese)\\b[^\\r\\n]*\\bhdlatino\\b|\\b(?:(?:pt[-_. ]?(?:br|pt)|por(?:[-_. ]?(?:br|pt))?|pt)[-_.+ ](?:eng|en|spa|esp|lat|ita|fra|fre|deu|ger|jpn|kor|chi|zho|rus|ara|hin|nld|dut|pol|tur|dan|swe|nor|fin|ces|hun|ron|ukr|ell|heb|vie|tha|ind|msa)|(?:eng|en|spa|esp|lat|ita|fra|fre|deu|ger|jpn|kor|chi|zho|rus|ara|hin|nld|dut|pol|tur|dan|swe|nor|fin|ces|hun|ron|ukr|ell|heb|vie|tha|ind|msa)[-_.+ ](?:pt[-_. ]?(?:br|pt)|por(?:[-_. ]?(?:br|pt))?|pt))\\b(?![-_.+ ](?:subs?|subtitles?)\\b))"
+            "value": "(?:dual|multi|audio|áudio)[._ -]+(?:pt[._ -]?(?:br|pt)|por|portuguese|português|pt)\\b|(?:pt[._ -]?(?:br|pt)|portuguese|português)[._ -]+(?:audio|áudio|dual|dub)\\b|\\[audio[._ -]?\\[?[^\\]]*\\bpt\\b[^\\]]*\\]"
+          },
+          {
+            "field": "TITLE",
+            "operator": "MATCHES",
+            "value": "(?:26[45]|ddp[0-9.]*|web[._-]?dl|bluray|remux)[._ -]+(?:(?:pt[._ -]?(?:br|pt)|por)[._+ -](?:eng|en|spa|lat)|(?:eng|en|spa|lat)[._+ -](?:pt[._ -]?(?:br|pt)|por))\\b|\\bita[._-]por\\b|\\[(?:latino|ingl[eé]s|espa[nñ]ol)[^\\]]*portugu[eé]s[^\\]]*\\]"
+          },
+          {
+            "field": "TITLE",
+            "operator": "MATCHES",
+            "value": "(?:dual|multi)[._-](?:www[._-]?)?(?:varyg|toonshub|andremor|full3r|ben[-_.]?the[-_.]?(?:man|men)|btm|100real|3lton|7sprite7|aconduta|adamantium|alfahd|amantedoharpia|andrehsa|anitsu|anonimo|anonymous07|asm|asy|azx|bad|bdc|big|bioma|bnd|brhd|brremux|brt)\\b"
+          },
+          {
+            "field": "TITLE",
+            "operator": "MATCHES",
+            "value": "(?:dual|multi)[._-](?:www[._-]?)?(?:bs|byjames|byoutou|c|c0ral|c76|cbr|chronod|cory|ct|cypher|cza|dalmaciojr|dks|dm|domlara|dsb|eck|eduvaldxd|elm4g0|emmid|eri|estagiario|extr3muss|fabr|fantasma223|fdx|ff|fido|filehd|fly|foxx|franceira|frncr|franzopl)\\b"
+          },
+          {
+            "field": "TITLE",
+            "operator": "MATCHES",
+            "value": "(?:dual|multi)[._-](?:www[._-]?)?(?:freddiegellar|freedomhd|fusion|g4ris|gjumandi|gmn|gong|got|gris|gueira|inss|izards|jk|jkr|joekerr|jus|kallango|lapumia|lcd|levaculik|lmb|ltda|lucano22|lukas|madruga|marotinhos|master|mdg|mdl|mico|micoleaodublado|mlh)\\b"
+          },
+          {
+            "field": "TITLE",
+            "operator": "MATCHES",
+            "value": "(?:dual|multi)[._-](?:www[._-]?)?(?:n3g4n|netope|nex|nogroup|nous3r|ntz|olympus|oscarniemeyer|pd|pf|piratadigital|plushd|potatin|princeputt20|professorx|rarbr|rk|RptK|rick.sd|riper|rlee|rmb|ro455|sacerdoti|sh4down|shaka|shelby|sherlock|sigla|siz3d)\\b"
+          },
+          {
+            "field": "TITLE",
+            "operator": "MATCHES",
+            "value": "(?:dual|multi)[._-](?:www[._-]?)?(?:spaghettimancer|tars|thecs|thr|tijuco|titans|tontom|tossato|treecher|troidex|tupac|unknown96|upd|vnlls|wastake|witchhunter|wtv|wyrm|xar|xiquexique|xprince00|yatogam1|zmg|znm|pia|bludv|starckfilmes)\\b"
           }
         ],
         "minimumRemaining": 0
       },
       {
-        "name": "Legenda PT declarada (sem contexto de audio)",
+        "name": "Legenda PT declarada",
         "enabled": true,
         "action": "BOOST",
         "score": 2000,
-        "matchAny": false,
+        "matchAny": true,
         "conditions": [
           {
             "field": "TITLE",
             "operator": "MATCHES",
-            "value": "(?i)^(?:(?![\\s\\S]*\\b(?:dual|dublad[oa]s?|dublagem|nacional|glbo)\\b)[\\s\\S]*?(?:\\b(?:(?:subs?|subtitles?|legendas?|legendad[oa])[-_. ]+(?:pt[-_. ]?(?:br|pt)|por[-_. ](?:br|pt)|portuguese(?:[-_. ](?:brazil(?:ian)?|portugal))?|portugu[eê]s|brazilian[-_. ]portuguese|pt|por)|(?:pt[-_. ]?(?:br|pt)|por[-_. ](?:br|pt)|portuguese(?:[-_. ](?:brazil(?:ian)?|portugal))?|portugu[eê]s|brazilian[-_. ]portuguese|pt|por)[-_. ]+(?:subs?|subtitles?|legendas?|legendad[oa]))\\b|\\[subs?[-_. ]?\\[?[^\\]\\r\\n]*\\b(?:pt[-_. ]?(?:br|pt)|por[-_. ](?:br|pt)|portuguese(?:[-_. ](?:brazil(?:ian)?|portugal))?|portugu[eê]s|brazilian[-_. ]portuguese|pt|por)\\b[^\\]\\r\\n]*\\]|\\blegendad[oa]s?\\b)|[\\s\\S]*?\\b(?:n[aã]o|sem)[-_. ]+(?:dublad[oa]s?|dublagem)\\b[\\s\\S]*?\\blegendad[oa]s?\\b)"
+            "value": "\\blegendad[oa]s?\\b|\\blegenda[._ -]+(?:pt|por|portuguese|português)\\b|\\b(?:pt[._ -]?(?:br|pt)|portuguese|português)[._ -]+(?:subs?|subtitles?|legendas?)\\b"
+          },
+          {
+            "field": "TITLE",
+            "operator": "MATCHES",
+            "value": "\\b(?:subs?|subtitles?)[._+ \\[\\]-]+(?:pt[._ -]?(?:br|pt)|por|portuguese|português)\\b|\\[subs?[._ -]?\\[?[^\\]]*\\bpt\\b[^\\]]*\\]"
           }
         ],
         "minimumRemaining": 0
       },
       {
-        "name": "Marcador PT no titulo (indicio, sem contexto)",
+        "name": "Marcador PT no titulo (indicio)",
         "enabled": true,
         "action": "BOOST",
         "score": 1500,
@@ -206,7 +241,27 @@
           {
             "field": "TITLE",
             "operator": "MATCHES",
-            "value": "(?i)^(?![\\s\\S]*\\b(?:dual|dublad[oa]s?|dublagem|nacional|glbo|legendad[oa]s?|subs?|subtitles?)\\b)(?![\\s\\S]*\\b(?:(?:pt[-_. ]?(?:br|pt)|por(?:[-_. ]?(?:br|pt))?|pt)[-_.+ ](?:eng|en|spa|esp|lat|ita|fra|fre|deu|ger|jpn|kor|chi|zho|rus|ara|hin|nld|dut|pol|tur|dan|swe|nor|fin|ces|hun|ron|ukr|ell|heb|vie|tha|ind|msa)|(?:eng|en|spa|esp|lat|ita|fra|fre|deu|ger|jpn|kor|chi|zho|rus|ara|hin|nld|dut|pol|tur|dan|swe|nor|fin|ces|hun|ron|ukr|ell|heb|vie|tha|ind|msa)[-_.+ ](?:pt[-_. ]?(?:br|pt)|por(?:[-_. ]?(?:br|pt))?|pt))\\b)[\\s\\S]*?\\b(?:PT[-_. ]?BR|PT[-_. ]?PT|POR[-_. ](?:BR|PT))\\b"
+            "value": "\\b(?:pt[._ -]?(?:br|pt)|por[._ -](?:br|pt)|ptbr)(?:$|[._ -]+(?:2160p?|1440p?|1080p?|720p?|480p?|web[._-]?dl|webrip|bluray|remux|h[._]?26[45]|x26[45]|ddp|aac|atmos|hdr|dv)\\b|[._ -]+[a-z0-9]+$)"
+          }
+        ],
+        "minimumRemaining": 0
+      },
+      {
+        "name": "Audio PT com legenda (sem empilhar bandas)",
+        "enabled": true,
+        "action": "BOOST",
+        "score": -2000,
+        "matchAny": false,
+        "conditions": [
+          {
+            "field": "TITLE",
+            "operator": "MATCHES",
+            "value": "\\b(?:dublad[oa]s?|dublagem|nacional|glbo|brasil[._ -]?dub)\\b|(?:dual|multi)[._ -]+(?:pt|por|portuguese|português)\\b|(?:26[45]|web[._-]?dl|bluray|remux)[._ -]+pt[._ -]?br[._+ -]eng\\b"
+          },
+          {
+            "field": "TITLE",
+            "operator": "MATCHES",
+            "value": "\\blegendad[oa]s?\\b|\\b(?:subs?|subtitles?)[._+ \\[\\]-]+(?:pt|por)\\b"
           }
         ],
         "minimumRemaining": 0
@@ -219,9 +274,14 @@
         "matchAny": false,
         "conditions": [
           {
+            "field": "QUALITY",
+            "operator": "IS",
+            "value": "BLURAY,REMUX"
+          },
+          {
             "field": "TITLE",
             "operator": "MATCHES",
-            "value": "(?i)^(?=[\\s\\S]*\\b(?:blu[._-]?ray|bluray|remux)\\b)[\\s\\S]*\\b(?:bludv|starckfilmes|lapumia|comandotorrents|comando|brazukas|torrentdosfilmes|tdf|semtorrent|redecanais|wolverdon)\\b"
+            "value": "\\b(?:bludv|starckfilmes|lapumia|comandotorrents|comando|brazukas|torrentdosfilmes|tdf|semtorrent|redecanais|wolverdon)\\b"
           }
         ],
         "minimumRemaining": 0
@@ -236,7 +296,7 @@
           {
             "field": "TITLE",
             "operator": "MATCHES",
-            "value": "(?i)(?:^|[ ._-])(?:upscaled?|ai[ ._-]?enhanced|ai[ ._-]?upscale|ai2160p|ai1440p|ai1080p|ai720p|upscaling|uprez)(?:$|[ ._-])"
+            "value": "(?:^|[ ._-])(?:upscaled?|ai[ ._-]?enhanced|ai[ ._-]?upscale|ai2160p|ai1440p|ai1080p|ai720p|upscaling|uprez)(?:$|[ ._-])"
           }
         ],
         "minimumRemaining": 5
@@ -251,7 +311,7 @@
           {
             "field": "TITLE",
             "operator": "MATCHES",
-            "value": "(?i)(?:^|[ ._-])(?:upscaled?|ai[ ._-]?enhanced|ai[ ._-]?upscale|ai2160p|ai1440p|ai1080p|ai720p|upscaling|uprez)(?:$|[ ._-])"
+            "value": "(?:^|[ ._-])(?:upscaled?|ai[ ._-]?enhanced|ai[ ._-]?upscale|ai2160p|ai1440p|ai1080p|ai720p|upscaling|uprez)(?:$|[ ._-])"
           }
         ],
         "minimumRemaining": 0
@@ -526,7 +586,7 @@
           {
             "field": "TITLE",
             "operator": "MATCHES",
-            "value": "(?i)(?:^|[ ._-])(?:repack[0-9]*|proper[0-9]*)(?:$|[ ._-])"
+            "value": "(?:^|[ ._-])(?:repack[0-9]*|proper[0-9]*)(?:$|[ ._-])"
           }
         ],
         "minimumRemaining": 0

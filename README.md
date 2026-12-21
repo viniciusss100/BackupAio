@@ -97,9 +97,10 @@ origem à mescla de `Preferred/`; não importe os dois ao mesmo tempo.
   URL de novo substitui a cópia.
 - **Ordenação nativa:** importe **um** dos perfis
   `nuvio.stream-ranking`:
-  - `Nuvio/ordenacao_usenet_nativo.json` — "BR Best Quality
-    (Prokyo + Sterzeck)", voltado a fontes usenet nativas.
-  - `nuvio-sorting-Sterzeck-prioridade.json` — "BR Best Quality".
+  - `Nuvio/ordenacao_usenet_nativo.json` — "BR Best Quality (Vex)",
+    voltado a fontes usenet nativas.
+  - `nuvio-sorting-Sterzeck-prioridade.json` — "BR Best Quality
+    (Sterzeck)", variante com os tiers de grupos Sterzeck separados.
   
   Os dois seguem as mesmas bandas de score: áudio PT 6000, legenda PT
   declarada 2000, marcador PT sem contexto (indício) 1500, com

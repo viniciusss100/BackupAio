@@ -371,15 +371,27 @@ for (const { expr, where } of expressions) {
   }
   const tiersEsperados = ["4K remux", "1080p remux", "4K Blu-ray encode", "1080p Blu-ray encode",
     "4K WEB-DL", "4K WEBRip", "1080p WEB-DL", "1080p WEBRip", "720p and HD", "Other known HD"];
+  // Limites de importação do player (StreamRanking.kt, NuvioTV e
+  // NuvioMobile): nome do perfil/regra/tier até 80, até 24 tiers, até
+  // 80 regras, 1–8 condições por regra, score -10000..10000, value até
+  // 512 caracteres, regex MATCHES até 256 em RE2 (sem lookaround nem
+  // backreference), preferredLanguages com códigos [a-z]{2,8}.
   for (const rel of ["Nuvio/ordenacao_usenet_nativo.json", "nuvio-sorting-Sterzeck-prioridade.json"]) {
     const data = loadJson(rel);
     if (data.format !== "nuvio.stream-ranking" || !data.profile)
       { fail(rel, "formato esperado: {format: 'nuvio.stream-ranking', profile: {...}}"); continue; }
     const p = data.profile;
+    if (!p.name || p.name.length > 80) fail(rel, `nome do perfil fora de 1–80 caracteres: ${p.name}`);
+    if ((p.tiers || []).length > 24) fail(rel, `tiers ${(p.tiers || []).length} (> 24)`);
+    for (const t of p.tiers || [])
+      if (!t.name || t.name.length > 80) fail(rel, `tier sem nome curto: ${t.name}`);
     if (JSON.stringify((p.tiers || []).map((t) => t.name)) !== JSON.stringify(tiersEsperados))
       fail(rel, "tiers fora da hierarquia de vídeo (FHD Remux acima de UHD BluRay/WEB)");
     if (JSON.stringify(p.preferredLanguages) !== JSON.stringify(["pt"]))
       fail(rel, 'preferredLanguages deveria ser só ["pt"] (multi/dual genéricos não promovem)');
+    for (const l of p.preferredLanguages || [])
+      if (!/^[a-z]{2,8}$/.test(l)) fail(rel, `preferredLanguage inválida: ${l}`);
+    if ((p.rules || []).length > 80) fail(rel, `regras ${(p.rules || []).length} (> 80)`);
     const porNome = new Map((p.rules || []).map((r) => [r.name, r]));
     const banda = (prefixo, esperado) => {
       const r = [...porNome.values()].find((x) => x.name.startsWith(prefixo));
@@ -387,19 +399,28 @@ for (const { expr, where } of expressions) {
       else if (r.score !== esperado)
         fail(rel, `regra '${r.name}' com score ${r.score} (banda esperada ${esperado})`);
     };
-    banda("Audio PT", 6000);
+    banda("Audio PT (evidencia", 6000);
     banda("Legenda PT", 2000);
     banda("Marcador PT", 1500);
+    banda("Negacao de dublagem", -8000);
     for (const r of p.rules || []) {
-      if (!["BOOST", "EXCLUDE"].includes(r.action))
+      if (!r.name || r.name.length > 80) fail(rel, `regra sem nome de até 80 caracteres: ${r.name}`);
+      if (!["BOOST", "EXCLUDE", "REQUIRE"].includes(r.action))
         fail(rel, `regra '${r.name}' com action desconhecida: ${r.action}`);
-      if (r.action === "BOOST" && r.score < -4000)
-        fail(rel, `regra '${r.name}' com penalidade ${r.score} derruba dublado abaixo de legendado`);
-      for (const c of r.conditions || []) {
-        if (c.field === "TITLE" && c.operator === "MATCHES") {
+      if (!(r.score >= -10000 && r.score <= 10000))
+        fail(rel, `regra '${r.name}' com score ${r.score} fora de -10000..10000`);
+      const conds = r.conditions || [];
+      if (conds.length < 1 || conds.length > 8)
+        fail(rel, `regra '${r.name}' com ${conds.length} condições (player aceita 1–8)`);
+      for (const c of conds) {
+        if (!c.value || c.value.length > 512)
+          fail(rel, `regra '${r.name}': value com ${(c.value || "").length} caracteres (> 512, limite de importação)`);
+        if (c.operator === "MATCHES") {
+          if (c.value.length > 256)
+            fail(rel, `regra '${r.name}': regex MATCHES com ${c.value.length} caracteres (> 256, limite de importação)`);
+          if (/\(\?<?[=!]/.test(c.value) || /\\[1-9]/.test(c.value))
+            fail(rel, `regra '${r.name}' usa lookaround/backreference (RE2 do player rejeita)`);
           checkRegex(c.value, "", `${rel} regra '${r.name}'`);
-          if (/\(\?<[=!]/.test(c.value))
-            fail(rel, `regra '${r.name}' usa lookbehind no TITLE`);
         }
       }
     }
