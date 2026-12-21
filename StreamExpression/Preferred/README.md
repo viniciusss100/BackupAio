@@ -451,3 +451,31 @@ Trade-off assumido: um possivel falso (filename mentindo) pode
 passar um verificado de qualidade menor — mitigado porque possivel
 exige evidência forte (grupo PT + contexto DUAL, marcador
 declarado, `language(PT)` + contexto de áudio).
+
+## Lista de códigos de áudio pt-BR.ENG (print 09:42)
+
+Print de 2026-12-21 09:42 (Dexter Resurrection S02E08, pós-correção
+do print 09:33): o 4º item, 1080p AMZN WEB-DL
+`...H.264.pt-BR.ENG-LCD` com selo DUBLADO + 🇧🇷, ficou abaixo de
+dois 2160p legendados 💬 (playWEB/NORViNE). `pt-BR.ENG` é lista de
+faixas de áudio (pt-BR + ENG), mas nenhum padrão casava: `pt-BR`
+sozinho deliberadamente não promove (pode ser legenda), não há
+DUAL/DUBLADO/MULTI para o ramo `language(PT)` + contexto, e LCD só
+está nas listas de grupo (que exigem contexto de áudio). Só casava
+"PT Marcador sem trilha" e, com legenda PT no metadado, caía em
+**Legenda PT confirmada** (516.225), abaixo dos 2160p legendados
+(520.225/520.125). A 🇧🇷 vinha do `uLanguages` (idioma parseado).
+
+Correção: lista de códigos de idioma contendo PT no padrão
+`PT Audio declarado` — código PT (`pt-BR`/`pt-PT`/`ptBR`/`POR`/`PT`)
+adjacente a outro código (`ENG`/`EN`/`SPA`/`LAT`/`ITA`/...) com
+separador `.` `-` `_` `+` ou espaço, em qualquer ordem
+(`pt-BR.ENG`, `ENG.pt-BR`, `pt-BR-ENG`, `POR.ENG`, `ptBR.eng`,
+`EN+PT`). Não promove: `pt-BR` sozinho, `PT-BR.Legendado`, lista de
+legendas (`SUBS.pt-BR.ENG`, `[subs pt-BR eng]`, `pt-BR.ENG.SUB`),
+`ENG` sozinho, `NAO DUBLADO` antes da lista. Mesma evidência no
+selo dublado2, no [Dub] e nos defines do StreamNZB (define
+`PT Lista Codigos Audio`, RE2 sem lookbehind). No print, o LCD vira
+**Possivel audio PT** (616.225): acima dos legendados e também do
+PMTP verificado sem resolução (606.475) — dentro dos dublados manda
+a qualidade, e FHD WEB-DL > WEB-DL sem resolução declarada.
