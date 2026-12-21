@@ -76,10 +76,11 @@ function score(s) {
   let total = s.cat ? scoreOf(s.cat) : 0;
   const res = /2160p/i.test(f) ? "2160p" : /1080p/i.test(f) ? "1080p" : /720p/i.test(f) ? "720p" : null;
   if (!res) throw new Error(`resolução não simulada: ${s.id}`);
-  if (/REMUX/i.test(f)) total += scoreOf(res === "2160p" ? "V100 UHD Remux" : res === "1080p" ? "V80 FHD Remux" : "V50 HD BluRay ou Remux");
-  else if (/WEB-DL/i.test(f)) total += scoreOf(res === "2160p" ? "V85 UHD WEB-DL" : res === "1080p" ? "V65 FHD WEB-DL" : "V45 HD WEB-DL");
-  else if (/\bWEB\b/i.test(f)) total += scoreOf(res === "2160p" ? "V75 UHD WEBRip" : res === "1080p" ? "V60 FHD WEBRip" : "V40 HD WEBRip");
-  else total += scoreOf(res === "2160p" ? "V70 UHD fonte nao classificada" : res === "1080p" ? "V50 FHD fonte nao classificada" : "V30 HD fonte nao classificada");
+  if (/REMUX/i.test(f)) total += scoreOf(res === "2160p" ? "UHD Remux" : res === "1080p" ? "FHD Remux" : "HD BluRay ou Remux");
+  else if (/WEB-DL/i.test(f)) total += scoreOf(res === "2160p" ? "UHD WEB-DL" : res === "1080p" ? "FHD WEB-DL" : "HD WEB-DL");
+  else if (/\bWEB\b/i.test(f)) total += scoreOf(res === "2160p" ? "UHD WEBRip" : res === "1080p" ? "FHD WEBRip" : "HD WEBRip");
+  else if (/BluRay/i.test(f)) total += scoreOf(res === "2160p" ? "UHD BluRay encode" : res === "1080p" ? "FHD BluRay encode" : "HD BluRay ou Remux");
+  else total += scoreOf(res === "2160p" ? "UHD fonte nao classificada" : res === "1080p" ? "FHD fonte nao classificada" : "HD fonte nao classificada");
   if (/\bDV\b|DoVi/i.test(f)) total += scoreOf("Imagem DV declarada");
   else if (/\bHDR\b/i.test(f)) total += scoreOf("Imagem HDR ou HLG declarada");
   if (/DDP|DD\+|DD_5\.1|DD5\.1/i.test(f)) total += scoreOf("Audio com perdas multicanal anunciado");
@@ -102,10 +103,12 @@ const check = (label, ok) => { console.log(`${ok ? "OK  " : "FALHA"} ${label}`);
 // Escala de idioma: degraus de 100.000. O AIOStreams limita o score de
 // cada expressão ranked a ±1.000.000 (schemas.ts: z.number().min(-1_000_000)
 // .max(1_000_000)) — os bônus antigos de até 2.000.000 eram rejeitados/
-// zerados na importação. Qualidade reescalada ÷4 (V10–V100 viram
-// 2.500–25.000; amplitude total com bônus/penalidades ≈ -21.250..+26.563,
-// menor que o degrau de 100.000: nenhum salto de qualidade atravessa um
-// nível de idioma, e o total máximo ≈ 826.563 < 1.000.000.
+// zerados na importação. Qualidade segue a hierarquia de vídeo do
+// trash-guides-ptbr (ver seção de hierarquia abaixo): degraus de
+// 8.000–30.000 espaçados de 2.000; amplitude total com
+// bônus/penalidades ≈ -21.750..+31.575 (~53.325), menor que o degrau
+// de 100.000: nenhum salto de qualidade atravessa um nível de idioma,
+// e o total máximo ≈ 831.575 < 1.000.000.
 const escala = ["Audio PT verificado na faixa", "Audio PT confirmado pela fonte",
   "Possivel audio PT", "Legenda PT confirmada", "Legenda PT forcada",
   "Possivel legenda PT", "Indicio PT sem trilha", "Indicio PT (grupos Included)"];
@@ -124,7 +127,8 @@ check("legenda/indício excluem áudio PT (um bônus só por stream)",
 // estavam ANTES de "Possivel audio PT"/"Audio PT provavel (Included)",
 // então o negate(rseMatched(...)) delas nunca disparava e o stream
 // somava 600.000 (provavel) + 500.000 (legenda) + qualidade =
-// 1.123.025, acima do teto e dos verificados (~826 mil). A ordem tem
+// 1.123.025, acima do teto e dos verificados (~830 mil na escala
+// atual). A ordem tem
 // que ser prioridade decrescente, cada categoria negando todas as
 // acima dela (confirmado exclui verificado pela condição audioTrack,
 // superconjunto da do verificado, não por nome).
@@ -249,11 +253,11 @@ check("screenshot3: MULTI abaixo de todos os DUAL, incl. DomLara e 1080p",
   pos3("remux-multi-ben") === s3.length - 1 &&
   pos3("webdl-dual-domlara") < pos3("remux-multi-ben"));
 
-// Screenshot 4 (A Odisseia, 2026-12-21 01:28): verificados ~826 mil no
+// Screenshot 4 (A Odisseia, 2026-12-21 01:28): verificados no
 // topo, mas abaixo "Audio PT provavel (Included)" + "Legenda PT
 // confirmada" somando 1.123.025/1.121.725 — dois bônus de idioma no
 // mesmo stream (ordem da lista, ver checks acima). Pós-fix: um bônus
-// só, o maior nível: provavel+legenda ≈ 623 mil, abaixo de qualquer
+// só, o maior nível: provavel+legenda ≈ 624 mil, abaixo de qualquer
 // verificado; possivel+provavel simultâneo também é um bônus só.
 const screenshot4 = [
   { id: "verificado-2160p-remux", filename: "The.Odyssey.2026.2160p.UHD.BluRay.Remux.DV.TrueHD.Atmos.DUAL-Rick.SD", bitrate: 80, cached: true, audioLangs: ["English", "Portuguese (Brazil)"], subtitleLangs: ["Portuguese (Brazil)"] },
@@ -263,15 +267,95 @@ const screenshot4 = [
 const s4 = byScore(screenshot4);
 console.log("--- screenshot 4 A Odisseia (só score) ---");
 for (const s of s4) console.log(`score=${s.score} ${s.id} categoria=${s.cat}`);
-check("screenshot4: provavel+legenda = um bônus só (~623 mil, nunca >826 mil)",
+check("screenshot4: provavel+legenda = um bônus só (~624 mil, nunca >830 mil)",
   screenshot4[1].cat === "Audio PT provavel (Included)" &&
   screenshot4[1].score > 600000 && screenshot4[1].score < 700000);
 check("screenshot4: possivel+provavel+legenda = um bônus só (possivel)",
   screenshot4[2].cat === "Possivel audio PT" &&
   screenshot4[2].score > 600000 && screenshot4[2].score < 700000);
-check("screenshot4: verificado acima dos provavel/possivel, teto teórico 826.563",
+check("screenshot4: verificado acima dos provavel/possivel, teto teórico 831.575",
   s4[0].id === "verificado-2160p-remux" &&
-  screenshot4.every((s) => s.score <= 826563));
+  screenshot4.every((s) => s.score <= 831575));
 
-console.log(`Casos: ${cases.length} + ${screenshot.length} + ${screenshot2.length} + ${screenshot3.length} + ${screenshot4.length} (screenshots) | erros: ${errors}`);
+// Variantes do trash-guides-ptbr (branch stable, consulta 2026-12-21):
+// BRASIL/BR + DUB, [audio-[EN+PT]], PORT-BR e [subs-[PT]] que os
+// padrões anteriores não cobriam. NAO BRASIL DUB nunca casa como áudio.
+const trash = [
+  { id: "brasil-dub", filename: "Filme.2026.1080p.WEB-DL.BRASIL.DUB-GRUPO.mkv", bitrate: 12 },
+  { id: "br-dub", filename: "Filme.2026.1080p.WEB-DL.BR.DUB-GRUPO.mkv", bitrate: 12 },
+  { id: "dub-brasil", filename: "Filme.2026.1080p.WEB-DL.DUB.BRASIL-GRUPO.mkv", bitrate: 12 },
+  { id: "audio-bracket-aninhado", filename: "Filme.2026.1080p.WEB-DL.[audio-[EN+PT]]-GRUPO.mkv", bitrate: 12 },
+  { id: "nao-brasil-dub", filename: "Filme.2026.1080p.WEB-DL.NAO.BRASIL.DUB.Legendado-GRUPO.mkv", bitrate: 12, subtitleLangs: ["Portuguese (Brazil)"] },
+  { id: "port-br-legendado", filename: "Filme.2026.1080p.WEB-DL.LEGENDADO.PORT-BR-GRUPO.mkv", bitrate: 12 },
+  { id: "subs-bracket-aninhado", filename: "Filme.2026.1080p.WEB-DL.[subs-[PT]]-GRUPO.mkv", bitrate: 12 },
+].map(enrich);
+console.log("--- variantes trash-guides-ptbr ---");
+for (const s of trash) console.log(`score=${s.score} ${s.id.padEnd(26)} categoria=${s.cat ?? "(nenhuma)"}`);
+check("trash: BRASIL.DUB / BR.DUB / DUB.BRASIL = possivel audio PT",
+  trash.slice(0, 3).every((s) => s.cat === "Possivel audio PT"));
+check("trash: [audio-[EN+PT]] = possivel audio PT",
+  trash[3].cat === "Possivel audio PT");
+check("trash: NAO BRASIL DUB não casa como áudio (só legenda)",
+  trash[4].cat === "Legenda PT confirmada");
+check("trash: LEGENDADO PORT-BR e [subs-[PT]] = possivel legenda PT",
+  trash[5].cat === "Possivel legenda PT" && trash[6].cat === "Possivel legenda PT");
+check("trash: refino de qualidade (HDR10 175 < HDR10+ 200, Atmos 75, premium 100)",
+  scoreOf("Imagem HDR10 declarada") === 175 &&
+  scoreOf("Imagem HDR10+ - apenas bonus HDR10") === 200 &&
+  scoreOf("Audio Atmos - desempate") === 75 &&
+  scoreOf("TRASH grupo premium - desempate") === 100);
+
+
+// Hierarquia de vídeo do trash-guides-ptbr (perfil 4K/HDR, branch
+// stable, consulta 2026-12-21) — decisão de Ethan de seguir a dele:
+// UHD Remux +7000 > FHD Remux +6750 > UHD BluRay +4000 > FHD BluRay
+// +3500 > UHD Web +3000 > FHD Web +2500 > HD Remux +2250 > HD BluRay
+// +2000 > HD Web +1750. Aqui: mesmos degraus reescalados com
+// espaçamento de 2.000 (WEBRip logo abaixo do WEB-DL da mesma
+// resolução; HD BluRay/Remux seguem numa categoria só, como antes).
+// Bônus secundários somam no máximo 1.575 (T1 750 + DV 250 + lossless
+// 200 + Atmos 75 + SeaDex 75 + premium 100 + cache 125; imagem e áudio
+// são exclusivos por família via negate, T1/T2/T3 são grupos disjuntos),
+// menos que o espaçamento: nenhum bônus inverte degrau adjacente.
+// Fonte não classificada empata com o WEB-DL da resolução abaixo
+// (UHD s/ fonte = FHD WEB-DL etc.): bônus reais desempatam, sem
+// promover acima do degrau seguinte. Penalidades continuam
+// rebaixando de verdade: LQ -12.500 (UHD Remux LQ cai abaixo de
+// UHD WEB-DL limpo, caso MULTI-Ben.The.Men) e upscale -11.250
+// (UHD Remux upscale cai abaixo de UHD WEB-DL).
+const hierarquia = ["UHD Remux", "FHD Remux", "UHD BluRay encode",
+  "FHD BluRay encode", "UHD WEB-DL", "UHD WEBRip", "FHD WEB-DL",
+  "FHD WEBRip", "HD BluRay ou Remux", "HD WEB-DL", "HD WEBRip"];
+check("hierarquia trash: degraus decrescentes, espaçamento >= 2.000",
+  hierarquia.every((n, i) => i === 0 ||
+    scoreOf(hierarquia[i - 1]) - scoreOf(n) >= 2000) &&
+  scoreOf("FHD Remux") > scoreOf("UHD BluRay encode") &&
+  scoreOf("FHD Remux") > scoreOf("UHD WEB-DL"));
+check("hierarquia trash: bônus secundários (máx 1.575) não invertem degrau",
+  scoreOf("T1") + scoreOf("Imagem DV declarada") +
+  scoreOf("Audio lossless anunciado no arquivo") +
+  scoreOf("Audio Atmos - desempate") + scoreOf("SeaDex Best exato - somente anime") +
+  scoreOf("TRASH grupo premium - desempate") + scoreOf("Em cache - desempate") === 1575);
+const hier = [
+  { id: "fhd-remux-dublado", filename: "Filme.2026.1080p.BluRay.REMUX.DUBLADO-GRUPO.mkv", bitrate: 35 },
+  { id: "uhd-bluray-dublado", filename: "Filme.2026.2160p.BluRay.DUBLADO-GRUPO.mkv", bitrate: 45 },
+  { id: "uhd-webdl-dublado", filename: "Filme.2026.2160p.WEB-DL.DUBLADO-GRUPO.mkv", bitrate: 25 },
+  { id: "fhd-remux-legendado", filename: "Filme.2026.1080p.BluRay.REMUX-GRUPO.mkv", bitrate: 35, subtitleLangs: ["Portuguese (Brazil)"] },
+  { id: "uhd-webdl-legendado", filename: "Filme.2026.2160p.WEB-DL-GRUPO.mkv", bitrate: 25, subtitleLangs: ["Portuguese (Brazil)"] },
+  { id: "uhd-remux-legendado", filename: "Filme.2026.2160p.BluRay.REMUX-GRUPO.mkv", bitrate: 60, subtitleLangs: ["Portuguese (Brazil)"] },
+].map(enrich);
+const sh = byScore(hier);
+console.log("--- hierarquia de vídeo trash-guides-ptbr ---");
+for (const s of sh) console.log(`score=${s.score} ${s.id.padEnd(24)} categoria=${s.cat ?? "(nenhuma)"}`);
+const posh = (id) => sh.findIndex((s) => s.id === id);
+check("hierarquia: FHD Remux dublado > UHD BluRay dublado > UHD WEB-DL dublado",
+  posh("fhd-remux-dublado") < posh("uhd-bluray-dublado") &&
+  posh("uhd-bluray-dublado") < posh("uhd-webdl-dublado"));
+check("hierarquia: FHD Remux legendado > UHD WEB-DL legendado",
+  posh("fhd-remux-legendado") < posh("uhd-webdl-legendado"));
+check("hierarquia: dublado FHD Remux > legendado UHD Remux (degrau de idioma)",
+  posh("fhd-remux-dublado") < posh("uhd-remux-legendado") &&
+  hier[0].score === 628000 && hier[5].score === 530000);
+
+console.log(`Casos: ${cases.length} + ${screenshot.length} + ${screenshot2.length} + ${screenshot3.length} + ${screenshot4.length} (screenshots) + ${trash.length} (trash) + ${hier.length} (hierarquia) | erros: ${errors}`);
 process.exit(errors ? 1 : 0);

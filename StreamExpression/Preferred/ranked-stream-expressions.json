@@ -1,87 +1,87 @@
 [
   {
-    "expression": "/* V100 UHD Remux */ quality(resolution(streams, '2160p'), 'BluRay REMUX')",
-    "score": 25000,
+    "expression": "/* UHD Remux */ quality(resolution(streams, '2160p'), 'BluRay REMUX')",
+    "score": 30000,
     "enabled": true
   },
   {
-    "expression": "/* V90 UHD BluRay encode */ quality(resolution(streams, '2160p'), 'BluRay')",
-    "score": 22500,
+    "expression": "/* FHD Remux */ quality(resolution(streams, '1080p'), 'BluRay REMUX')",
+    "score": 28000,
     "enabled": true
   },
   {
-    "expression": "/* V85 UHD WEB-DL */ quality(resolution(streams, '2160p'), 'WEB-DL')",
-    "score": 21250,
+    "expression": "/* UHD BluRay encode */ quality(resolution(streams, '2160p'), 'BluRay')",
+    "score": 24000,
     "enabled": true
   },
   {
-    "expression": "/* V80 FHD Remux */ quality(resolution(streams, '1080p'), 'BluRay REMUX')",
+    "expression": "/* FHD BluRay encode */ quality(resolution(streams, '1080p'), 'BluRay')",
+    "score": 22000,
+    "enabled": true
+  },
+  {
+    "expression": "/* UHD WEB-DL */ quality(resolution(streams, '2160p'), 'WEB-DL')",
     "score": 20000,
     "enabled": true
   },
   {
-    "expression": "/* V75 UHD WEBRip */ quality(resolution(streams, '2160p'), 'WEBRip')",
-    "score": 18750,
+    "expression": "/* UHD WEBRip */ quality(resolution(streams, '2160p'), 'WEBRip')",
+    "score": 18000,
     "enabled": true
   },
   {
-    "expression": "/* V70 FHD BluRay encode */ quality(resolution(streams, '1080p'), 'BluRay')",
-    "score": 17500,
+    "expression": "/* FHD WEB-DL */ quality(resolution(streams, '1080p'), 'WEB-DL')",
+    "score": 16000,
     "enabled": true
   },
   {
-    "expression": "/* V65 FHD WEB-DL */ quality(resolution(streams, '1080p'), 'WEB-DL')",
-    "score": 16250,
+    "expression": "/* FHD WEBRip */ quality(resolution(streams, '1080p'), 'WEBRip')",
+    "score": 14000,
     "enabled": true
   },
   {
-    "expression": "/* V60 FHD WEBRip */ quality(resolution(streams, '1080p'), 'WEBRip')",
-    "score": 15000,
+    "expression": "/* HD BluRay ou Remux */ quality(resolution(streams, '720p'), 'BluRay', 'BluRay REMUX')",
+    "score": 12000,
     "enabled": true
   },
   {
-    "expression": "/* V50 HD BluRay ou Remux */ quality(resolution(streams, '720p'), 'BluRay', 'BluRay REMUX')",
-    "score": 12500,
-    "enabled": true
-  },
-  {
-    "expression": "/* V45 HD WEB-DL */ quality(resolution(streams, '720p'), 'WEB-DL')",
-    "score": 11250,
-    "enabled": true
-  },
-  {
-    "expression": "/* V40 HD WEBRip */ quality(resolution(streams, '720p'), 'WEBRip')",
+    "expression": "/* HD WEB-DL */ quality(resolution(streams, '720p'), 'WEB-DL')",
     "score": 10000,
     "enabled": true
   },
   {
-    "expression": "/* V70 UHD fonte nao classificada */ negate(rseMatched(streams), resolution(streams, '2160p'))",
-    "score": 17500,
+    "expression": "/* HD WEBRip */ quality(resolution(streams, '720p'), 'WEBRip')",
+    "score": 8000,
     "enabled": true
   },
   {
-    "expression": "/* V60 QHD fonte nao classificada */ negate(rseMatched(streams), resolution(streams, '1440p'))",
-    "score": 15000,
+    "expression": "/* UHD fonte nao classificada */ negate(rseMatched(streams), resolution(streams, '2160p'))",
+    "score": 16000,
     "enabled": true
   },
   {
-    "expression": "/* V50 FHD fonte nao classificada */ negate(rseMatched(streams), resolution(streams, '1080p'))",
-    "score": 12500,
+    "expression": "/* QHD fonte nao classificada */ negate(rseMatched(streams), resolution(streams, '1440p'))",
+    "score": 12000,
     "enabled": true
   },
   {
-    "expression": "/* V30 HD fonte nao classificada */ negate(rseMatched(streams), resolution(streams, '720p'))",
-    "score": 7500,
+    "expression": "/* FHD fonte nao classificada */ negate(rseMatched(streams), resolution(streams, '1080p'))",
+    "score": 10000,
     "enabled": true
   },
   {
-    "expression": "/* V20 Fonte SD identificada */ negate(rseMatched(streams), quality(streams, 'DVD REMUX', 'DVDRip', 'BluRay', 'WEB-DL', 'WEBRip', 'HDTV', 'HDRip', 'HC HD-Rip'))",
-    "score": 5000,
+    "expression": "/* HD fonte nao classificada */ negate(rseMatched(streams), resolution(streams, '720p'))",
+    "score": 6000,
     "enabled": true
   },
   {
-    "expression": "/* V10 Fonte desconhecida */ negate(rseMatched(streams), streams)",
-    "score": 2500,
+    "expression": "/* Fonte SD identificada */ negate(rseMatched(streams), quality(streams, 'DVD REMUX', 'DVDRip', 'BluRay', 'WEB-DL', 'WEBRip', 'HDTV', 'HDRip', 'HC HD-Rip'))",
+    "score": 4000,
+    "enabled": true
+  },
+  {
+    "expression": "/* Fonte desconhecida */ negate(rseMatched(streams), streams)",
+    "score": 2000,
     "enabled": true
   },
   {
@@ -101,7 +101,7 @@
   },
   {
     "expression": "/* Transformacao upscale ou AI declarada */ visualTag(streams, 'Upscaled', 'AI')",
-    "score": -8750,
+    "score": -11250,
     "enabled": true
   },
   {
@@ -116,7 +116,7 @@
   },
   {
     "expression": "/* Imagem HDR10 declarada */ negate(visualTag(streams, 'DV', 'HDR+DV', 'HDR10+'), visualTag(streams, 'HDR10'))",
-    "score": 200,
+    "score": 175,
     "enabled": true
   },
   {
@@ -141,7 +141,7 @@
   },
   {
     "expression": "/* Audio Atmos - desempate */ audioTag(streams, 'Atmos')",
-    "score": 38,
+    "score": 75,
     "enabled": true
   },
   {
@@ -151,7 +151,7 @@
   },
   {
     "expression": "/* TRASH grupo premium - desempate */ regexMatched(streams, 'TRASH premium grupos 1', 'TRASH premium grupos 2')",
-    "score": 25,
+    "score": 100,
     "enabled": true
   },
   {
