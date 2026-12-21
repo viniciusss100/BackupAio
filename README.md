@@ -38,6 +38,7 @@ https://raw.githubusercontent.com/viniciusss100/BackupAio/main/<caminho>
 | `StreamExpression/Prokio/ranked-stream-expressions-2026-11-08.18-06.json` | Expressões ranqueadas com score (61). |
 | `StreamExpression/Prokio/ranked-regex-patterns-2026-11-08.18-07.json` | Padrões regex ranqueados (42) — áudio PT verificado etc. |
 | `StreamExpression/Prokio/preferred-stream-expressions-2026-11-08.18-05.json` | Expressões preferidas (16), ligadas aos padrões acima via `rseMatched`. |
+| `StreamExpression/Preferred/` | **Mescla Prokio + Included para as expressões preferenciais** (dublado no topo): 20 tiers preferenciais + 63 ranked + 42 padrões, README com a comparação e `testar.mjs` de ordenação. Importar substituindo os conjuntos Prokio equivalentes. |
 
 ### StreamNZB
 
@@ -61,7 +62,8 @@ https://raw.githubusercontent.com/viniciusss100/BackupAio/main/<caminho>
 ## Como usar
 
 1. **AIOStreams:** importe as expressões de `StreamExpression/` (Included →
-   Excluded → Required; Prokio para ranking) e a regex de `Regex/`.
+   Excluded → Required; `Preferred/` para dublado no topo — ver o README
+   da pasta) e a regex de `Regex/`.
    O CSS vai no campo de CSS customizado, se a sua instância suportar.
 2. **StreamNZB:** importe `StreamNZB/Dublado-PT-BR-AIOStreams-.txt` ou cole
    os defines de `StreamNZB/streamnzb-defines.txt`.
