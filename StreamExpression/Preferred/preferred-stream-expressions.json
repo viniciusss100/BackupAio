@@ -1,34 +1,10 @@
 [
   {
-    "expression": "/* Audio PT verificado na faixa */ rseMatched(streams, 'Audio PT verificado na faixa')",
+    "expression": "/* Audio PT */ rseMatched(streams, 'Audio PT verificado na faixa', 'Audio PT confirmado pela fonte', 'Possivel audio PT', 'Audio PT provavel (Included)')",
     "enabled": true
   },
   {
-    "expression": "/* Audio PT confirmado pela fonte */ rseMatched(streams, 'Audio PT confirmado pela fonte')",
-    "enabled": true
-  },
-  {
-    "expression": "/* Possivel ou provavel audio PT */ rseMatched(streams, 'Possivel audio PT', 'Audio PT provavel (Included)')",
-    "enabled": true
-  },
-  {
-    "expression": "/* Legenda PT confirmada */ rseMatched(streams, 'Legenda PT confirmada')",
-    "enabled": true
-  },
-  {
-    "expression": "/* Legenda PT forcada */ rseMatched(streams, 'Legenda PT forcada')",
-    "enabled": true
-  },
-  {
-    "expression": "/* Possivel legenda PT */ rseMatched(streams, 'Possivel legenda PT')",
-    "enabled": true
-  },
-  {
-    "expression": "/* Indicio PT sem trilha */ rseMatched(streams, 'Indicio PT sem trilha')",
-    "enabled": true
-  },
-  {
-    "expression": "/* Indicio PT (grupos Included) */ rseMatched(streams, 'Indicio PT (grupos Included)')",
+    "expression": "/* Legenda PT ou indicio */ rseMatched(streams, 'Legenda PT confirmada', 'Legenda PT forcada', 'Possivel legenda PT', 'Indicio PT sem trilha', 'Indicio PT (grupos Included)')",
     "enabled": true
   },
   {
