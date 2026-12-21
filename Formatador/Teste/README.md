@@ -10,15 +10,17 @@ No formatter (`formatador-reduzido-aiosapp.json`), o trecho de idioma do
 nome é:
 
 ```
-{stream.ulanguageEmojis::exists[" • 🇧🇷"||""]}{stream.ulanguageEmojis::exists::isfalse::and::stream.usubtitleEmojis::exists[" • 💬"||""]}
+{stream.uLanguages::in('Portuguese','Portuguese (Brazil)','Portuguese (Portugal)')[" • 🇧🇷"||""]}{stream.uLanguages::in('Portuguese','Portuguese (Brazil)','Portuguese (Portugal)')::isfalse::and::stream.uSubtitles::in('Portuguese','Portuguese (Brazil)','Portuguese (Portugal)')[" • 💬"||""]}
 ```
 
-- `stream.ulanguageEmojis`: idiomas de **áudio** do stream filtrados pelas
+- `stream.uLanguages`: idiomas de **áudio** do stream filtrados pelas
   preferências do usuário (doc oficial do AIOStreams: `languages` vem do
   filename ou das faixas de áudio; `uLanguages` filtra pelos configurados).
-  Com português configurado, existir = há áudio PT → nome ganha **🇧🇷**.
-- `stream.usubtitleEmojis`: idem para **legendas** embutidas. Só aparece
-  **💬** quando não há áudio no idioma do usuário, mas há legenda.
+  O `::in('Portuguese',...)` garante que a **🇧🇷** é português de fato —
+  a versão anterior (`ulanguageEmojis::exists`) acendia para qualquer
+  idioma configurado.
+- `stream.uSubtitles`: idem para **legendas** embutidas. Só aparece
+  **💬** quando não há áudio PT, mas há legenda PT.
 
 O selo dublado2 segue a mesma ideia: o `pattern` dele casa o **🇧🇷** do
 nome formatado (áudio PT identificado) e marcadores explícitos de áudio no
