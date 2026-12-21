@@ -189,6 +189,31 @@ function checkFormatter(text, where) {
     if (!FMT_MODS.has(m[1].toLowerCase())) fail(where, `modificador de formatter desconhecido: ::${m[1]}`);
 }
 
+// --- Formatter nativo do Nuvio (debrid/usenet integrado) ---
+// Variáveis que o Nuvio fornece ao template (buildValues do
+// DebridStreamFormatter + UsenetResultValues, código público
+// NuvioMedia/NuvioTV). Variável fora da lista renderiza vazio em
+// silêncio no app, então o validador reprova. Modificadores do
+// DebridStreamTemplateEngine: exists/istrue/isfalse/and/or nas
+// condições; join/bytes/time/title/lower/upper/replace nos valores.
+const NUVIO_FMT_VARS = new Set(("stream.title stream.year stream.season stream.episode " +
+  "stream.seasons stream.episodes stream.seasonEpisode stream.formattedEpisodes " +
+  "stream.formattedSeasons stream.resolution stream.library stream.quality stream.visualTags " +
+  "stream.audioTags stream.audioChannels stream.languages stream.languageEmojis stream.size " +
+  "stream.folderSize stream.encode stream.indexer stream.network stream.releaseGroup " +
+  "stream.duration stream.edition stream.filename stream.regexMatched stream.rseMatched " +
+  "stream.type stream.age stream.bitrate stream.tier service.cached service.shortName " +
+  "service.name addon.name").split(" ").map((x) => x.toLowerCase()));
+const NUVIO_FMT_MODS = new Set("exists istrue isfalse and or join bytes time title lower upper replace".split(" "));
+function checkFormatterNuvio(text, where) {
+  for (const m of text.matchAll(/\{([a-zA-Z]+\.[a-zA-Z]+)/g))
+    if (!NUVIO_FMT_VARS.has(m[1].toLowerCase()))
+      fail(where, `variável fora do formatter nativo do Nuvio: {${m[1]}}`);
+  for (const m of text.matchAll(/::([a-zA-Z]+)(?=\(|::|\[|\}|$)/g))
+    if (!NUVIO_FMT_MODS.has(m[1].toLowerCase()))
+      fail(where, `modificador fora do formatter nativo do Nuvio: ::${m[1]}`);
+}
+
 function scan(node, where) {
   if (Array.isArray(node)) {
     const strs = node.filter((x) => typeof x === "string").map((x) => x.toLowerCase());
@@ -232,8 +257,13 @@ for (const file of walk(root)) {
       }
     }
     if (data && typeof data.name === "string" && typeof data.description === "string" && rel.includes("Formatador")) {
-      checkFormatter(data.name, `${rel}.name`);
-      checkFormatter(data.description, `${rel}.description`);
+      if (rel.startsWith("Formatador/Nuvio/")) {
+        checkFormatterNuvio(data.name, `${rel}.name`);
+        checkFormatterNuvio(data.description, `${rel}.description`);
+      } else {
+        checkFormatter(data.name, `${rel}.name`);
+        checkFormatter(data.description, `${rel}.description`);
+      }
     }
   } else if (ext === ".css") {
     const css = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
