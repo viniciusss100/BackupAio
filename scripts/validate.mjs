@@ -61,7 +61,7 @@ for (const file of walk(root)) {
     const css = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
     const open = (css.match(/\{/g) || []).length, close = (css.match(/\}/g) || []).length;
     if (open !== close) fail(rel, `chaves desbalanceadas (${open} abertas, ${close} fechadas)`);
-  } else if (rel === "streamnzb-defines.txt") {
+  } else if (rel === "StreamNZB/streamnzb-defines.txt") {
     const text = readFileSync(file, "utf8");
     for (const m of text.matchAll(/matches "([^"]+)"/g)) checkRegex(m[1], "", rel);
   }

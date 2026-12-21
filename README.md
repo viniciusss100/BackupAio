@@ -6,7 +6,9 @@ com foco em releases dublados/PT-BR: expressões de stream, regex, selos
 
 > **Aviso sobre os caminhos:** vários arquivos são importados por URL *raw*
 > do GitHub. Não renomeie nem mova arquivos existentes sem atualizar quem
-> importa — o link quebra. Organização nova deve ser aditiva.
+> importa — o link quebra. Organização nova deve ser aditiva. Exceção:
+> os arquivos do StreamNZB foram movidos para `StreamNZB/` em dez/2026;
+> imports raw dos caminhos antigos na raiz precisam ser atualizados.
 
 URL base raw (branch `main`):
 
@@ -21,8 +23,6 @@ https://raw.githubusercontent.com/viniciusss100/BackupAio/main/<caminho>
 | Arquivo | O que é |
 | --- | --- |
 | `AiostreamsApp.css` | Tema "Cinema Lite" da lista de versões (TV/desktop/mobile): cores sólidas, foco instantâneo, selos desenhados na própria imagem. Só apresentação. |
-| `Dublado-PT-BR-AIOStreams-.txt` | Perfil StreamNZB exportado (`SNZBP1:`, gzip+base64) "Dublado PT-BR (AIOStreams)", preset 4K, 66 regras. Importar no StreamNZB. |
-| `streamnzb-defines.txt` | Defines do StreamNZB: detecção de áudio/legenda PT, exclusão de não-dublado e listas de grupos BR. |
 | `Regex/excluded-regex.json` | Regex de exclusão por extensão (iso, zip, rar, exe etc.). |
 | `ReleaseGroups/release-groups.json` | Lista de release groups brasileiros (131 grupos). |
 
@@ -38,6 +38,13 @@ https://raw.githubusercontent.com/viniciusss100/BackupAio/main/<caminho>
 | `StreamExpression/Prokio/ranked-stream-expressions-2026-11-08.18-06.json` | Expressões ranqueadas com score (61). |
 | `StreamExpression/Prokio/ranked-regex-patterns-2026-11-08.18-07.json` | Padrões regex ranqueados (42) — áudio PT verificado etc. |
 | `StreamExpression/Prokio/preferred-stream-expressions-2026-11-08.18-05.json` | Expressões preferidas (16), ligadas aos padrões acima via `rseMatched`. |
+
+### StreamNZB
+
+| Arquivo | O que é |
+| --- | --- |
+| `StreamNZB/Dublado-PT-BR-AIOStreams-.txt` | Perfil StreamNZB exportado (`SNZBP1:`, gzip+base64) "Dublado PT-BR (AIOStreams)", preset 4K, 66 regras. Importar no StreamNZB. |
+| `StreamNZB/streamnzb-defines.txt` | Defines do StreamNZB: detecção de áudio/legenda PT, exclusão de não-dublado e listas de grupos BR. |
 
 ### Nuvio
 
@@ -56,8 +63,8 @@ https://raw.githubusercontent.com/viniciusss100/BackupAio/main/<caminho>
 1. **AIOStreams:** importe as expressões de `StreamExpression/` (Included →
    Excluded → Required; Prokio para ranking) e a regex de `Regex/`.
    O CSS vai no campo de CSS customizado, se a sua instância suportar.
-2. **StreamNZB:** importe `Dublado-PT-BR-AIOStreams-.txt` ou cole os defines
-   de `streamnzb-defines.txt`.
+2. **StreamNZB:** importe `StreamNZB/Dublado-PT-BR-AIOStreams-.txt` ou cole
+   os defines de `StreamNZB/streamnzb-defines.txt`.
 3. **Nuvio:** importe um dos perfis de ordenação, `Selos/nuvio.json` e
    `Selos/filtros.json` pela URL raw ou pelo arquivo.
 
@@ -79,7 +86,7 @@ Nuvio/StreamNZB), chaves do CSS balanceadas, valores duplicados em listas e
   os PNG ou remover reduziria muito o repo — mas pode haver import externo
   por URL raw; confirmar antes.
 - Nomes para padronizar um dia (quebra link raw, exige atualizar imports):
-  `Dublado-PT-BR-AIOStreams-.txt` (hífen sobrando no fim),
+  `StreamNZB/Dublado-PT-BR-AIOStreams-.txt` (hífen sobrando no fim),
   `StreamExpression/Prokio/` (o perfil se chama "Prokyo"),
   exports datados de novembro/2026.
 - `Selos/nuvio.json` depende das imagens do repo `leonevz/Elite-Badges`;
