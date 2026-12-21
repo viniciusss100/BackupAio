@@ -189,5 +189,23 @@ for (const { expr, where } of expressions) {
       if (!expressionNames.has(n)) fail(where, `rseMatched cita expressão inexistente: '${n}'`);
 }
 
+// Conjunto mesclado Preferred/: os nomes citados precisam existir no
+// próprio conjunto (não só em Prokio/), para o import ser autossuficiente.
+{
+  const dir = join(root, "StreamExpression/Preferred");
+  const load = (f) => JSON.parse(readFileSync(join(dir, f), "utf8"));
+  const prefNames = new Set(load("ranked-stream-expressions.json")
+    .map((e) => e.expression.match(/^\/\*\s*(.+?)\s*\*\//)?.[1]).filter(Boolean));
+  const prefPatterns = new Set(load("ranked-regex-patterns.json").map((e) => e.name));
+  for (const e of load("preferred-stream-expressions.json"))
+    for (const args of callArgs("rseMatched", e.expression))
+      for (const n of topQuoted(args))
+        if (!prefNames.has(n)) fail("Preferred/preferred-stream-expressions.json", `rseMatched cita categoria fora do conjunto: '${n}'`);
+  for (const e of load("ranked-stream-expressions.json"))
+    for (const args of callArgs("regexMatched", e.expression))
+      for (const n of topQuoted(args))
+        if (!prefPatterns.has(n)) fail("Preferred/ranked-stream-expressions.json", `regexMatched cita padrão fora do conjunto: '${n}'`);
+}
+
 console.log(`JSON: ${jsonCount} arquivos | regex verificadas: ${regexCount} | erros: ${errors}`);
 process.exit(errors ? 1 : 0);

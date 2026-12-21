@@ -1,0 +1,123 @@
+#!/usr/bin/env node
+// Simulação determinística da mescla Prokio + Included (expressões
+// preferenciais): lê a ordem dos tiers de preferred-stream-expressions.json,
+// os padrões reais de ranked-regex-patterns.json e as listas de keywords das
+// categorias novas de ranked-stream-expressions.json, classifica streams
+// fictícios e ordena por tier (primeira expressão preferencial que casa,
+// conforme a doc oficial do AIOStreams) e resolução.
+// Limitação: isto NÃO executa o motor SEL do AIOStreams; reproduz a lógica
+// das categorias (áudio PT verificado/possível/provável, legenda, indício)
+// sobre os atributos declarados de cada caso. A ordem final real também
+// depende dos critérios de Sorting configurados (posição do critério de
+// expressões preferenciais e desempates como qualidade/cache).
+// Uso: node StreamExpression/Preferred/testar.mjs
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const dir = dirname(fileURLToPath(import.meta.url));
+const read = (f) => JSON.parse(readFileSync(join(dir, f), "utf8"));
+const preferred = read("preferred-stream-expressions.json");
+const ranked = read("ranked-stream-expressions.json");
+const patterns = read("ranked-regex-patterns.json");
+
+const pattern = (name) => {
+  const p = patterns.find((x) => x.name === name);
+  if (!p) throw new Error(`padrão ausente: ${name}`);
+  const m = p.pattern.match(/^\/(.*)\/([a-z]*)$/s);
+  return new RegExp(m[1], m[2]);
+};
+const keywordsOf = (category) => {
+  const e = ranked.find((x) => x.expression.startsWith(`/* ${category} */`));
+  if (!e) throw new Error(`categoria ausente: ${category}`);
+  const kw = e.expression.match(/keyword\(streams, 'filename', ([^)]*)\)/);
+  return [...kw[1].matchAll(/'([^']*)'/g)].map((m) => m[1].toLowerCase());
+};
+const dualGroups = keywordsOf("Audio PT provavel (Included)");
+const weakGroups = keywordsOf("Indicio PT (grupos Included)");
+
+// Keyword com fronteira de separador, como a heurística de keyword do SEL.
+const hasKeyword = (filename, words) => {
+  const f = filename.toLowerCase();
+  return words.some((w) =>
+    new RegExp(`(^|[._\\- \\[])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([._\\- \\]]|$)`).test(f));
+};
+const PT = ["Portuguese", "Portuguese (Brazil)", "Portuguese (Portugal)"];
+
+// Categoria de idioma do stream, na ordem de força das definições ranked.
+function category(s) {
+  if (s.audioLangs?.some((l) => PT.includes(l))) return "Audio PT verificado na faixa";
+  if (s.indexerDeclaredAudioPT) return "Audio PT confirmado pela fonte";
+  if (pattern("PT Audio declarado").test(s.filename) ||
+      (pattern("PT Marcador sem trilha").test(s.filename) &&
+       pattern("TRASH contexto audio").test(s.filename) &&
+       !pattern("TRASH contexto legenda").test(s.filename)))
+    return "Possivel audio PT";
+  if (hasKeyword(s.filename, dualGroups) ||
+      pattern("Dublagem sem idioma explicito").test(s.filename))
+    return "Audio PT provavel (Included)";
+  if (s.subtitleLangs?.some((l) => PT.includes(l))) return "Legenda PT confirmada";
+  if (pattern("PT Legenda declarada").test(s.filename)) return "Possivel legenda PT";
+  if (pattern("PT Marcador sem trilha").test(s.filename) ||
+      pattern("TRASH plataforma GLBO").test(s.filename))
+    return "Indicio PT sem trilha";
+  if (hasKeyword(s.filename, weakGroups)) return "Indicio PT (grupos Included)";
+  return null;
+}
+
+// Tier = índice da primeira expressão preferencial que casa (doc oficial:
+// Preferred casa só a primeira; a ordem da lista é a prioridade).
+function tier(s) {
+  const cat = category(s);
+  for (let i = 0; i < preferred.length; i++) {
+    const e = preferred[i].expression;
+    const name = e.match(/^\/\* (.+?) \*\//)[1];
+    if (name.startsWith("Outras opcoes")) {
+      if (name.includes("em cache") && !s.cached) continue;
+      return { index: i, name, cat };
+    }
+    const m = e.match(/rseMatched\(streams, '([^']*)'\)/);
+    if (m[1] !== cat) continue;
+    if (e.includes("cached(rseMatched") && !s.cached) continue;
+    return { index: i, name, cat };
+  }
+  throw new Error(`sem tier: ${s.id}`);
+}
+
+const cases = [
+  { id: "so-legendado-2160p", filename: "Filme.2026.2160p.WEB-DL.PT-BR.Legendado-GRUPO.mkv", resolution: 2160, cached: true, audioLangs: ["English"], subtitleLangs: ["Portuguese (Brazil)"] },
+  { id: "original-sem-pt-2160p", filename: "Filme.2026.2160p.BluRay.REMUX-FLUX.mkv", resolution: 2160, cached: true, audioLangs: ["English"] },
+  { id: "dual-1080p", filename: "Filme.2026.1080p.WEB-DL.DUAL.AUDIO.PT-BR-GRUPO.mkv", resolution: 1080, cached: true },
+  { id: "multi-audio-sem-pt", filename: "Filme.2026.2160p.MULTI.AUDIO-GRUPO.mkv", resolution: 2160, cached: true, audioLangs: ["English", "Spanish"] },
+  { id: "nao-dublado", filename: "Filme.2026.1080p.NAO.DUBLADO.PT-BR.Legendado-GRUPO.mkv", resolution: 1080, cached: true, subtitleLangs: ["Portuguese (Brazil)"] },
+  { id: "grupo-br-dual-720p", filename: "Filme.2026.720p.WEB-DL.DUAL-ECK.mkv", resolution: 720, cached: false },
+  { id: "audio-pt-pt-verificado", filename: "Filme.2026.1080p.WEB-DL-GRUPO.mkv", resolution: 1080, cached: false, audioLangs: ["English", "Portuguese (Portugal)"] },
+  { id: "dublado-sem-marcador-pt", filename: "Filme.2026.1080p.WEB-DL.DUBLADO-GRUPO.mkv", resolution: 1080, cached: true },
+  { id: "grupo-br-solto", filename: "Filme.2026.2160p.WEB-DL-BRSTREAM.mkv", resolution: 2160, cached: true },
+];
+
+const rankedCases = cases
+  .map((s) => ({ ...s, ...tier(s) }))
+  .sort((a, b) => a.index - b.index || b.resolution - a.resolution);
+
+let errors = 0;
+for (const s of rankedCases)
+  console.log(`${String(s.index).padStart(2)} ${s.id.padEnd(26)} categoria=${s.cat ?? "(nenhuma)"} tier=${s.name}`);
+
+const pos = (id) => rankedCases.findIndex((s) => s.id === id);
+const check = (label, ok) => { console.log(`${ok ? "OK  " : "FALHA"} ${label}`); if (!ok) errors++; };
+check("áudio PT-PT verificado no topo", pos("audio-pt-pt-verificado") === 0);
+check("dual 1080p acima do só-legendado 2160p", pos("dual-1080p") < pos("so-legendado-2160p"));
+check("grupo BR dual acima do só-legendado", pos("grupo-br-dual-720p") < pos("so-legendado-2160p"));
+check("dublado sem marcador PT acima do só-legendado", pos("dublado-sem-marcador-pt") < pos("so-legendado-2160p"));
+check("só-legendado não é promovido a dublado", category(cases[0]) === "Legenda PT confirmada");
+check("NAO DUBLADO não casa como dublagem", category(cases[4]) === "Legenda PT confirmada");
+check("multi-audio sem PT sem categoria PT", category(cases[3]) === null);
+check("original sem PT por último entre os 2160p sem PT", pos("original-sem-pt-2160p") > pos("multi-audio-sem-pt") || category(cases[1]) === null);
+check("grupo BR solto é só indício, abaixo da legenda", pos("grupo-br-solto") > pos("so-legendado-2160p"));
+check(`keywords dual-grupo importadas: ${dualGroups.length}`, dualGroups.length === 142);
+check(`keywords de indício importadas: ${weakGroups.length}`, weakGroups.length === 22);
+check(`tiers preferenciais: ${preferred.length}`, preferred.length === 20);
+
+console.log(`Casos: ${cases.length} | erros: ${errors}`);
+process.exit(errors ? 1 : 0);
