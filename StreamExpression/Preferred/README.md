@@ -41,7 +41,7 @@ como indício fraco.
 | Arquivo | Conteúdo |
 | --- | --- |
 | `preferred-stream-expressions.json` | Só **3 tiers grossos**: `Audio PT` (verificado/confirmado/possível/provável) → `Legenda PT ou indicio` → outras opções. A prioridade fina mora no score (abaixo), não no tier. |
-| `ranked-stream-expressions.json` | As 61 do Prokio + 3 categorias novas: `Audio PT provavel (Included)` = keyword `dual-<grupo>` (143) ou padrão `Dublagem sem idioma explicito` (`DUBLADO` sem `NAO/SEM` antes); `Indicio PT (grupos Included)` = 22 keywords de grupo/marcador BR soltos (`brstream`, `eck`, `ptbr`, `ita-por` etc.); `Em cache - desempate` (+500). As categorias de idioma, que tinham score 0, agora carregam a prioridade de idioma em bônus escalonados (tabela abaixo). |
+| `ranked-stream-expressions.json` | As 61 do Prokio + 3 categorias novas: `Audio PT provavel (Included)` = keyword `dual-<grupo>` (143) ou padrão `Dublagem sem idioma explicito` (`DUBLADO` sem `NAO/SEM` antes); `Indicio PT (grupos Included)` = 22 keywords de grupo/marcador BR soltos (`brstream`, `eck`, `ptbr`, `ita-por` etc.); `Em cache - desempate` (+125). As categorias de idioma, que tinham score 0, agora carregam a prioridade de idioma em bônus escalonados (tabela abaixo). |
 | `ranked-regex-patterns.json` | Os 42 padrões do Prokio, sem alteração (as categorias dependem deles). |
 | `testar.mjs` | Simulação determinística da ordenação (ver abaixo). |
 
@@ -57,24 +57,35 @@ grossos que não separam dublados entre si.
 
 | Categoria de idioma | Bônus |
 | --- | ---: |
-| Audio PT verificado na faixa | +2.000.000 |
-| Audio PT confirmado pela fonte | +1.750.000 |
-| Possivel audio PT / Audio PT provavel (Included) | +1.500.000 |
-| Legenda PT confirmada | +1.250.000 |
-| Legenda PT forcada | +1.000.000 |
-| Possivel legenda PT | +750.000 |
-| Indicio PT sem trilha | +500.000 |
-| Indicio PT (grupos Included) | +250.000 |
+| Audio PT verificado na faixa | +800.000 |
+| Audio PT confirmado pela fonte | +700.000 |
+| Possivel audio PT / Audio PT provavel (Included) | +600.000 |
+| Legenda PT confirmada | +500.000 |
+| Legenda PT forcada | +400.000 |
+| Possivel legenda PT | +300.000 |
+| Indicio PT sem trilha | +200.000 |
+| Indicio PT (grupos Included) | +100.000 |
 | Sem evidência PT | 0 |
 
-Degraus de 250.000 dimensionados contra a faixa de qualidade existente
-(V10–V100 = 10.000–100.000, mais bônus de DV/HDR/áudio/cache ≈ 107.000
-no máximo; pior caso com penalidades LQ/upscale ≈ -75.000): nenhum
-salto de qualidade atravessa um degrau de idioma. Resultado: qualquer
-áudio PT, mesmo 720p, vence qualquer não-PT 2160p Remux; legenda PT
-fica acima de sem-PT e abaixo de qualquer áudio PT; dentro do mesmo
-nível de evidência, quem decide é a qualidade (2160p DV > 2160p >
-1080p, cache +500 só desempata).
+**Teto de score do AIOStreams: ±1.000.000 por expressão ranked**
+(`packages/core/src/db/schemas.ts` oficial:
+`score: z.number().min(-1_000_000).max(1_000_000)`). A primeira versão
+desta escala usava bônus de até 2.000.000 e eles eram rejeitados/zerados
+na importação — foi o que o print de 2026-12-21 01:12 mostrou (scores só
+de qualidade, 85–102 mil, nenhum bônus). A escala atual cabe com folga:
+degraus de idioma de 100.000 e **qualidade reescalada ÷4** (V10–V100
+viram 2.500–25.000; bônus/penalidades idem). A amplitude total da
+qualidade fica ≈ -21.250 (LQ -12.500 + upscale -8.750) a +26.563
+(V100 25.000 + T1/DV/lossless/Atmos/cache/SeaDex), ou seja ~47.813 —
+menor que o degrau de 100.000, então nenhum salto de qualidade
+atravessa um nível de idioma (margem > 52.000 entre níveis adjacentes
+no pior caso). Score individual máximo 800.000 e total teórico máximo
+≈ 826.563, ambos abaixo do teto. Resultado: qualquer áudio PT, mesmo
+720p, vence qualquer não-PT 2160p Remux; legenda PT fica acima de
+sem-PT e abaixo de qualquer áudio PT; dentro do mesmo nível de
+evidência, quem decide é a qualidade (2160p DV > 2160p > 1080p, cache
++125 só desempata). `scripts/validate.mjs` reprova qualquer score
+individual fora de ±1.000.000.
 
 As categorias são **mutuamente exclusivas** (uma só por stream): as de
 áudio já se excluíam via `negate`, e legenda/indício agora também
@@ -125,8 +136,8 @@ node scripts/validate.mjs
 `testar.mjs` ordena **só por score** (sem tier na conta): 9 casos base
 (incl. dublado 720p acima de original 2160p Remux e só-legendado entre
 dublado e sem-PT) e os screenshots reais de 2026-12-21 — os 5
-DUAL ordenando 2160p DV (1.586.550) > 2160p (1.585.550) > 1080p em
-cache (1.566.050), o DUAL-BiOMA no topo acima de playWEB/CAKES
+DUAL ordenando 2160p DV (621.638) > 2160p (621.388) > 1080p em
+cache (616.513), o DUAL-BiOMA no topo acima de playWEB/CAKES
 2160p sem PT mesmo com bitrate menor, e o filme Homem-Aranha
 (Remux DUAL-Rick.SD no topo; DUAL-Marotinhos e MULTI-Ben.The.Men,
 que não casavam nenhuma categoria pelo filename, agora casam
@@ -143,16 +154,17 @@ formatter de diagnóstico `Formatador/Teste/formatador-diagnostico.json`
 no nome). Ele mostra por stream:
 
 - `{stream.seScore}` — score total. Dublado possível/provável ≈
-  **1,58 milhão**; verificado ≈ 2,08 mi; legenda confirmada ≈ 1,33 mi;
-  sem evidência PT ≤ ~107 mil. Score na casa dos milhares num DUAL =
-  bônus de idioma não atuando (ranked antigo/não importado/desativado).
+  **621 mil**; verificado ≈ 826 mil; legenda confirmada ≈ 521 mil;
+  sem evidência PT ≤ ~27 mil. Score na casa das dezenas de milhar num
+  DUAL = bônus de idioma não atuando (ranked antigo/não
+  importado/desativado, ou bônus acima do teto de 1.000.000 rejeitado).
 - `{stream.seMatched}` — tier preferred casado (`Audio PT`,
   `Legenda PT ou indicio` ou `Outras opcoes por qualidade`).
 - `{stream.rseMatched}` — categorias ranked casadas; é aqui que aparece
   se o stream caiu em `Audio PT verificado na faixa` (metadado de faixa
   PT do indexador, invisível no filename) ou só em `Possivel audio PT`.
 
-Leitura: se o `seScore` dos DUAL estiver ~1,58 mi e mesmo assim a ordem
+Leitura: se o `seScore` dos DUAL estiver ~621 mil e mesmo assim a ordem
 não seguir o score, o critério acima dele no Sorting está decidindo —
 confira **Global, Movies e Series** (filme usa o override Movies, que
 pode ter ficado com Stream Expressions acima do score mesmo com o
@@ -168,10 +180,13 @@ Rick.SD 101950, C76 86550, Highvoltage 86350, Marotinhos 86350, RiPER
 BiOMA 86550. Leitura definitiva, duas coisas ao mesmo tempo:
 
 1. **Nenhum bônus de idioma atuando**: dublados deveriam estar em
-   ~1,58 milhão, não em 85–102 mil. O ranked ativo na instância é o
-   antigo (categorias de idioma com score 0) — a reimportação não
-   substituiu o conjunto, ou a instância está sincronizando de uma URL
-   antiga.
+   ~621 mil, não em 85–102 mil. Causa confirmada: o AIOStreams limita
+   o score de cada expressão ranked a **±1.000.000**
+   (`schemas.ts`: `z.number().min(-1_000_000).max(1_000_000)`), e os
+   bônus da primeira escala (1.250.000–2.000.000) eram
+   rejeitados/zerados na importação. A escala foi reescalada (degraus
+   de 100.000, qualidade ÷4 — ver tabela acima); reimporte o conjunto
+   novo substituindo o atual.
 2. **Critério acima do score ainda ativo**: 87550 abaixo de 51000 não é
    ordenação por score; é tier (divisão cache/library dos tiers antigos)
    decidindo antes, no Sorting de **Movies** (filme não usa o override
@@ -181,7 +196,7 @@ Passo de verificação, sem simulação:
 
 1. Abra **Filters → Stream Expression → Ranked**, localize a categoria
    **`Possivel audio PT`** e confira o score exibido: tem que ser
-   **1500000**. Se mostrar **0**, o conjunto é o antigo.
+   **600000**. Se mostrar **0** ou **600000**, o conjunto é o antigo (o de 600000 é rejeitado pelo teto).
 2. Reimporte `ranked-stream-expressions.json` em modo
    **substituir/replace**, não mesclar/somar. Se a instância usa
    **synced URL**, confira se a URL aponta para este arquivo na `main`
@@ -192,20 +207,20 @@ Passo de verificação, sem simulação:
 
    | Categoria | Score |
    | --- | ---: |
-   | Audio PT verificado na faixa | 2000000 |
-   | Audio PT confirmado pela fonte | 1750000 |
-   | Possivel audio PT | 1500000 |
-   | Audio PT provavel (Included) | 1500000 |
-   | Legenda PT confirmada | 1250000 |
-   | Legenda PT forcada | 1000000 |
-   | Possivel legenda PT | 750000 |
-   | Indicio PT sem trilha | 500000 |
-   | Indicio PT (grupos Included) | 250000 |
+   | Audio PT verificado na faixa | 800000 |
+   | Audio PT confirmado pela fonte | 700000 |
+   | Possivel audio PT | 600000 |
+   | Audio PT provavel (Included) | 600000 |
+   | Legenda PT confirmada | 200000 |
+   | Legenda PT forcada | 400000 |
+   | Possivel legenda PT | 300000 |
+   | Indicio PT sem trilha | 200000 |
+   | Indicio PT (grupos Included) | 100000 |
 
 4. **Sorting**: remova o critério **Stream Expressions** de **Global,
    Movies e Series** (os três — corrigir só o Series não muda filme),
    deixando **Stream Expression Score (descendente) → Bitrate
    (Estimate) → Seeders**. Save.
 
-Depois disso, o mesmo filme deve mostrar dublados em ~1,58 mi e ordem
+Depois disso, o mesmo filme deve mostrar dublados em ~621 mil e ordem
 estritamente decrescente de score.

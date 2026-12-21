@@ -168,6 +168,12 @@ for (const file of walk(root)) {
     scan(data, rel);
     if (rel.endsWith("excluded-regex.json"))
       for (const v of data.values || []) checkRegex(v, "i", rel);
+    // Teto do AIOStreams: score de expressão/padrão ranked é
+    // z.number().min(-1_000_000).max(1_000_000) (schemas.ts oficial);
+    // acima disso a entrada é rejeitada/zerada na importação.
+    if (Array.isArray(data)) for (const e of data)
+      if (e && typeof e.score === "number" && Math.abs(e.score) > 1000000)
+        fail(rel, `score fora do teto do AIOStreams (±1.000.000): ${e.score}`);
     if (Array.isArray(data)) for (const e of data) {
       if (e && typeof e.name === "string" && typeof e.pattern === "string") patternNames.add(e.name);
       if (e && typeof e.expression === "string") {
