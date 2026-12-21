@@ -32,7 +32,7 @@ O Prokio já é um sistema de ordenação completo em três camadas:
    esse índice que ordena: a ordem da lista é a prioridade.
 
 O que o Included tinha de útil e o Prokio não cobria por completo: a
-lista de **142 keywords `dual-<grupo BR>`** (dual de grupo brasileiro é
+lista de **143 keywords `dual-<grupo BR>`** (dual de grupo brasileiro é
 áudio PT provável mesmo sem marcador PT no nome) e grupos BR soltos
 como indício fraco.
 
@@ -41,7 +41,7 @@ como indício fraco.
 | Arquivo | Conteúdo |
 | --- | --- |
 | `preferred-stream-expressions.json` | Só **3 tiers grossos**: `Audio PT` (verificado/confirmado/possível/provável) → `Legenda PT ou indicio` → outras opções. A prioridade fina mora no score (abaixo), não no tier. |
-| `ranked-stream-expressions.json` | As 61 do Prokio + 3 categorias novas: `Audio PT provavel (Included)` = keyword `dual-<grupo>` (142) ou padrão `Dublagem sem idioma explicito` (`DUBLADO` sem `NAO/SEM` antes); `Indicio PT (grupos Included)` = 22 keywords de grupo/marcador BR soltos (`brstream`, `eck`, `ptbr`, `ita-por` etc.); `Em cache - desempate` (+500). As categorias de idioma, que tinham score 0, agora carregam a prioridade de idioma em bônus escalonados (tabela abaixo). |
+| `ranked-stream-expressions.json` | As 61 do Prokio + 3 categorias novas: `Audio PT provavel (Included)` = keyword `dual-<grupo>` (143) ou padrão `Dublagem sem idioma explicito` (`DUBLADO` sem `NAO/SEM` antes); `Indicio PT (grupos Included)` = 22 keywords de grupo/marcador BR soltos (`brstream`, `eck`, `ptbr`, `ita-por` etc.); `Em cache - desempate` (+500). As categorias de idioma, que tinham score 0, agora carregam a prioridade de idioma em bônus escalonados (tabela abaixo). |
 | `ranked-regex-patterns.json` | Os 42 padrões do Prokio, sem alteração (as categorias dependem deles). |
 | `testar.mjs` | Simulação determinística da ordenação (ver abaixo). |
 
@@ -124,9 +124,38 @@ node scripts/validate.mjs
 
 `testar.mjs` ordena **só por score** (sem tier na conta): 9 casos base
 (incl. dublado 720p acima de original 2160p Remux e só-legendado entre
-dublado e sem-PT) e os dois screenshots reais de 2026-12-21 — os 5
+dublado e sem-PT) e os screenshots reais de 2026-12-21 — os 5
 DUAL ordenando 2160p DV (1.586.550) > 2160p (1.585.550) > 1080p em
-cache (1.566.050), e o DUAL-BiOMA no topo acima de playWEB/CAKES
-2160p sem PT mesmo com bitrate menor.
+cache (1.566.050), o DUAL-BiOMA no topo acima de playWEB/CAKES
+2160p sem PT mesmo com bitrate menor, e o filme Homem-Aranha
+(Remux DUAL-Rick.SD no topo; DUAL-Marotinhos e MULTI-Ben.The.Men,
+que não casavam nenhuma categoria pelo filename, agora casam
+provável/possível e o MULTI fica abaixo de todos os DUAL).
 Limitação: é simulação da lógica das categorias, não o motor SEL do
 AIOStreams; a validação real é importar e conferir a lista.
+
+## Diagnóstico com dado real (se a ordem não fechar)
+
+Simulação não enxerga metadado de faixa do indexador nem a config da
+instância. Para fechar a causa com dado real, use temporariamente o
+formatter de diagnóstico `Formatador/Teste/formatador-diagnostico.json`
+(é o formatter reduzido + uma linha `DIAG` na descrição e `SE <score>`
+no nome). Ele mostra por stream:
+
+- `{stream.seScore}` — score total. Dublado possível/provável ≈
+  **1,58 milhão**; verificado ≈ 2,08 mi; legenda confirmada ≈ 1,33 mi;
+  sem evidência PT ≤ ~107 mil. Score na casa dos milhares num DUAL =
+  bônus de idioma não atuando (ranked antigo/não importado/desativado).
+- `{stream.seMatched}` — tier preferred casado (`Audio PT`,
+  `Legenda PT ou indicio` ou `Outras opcoes por qualidade`).
+- `{stream.rseMatched}` — categorias ranked casadas; é aqui que aparece
+  se o stream caiu em `Audio PT verificado na faixa` (metadado de faixa
+  PT do indexador, invisível no filename) ou só em `Possivel audio PT`.
+
+Leitura: se o `seScore` dos DUAL estiver ~1,58 mi e mesmo assim a ordem
+não seguir o score, o critério acima dele no Sorting está decidindo —
+confira **Global, Movies e Series** (filme usa o override Movies, que
+pode ter ficado com Stream Expressions acima do score mesmo com o
+Series corrigido). Se algum release sem marcador PT mostrar score
+≥ 1,75 mi, ele tem faixa PT verificada/confirmada via metadado e está
+acima dos possível/provável por evidência, não por erro.

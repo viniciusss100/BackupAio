@@ -85,6 +85,9 @@ function score(s) {
   if (/DDP|DD\+|DD_5\.1|DD5\.1/i.test(f)) total += scoreOf("Audio com perdas multicanal anunciado");
   if (/Atmos/i.test(f)) total += scoreOf("Audio Atmos - desempate");
   if (s.cached) total += scoreOf("Em cache - desempate");
+  if (["TRaSH LQ origem antes de DUAL/MULTI", "TRASH LQ Release Title (Radarr)",
+       "TRASH LQ Release Title (Sonarr)"].some((n) => pattern(n).test(f)))
+    total += scoreOf("LQ");
   return total;
 }
 const enrich = (s) => { const cat = category(s); return { ...s, cat, score: score({ ...s, cat }) }; };
@@ -108,7 +111,7 @@ check("preferenciais: só 3 tiers grossos", preferred.length === 3);
 check("legenda/indício excluem áudio PT (um bônus só por stream)",
   ["Legenda PT confirmada", "Legenda PT forcada", "Possivel legenda PT", "Indicio PT sem trilha"]
     .every((n) => exprOf(n).expression.includes("'Audio PT provavel (Included)'")));
-check(`keywords dual-grupo: ${dualGroups.length}`, dualGroups.length === 142);
+check(`keywords dual-grupo: ${dualGroups.length}`, dualGroups.length === 143);
 check(`keywords de indício: ${weakGroups.length}`, weakGroups.length === 22);
 
 const cases = [
@@ -167,5 +170,35 @@ check("screenshot2: DUAL-BiOMA no topo apesar do bitrate menor",
   s2[0].id === "2160p-dv-dual-bioma" &&
   screenshot2.filter((s) => s.cat).length === 1);
 
-console.log(`Casos: ${cases.length} + ${screenshot.length} + ${screenshot2.length} (screenshots) | erros: ${errors}`);
+// Screenshot 3 (filme, pós-PR#9): DUAL-Marotinhos sem selo em 4º e
+// MULTI-Ben.The.Men sem selo acima de DUAL-DomLara. Pelo filename:
+// Marotinhos não estava em nenhuma lista (só contexto DUAL) e Ben.The.Men
+// casa grupo PT mas MULTI não era contexto de áudio. Correções: keyword
+// dual-marotinhos, MULTI como contexto (só promove com grupo/marcador PT)
+// e ben-the-men no selo/[Dub]. Por score, todos os DUAL possivel/provavel
+// ficam acima do MULTI (que ainda leva LQ -50.000).
+const screenshot3 = [
+  { id: "remux-dv-dual-rick", filename: "Spider-Man.Brand.New.Day.2026.2026.2160p.UHD.BluRay.Remux.HDR.DV.TrueHD.Atmos.7.1.H265.DUAL-Rick.SD", bitrate: 77.7 },
+  { id: "webdl-dv-dual-c76", filename: "Spider-Man.Brand.New.Day.2026.2160p.iT.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265.DUAL-C76", bitrate: 25.6 },
+  { id: "imax-dual-highvoltage", filename: "Spider-Man.Brand.New.Day.2026.IMAX.2160p.CORE.WEB-DL.DDP5.1.Atmos.HDR.H.265-NotSoNewDayForSony.DUAL-Highvoltage", bitrate: 79.6 },
+  { id: "imax-dual-marotinhos", filename: "Spider-Man.Brand.New.Day.2026.IMAX.2160p.CORE.WEB-DL.DDP5.1.Atmos.HDR.H.265-NotSoNewDayForSony.DUAL-Marotinhos", bitrate: 79.6 },
+  { id: "webdl-dual-riper", filename: "Spider-Man.Brand.New.Day.2026.2160p.MA.WEB-DL.DDP5.1.Atmos.H.265.DUAL-RiPER", bitrate: 26.2 },
+  { id: "remux1080-dual-byjames", filename: "Spider-Man.Brand.New.Day.2026.BluRay.1080p.ReMuX.AVC.TrueHD.Atmos.7.1-RFX.Dual-ByJames", bitrate: 34.4 },
+  { id: "remux-multi-ben", filename: "Spider-Man.Brand.New.Day.2026.2160p.UHD.BluRay.REMUX.DV.P7.HDR.MULTi-Ben.The.Men", bitrate: 94.6 },
+  { id: "webdl-dual-domlara", filename: "Spider-Man.Brand.New.Day.2026.2160p.AMZN.WEB-DL.DDP5.1.Atmos.H.265-XEBEC.DUAL-DomLara", bitrate: 19 },
+].map(enrich);
+const s3 = byScore(screenshot3);
+console.log("--- screenshot 3 filme (só score) ---");
+for (const s of s3) console.log(`score=${s.score} bitrate=${s.bitrate} ${s.id} categoria=${s.cat ?? "(nenhuma)"}`);
+const pos3 = (id) => s3.findIndex((s) => s.id === id);
+check("screenshot3: Remux DUAL-Rick no topo", pos3("remux-dv-dual-rick") === 0);
+check("screenshot3: DUAL-Marotinhos casa provavel (keyword nova)",
+  screenshot3[3].cat === "Audio PT provavel (Included)");
+check("screenshot3: MULTI-Ben.The.Men casa possivel (MULTI + grupo PT), com LQ",
+  screenshot3[6].cat === "Possivel audio PT" && screenshot3[6].score < 1600000);
+check("screenshot3: MULTI abaixo de todos os DUAL, incl. DomLara e 1080p",
+  pos3("remux-multi-ben") === s3.length - 1 &&
+  pos3("webdl-dual-domlara") < pos3("remux-multi-ben"));
+
+console.log(`Casos: ${cases.length} + ${screenshot.length} + ${screenshot2.length} + ${screenshot3.length} (screenshots) | erros: ${errors}`);
 process.exit(errors ? 1 : 0);
