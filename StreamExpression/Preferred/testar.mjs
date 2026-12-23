@@ -87,6 +87,25 @@ function category(s) {
   return null;
 }
 
+// Faixa de bitrate relativa à resolução (espelha as 4 categorias
+// ranked "Bitrate ... para a resolucao"; meio = 0, sem categoria).
+const BITRATE_BANDS = {
+  "2160p": [25, 15, 8, 5],
+  "1080p": [14, 9, 5.5, 3.5],
+  "720p": [8, 5, 3, 2],
+};
+function bitrateBand(s, res) {
+  const t = BITRATE_BANDS[res];
+  if (!t || !(s.bitrate > 0)) return 0;
+  if (s.bitrate >= t[0]) return scoreOf("Bitrate alto para a resolucao");
+  if (s.bitrate >= t[1]) return scoreOf("Bitrate bom para a resolucao");
+  if (s.bitrate > t[2]) return 0;
+  if (s.isAnime) return 0;
+  return s.bitrate >= t[3]
+    ? scoreOf("Bitrate baixo para a resolucao")
+    : scoreOf("Bitrate muito baixo para a resolucao");
+}
+
 // Score simulado: bônus de idioma (categoria única) + qualidade V + bônus.
 function score(s) {
   const f = s.filename;
@@ -126,6 +145,25 @@ function score(s) {
       ["TRASH grupos com alerta", "Curupira grupos com alerta"]
         .some((n) => pattern(n).test(f))))
     total += scoreOf("BluRay/Remux de grupo com alerta (tracker publico)");
+  // Bitrate como balizador (print Tulsa King 2026-12-22): DV sozinho
+  // (+250) e a certeza do áudio PT (+2.000 verificado) faziam um
+  // 2160p DV de 3,15 Mbps vencer 2160p DV Atmos de 17,9/28,4 Mbps.
+  // Faixas exclusivas relativas à resolução (uma por stream, via
+  // negate das acima na lista ranked): alto +2.400, bom +1.200,
+  // faixa do meio 0, baixo -1.200, muito baixo -2.400. Amplitude
+  // 4.800: vence certeza+DV+Atmos (2.325) quando a diferença de
+  // bitrate é grande, cruza no máximo degrau adjacente da hierarquia
+  // (2.000) em extremo (2160p ≤5 Mbps x 1080p ≥14 Mbps — o 1080p
+  // realmente é melhor), mas NÃO inverte FHD Remux (28.000-2.400)
+  // x UHD WEB-DL (20.000+2.400+1.575 de bônus) nem o degrau de
+  // idioma (amplitude de qualidade ~70.125 < 100.000). Bitrate
+  // desconhecido (0) e resolução desconhecida/SD: neutro (0), nem
+  // topo nem fundo — piso '1kbps' nas faixas negativas. Anime isento
+  // das negativas (encode eficiente legítimo, como no falso BluRay).
+  // Sem função de codec verificada na SEL em uso: limiares calibrados
+  // para WEB-DL H.265; H.264 tende a bitrate maior (ganha faixa, não
+  // é punido) e AV1 eficiente pode cair uma faixa — limitação aceita.
+  total += bitrateBand(s, res);
   return total;
 }
 const enrich = (s) => { const cat = category(s); return { ...s, cat, score: score({ ...s, cat }) }; };
@@ -144,9 +182,10 @@ const check = (label, ok) => { console.log(`${ok ? "OK  " : "FALHA"} ${label}`);
 // zerados na importação. Qualidade segue a hierarquia de vídeo do
 // trash-guides-ptbr (ver seção de hierarquia abaixo): degraus de
 // 8.000–30.000 espaçados de 2.000; amplitude total com
-// bônus/penalidades ≈ -33.750..+31.575 (~65.325), menor que a
+// bônus/penalidades/faixas de bitrate ≈ -36.150..+33.975 (~70.125),
+// menor que a
 // distância áudio→legenda (100.000): nenhum salto de qualidade faz
-// legenda passar áudio PT, e o total máximo ≈ 633.575 < 1.000.000.
+// legenda passar áudio PT, e o total máximo ≈ 635.975 < 1.000.000.
 // DENTRO do áudio PT a certeza da evidência é só desempate (print
 // 09:33): verificado +2.000 e confirmado +1.000 sobre possivel/
 // provavel — antes eram degraus de 100.000 e um WEB-DL sem resolução
@@ -171,7 +210,7 @@ check("legenda/indício excluem áudio PT (um bônus só por stream)",
 // estavam ANTES de "Possivel audio PT"/"Audio PT provavel (Included)",
 // então o negate(rseMatched(...)) delas nunca disparava e o stream
 // somava 600.000 (provavel) + 500.000 (legenda) + qualidade =
-// 1.123.025, acima do teto e dos verificados (~624 mil na escala
+// 1.123.025, acima do teto e dos verificados (~635 mil na escala
 // atual). A ordem tem
 // que ser prioridade decrescente, cada categoria negando todas as
 // acima dela (confirmado exclui verificado pela condição audioTrack,
@@ -306,7 +345,7 @@ check("screenshot3: Remux DUAL-Rick no topo", pos3("remux-dv-dual-rick") === 0);
 check("screenshot3: DUAL-Marotinhos casa provavel (keyword nova)",
   screenshot3[3].cat === "Audio PT provavel (Included)");
 check("screenshot3: MULTI-Ben.The.Men casa possivel (MULTI + grupo PT), com LQ",
-  screenshot3[6].cat === "Possivel audio PT" && screenshot3[6].score < 620000);
+  screenshot3[6].cat === "Possivel audio PT" && screenshot3[6].score === 620150);
 check("screenshot3: MULTI abaixo de todos os DUAL, incl. DomLara e 1080p",
   pos3("remux-multi-ben") === s3.length - 1 &&
   pos3("webdl-dual-domlara") < pos3("remux-multi-ben"));
@@ -315,7 +354,7 @@ check("screenshot3: MULTI abaixo de todos os DUAL, incl. DomLara e 1080p",
 // topo, mas abaixo "Audio PT provavel (Included)" + "Legenda PT
 // confirmada" somando 1.123.025/1.121.725 — dois bônus de idioma no
 // mesmo stream (ordem da lista, ver checks acima). Pós-fix: um bônus
-// só, o maior nível: provavel+legenda ≈ 624 mil, abaixo de qualquer
+// só, o maior nível: provavel+legenda ≈ 627 mil, abaixo de qualquer
 // verificado; possivel+provavel simultâneo também é um bônus só.
 const screenshot4 = [
   { id: "verificado-2160p-remux", filename: "The.Odyssey.2026.2160p.UHD.BluRay.Remux.DV.TrueHD.Atmos.DUAL-Rick.SD", bitrate: 80, cached: true, audioLangs: ["English", "Portuguese (Brazil)"], subtitleLangs: ["Portuguese (Brazil)"] },
@@ -325,15 +364,15 @@ const screenshot4 = [
 const s4 = byScore(screenshot4);
 console.log("--- screenshot 4 A Odisseia (só score) ---");
 for (const s of s4) console.log(`score=${s.score} ${s.id} categoria=${s.cat}`);
-check("screenshot4: provavel+legenda = um bônus só (~624 mil)",
+check("screenshot4: provavel+legenda = um bônus só (~627 mil)",
   screenshot4[1].cat === "Audio PT provavel (Included)" &&
   screenshot4[1].score > 600000 && screenshot4[1].score < 700000);
 check("screenshot4: possivel+provavel+legenda = um bônus só (possivel)",
   screenshot4[2].cat === "Possivel audio PT" &&
   screenshot4[2].score > 600000 && screenshot4[2].score < 700000);
-check("screenshot4: verificado 2160p Remux no topo, teto teórico 633.575",
+check("screenshot4: verificado 2160p Remux no topo, teto teórico 635.975",
   s4[0].id === "verificado-2160p-remux" &&
-  screenshot4.every((s) => s.score <= 633575));
+  screenshot4.every((s) => s.score <= 635975));
 
 // Variantes do trash-guides-ptbr (branch stable, consulta 2026-12-21):
 // BRASIL/BR + DUB, [audio-[EN+PT]], PORT-BR e [subs-[PT]] que os
@@ -413,7 +452,7 @@ check("hierarquia: FHD Remux legendado > UHD WEB-DL legendado",
   posh("fhd-remux-legendado") < posh("uhd-webdl-legendado"));
 check("hierarquia: dublado FHD Remux > legendado UHD Remux (degrau de idioma)",
   posh("fhd-remux-dublado") < posh("uhd-remux-legendado") &&
-  hier[0].score === 628000 && hier[5].score === 530000);
+  hier[0].score === 630400 && hier[5].score === 532400);
 
 // Print 2026-12-21 08:27 (The Odyssey, TorBox/Comet): "falsos bluray
 // de trackers públicos, como bludv". O item 7 declarava BluRay 1080p
@@ -435,7 +474,7 @@ check("hierarquia: dublado FHD Remux > legendado UHD Remux (degrau de idioma)",
 //    não é penalizado e o bônus de idioma fica intacto.
 // FHD BluRay falso: 22.000-16.000-6.000 = 0 de qualidade, abaixo de
 // FHD WEBRip (14.000) e do WEB-DL real; amplitude pior caso
-// -33.750..+31.575 (~65.325) segue menor que o degrau de 100.000.
+// -36.150..+33.975 (~70.125) segue menor que o degrau de 100.000.
 const falsoExpr = exprOf("Falso BluRay/Remux (bitrate incompativel)").expression;
 const grupoExpr = exprOf("BluRay/Remux de grupo com alerta (tracker publico)").expression;
 check("anti-falso-BluRay: limiares bitrate() com piso anti-desconhecido, anime fora",
@@ -467,17 +506,17 @@ const byId = (id) => print0827.find((s) => s.id === id);
 check("print0827: falso BluRay BLUDV abaixo dos WEB-DL reais (antes: 624.125)",
   posp("falso-bluray-bludv") > posp("webdl-dual-bludv") &&
   posp("falso-bluray-bludv") > posp("webdl-dual-starck") &&
-  byId("falso-bluray-bludv").score === 602125);
+  byId("falso-bluray-bludv").score === 599725);
 check("print0827: FHD Remux legítimo 33,6 Mbps intacto, acima do falso",
-  byId("fhd-remux-dual-lactato").score === 630125 &&
+  byId("fhd-remux-dual-lactato").score === 632525 &&
   posp("fhd-remux-dual-lactato") < posp("falso-bluray-bludv"));
 check("print0827: BluRay 1080p legítimo (14 Mbps) sem penalidade",
-  byId("bluray-legitimo-1080p").score === 624125);
+  byId("bluray-legitimo-1080p").score === 626525);
 check("print0827: BLUDV BluRay com bitrate alto só perde o grupo (-6.000)",
-  byId("bluray-bludv-bitrate-alto").score === 618125);
-check("print0827: falso UHD BluRay/Remux cai abaixo de UHD WEB-DL (622.000)",
-  byId("falso-uhd-bluray").score === 610125 &&
-  byId("falso-uhd-remux").score === 616125);
+  byId("bluray-bludv-bitrate-alto").score === 620525);
+check("print0827: falso UHD BluRay/Remux cai abaixo de UHD WEB-DL verificado (~622-624 mil)",
+  byId("falso-uhd-bluray").score === 608925 &&
+  byId("falso-uhd-remux").score === 617325);
 check("print0827: BluRay sem bitrate conhecido não é penalizado",
   byId("bluray-sem-bitrate").score === 624125);
 check("print0827: WEB-DL BLUDV/STARCK sem penalidade de grupo",
@@ -548,11 +587,11 @@ const pos911 = (id) => s911.findIndex((s) => s.id === id);
 const byId911 = (id) => print0911.find((s) => s.id === id);
 check("print0911: DUAL sem grupo (language PT + contexto) = possivel, acima dos legendados",
   byId911("dual-sem-grupo-titulo-pt").cat === "Possivel audio PT" &&
-  byId911("dual-sem-grupo-titulo-pt").score === 616125 &&
+  byId911("dual-sem-grupo-titulo-pt").score === 613725 &&
   pos911("dual-sem-grupo-titulo-pt") < pos911("legendado-2160p-ben"));
 check("print0911: [Latino-Inglés-Portugués] hdlatino = possivel, acima dos legendados",
   byId911("hdlatino-lista-audios").cat === "Possivel audio PT" &&
-  byId911("hdlatino-lista-audios").score === 610125 &&
+  byId911("hdlatino-lista-audios").score === 607725 &&
   pos911("hdlatino-lista-audios") < pos911("legendado-1080p-webdl"));
 check("print0911: DUAL alemão e [Latino-Inglés] sem Portugués não sobem",
   byId911("dual-alemao").cat === null &&
@@ -625,7 +664,7 @@ check("print0933: legendado abaixo de qualquer áudio PT",
 // eng], pt-BR.ENG.SUB), ENG sozinho, NAO DUBLADO antes da lista.
 // Alinhado no selo dublado2, no [Dub] e nos defines do StreamNZB
 // (define própria, RE2 sem lookbehind). Pós-fix o LCD é Possivel
-// (616.225): acima dos legendados e também do PMTP verificado sem
+// (617.425 com a faixa de bitrate): acima dos legendados e do PMTP
 // resolução (606.475) — dentro dos dublados manda a qualidade
 // (PR #17), e FHD WEB-DL > WEB-DL sem resolução declarada.
 const print0942 = [
@@ -653,9 +692,9 @@ console.log("--- print 09:42 lista de códigos pt-BR.ENG (só score) ---");
 for (const s of s942) console.log(`score=${s.score} bitrate=${s.bitrate} ${s.id.padEnd(28)} categoria=${s.cat ?? "(nenhuma)"}`);
 const pos942 = (id) => s942.findIndex((s) => s.id === id);
 const byId942 = (id) => print0942.find((s) => s.id === id);
-check("print0942: pt-BR.ENG-LCD = possivel (616.225), acima dos 2160p legendados",
+check("print0942: pt-BR.ENG-LCD = possivel (617.425), acima dos 2160p legendados",
   byId942("1080p-ptbr-eng-lcd").cat === "Possivel audio PT" &&
-  byId942("1080p-ptbr-eng-lcd").score === 616225 &&
+  byId942("1080p-ptbr-eng-lcd").score === 617425 &&
   pos942("1080p-ptbr-eng-lcd") < pos942("2160p-playweb-legendado") &&
   pos942("1080p-ptbr-eng-lcd") < pos942("2160p-norvine-legendado"));
 check("print0942: LCD acima do PMTP verificado sem resolução (qualidade manda, PR #17)",
@@ -676,5 +715,82 @@ check("print0942: ENG sozinho sem categoria; pt-BR.SUB é legenda",
 check("print0942: NAO DUBLADO antes da lista não casa como áudio",
   byId942("nao-dublado-lista-codigos").cat === "Legenda PT confirmada");
 
-console.log(`Casos: ${cases.length} + ${screenshot.length} + ${screenshot2.length} + ${screenshot3.length} + ${screenshot4.length} (screenshots) + ${trash.length} (trash) + ${hier.length} (hierarquia) + ${print0827.length} (falso BluRay) + ${print0838.length} (print 08:38) + ${print0911.length} (print 09:11) + ${print0933.length} (print 09:33) + ${print0942.length} (print 09:42) | erros: ${errors}`);
+
+// Print 2026-12-22 (Tulsa King T4E10): três 2160p WEB-DL DV DUAL no
+// topo, mas o 1º era o PMTP de 994 MB / 3,15 Mbps sem Atmos, acima
+// dos DUAL-BiOMA DV Atmos de 17,9 e 28,4 Mbps. Causa: PMTP (usenet
+// com metadado de faixa) é "Audio PT verificado" (+2.000 sobre
+// possivel) e não havia score de bitrate — só a penalidade de falso
+// BluRay/Remux, que não alcança WEB-DL. DV (+250) é igual nos três.
+// Correção: faixas de bitrate relativas à resolução (ver bitrateBand
+// acima). Antes: PMTP 622.475 > AMZN = ATV 620.550. Depois:
+// ATV 622.950 (alto +2.400) > AMZN 621.750 (bom +1.200) >
+// PMTP 620.075 (muito baixo -2.400). A certeza continua desempate
+// quando o bitrate é comparável (print 09:33 segue verde).
+const bandas = ["Bitrate alto para a resolucao", "Bitrate bom para a resolucao",
+  "Bitrate baixo para a resolucao", "Bitrate muito baixo para a resolucao"];
+check("bitrate: faixas +2.400/+1.200/-1.200/-2.400 em ordem, uma só por stream (negate das acima)",
+  bandas.map(scoreOf).join() === "2400,1200,-1200,-2400" &&
+  bandas.every((n, i) => i === 0 || posicao.get(bandas[i - 1]) < posicao.get(n)) &&
+  bandas.slice(1).every((n, i) =>
+    bandas.slice(0, i + 1).every((h) => exprOf(n).expression.includes(`'${h}'`))));
+check("bitrate: limiares por resolução, piso anti-desconhecido e anime fora das negativas",
+  ["'25Mbps'", "'14Mbps'", "'8Mbps'", "'15Mbps'", "'9Mbps'", "'5Mbps'"]
+    .every((t) => exprOf(bandas[0]).expression.includes(t) ||
+      exprOf(bandas[1]).expression.includes(t)) &&
+  exprOf(bandas[3]).expression.includes("'1kbps'") &&
+  bandas.slice(2).every((n) => exprOf(n).expression.includes("isAnime ? []")));
+check("bitrate: amplitude 4.800 não inverte FHD Remux x UHD WEB-DL nem o idioma",
+  scoreOf("FHD Remux") - 2400 > scoreOf("UHD WEB-DL") + 2400 + 1575 &&
+  602000 + 30000 + 1575 + 2400 === 635975 && 635975 < 1000000 &&
+  (30000 + 1575 + 2400) - (-33750 - 2400) < 100000);
+const tulsa = [
+  { id: "pmtp-dv-3mbps-verificado", filename: "Tulsa.King.S04E10.2160p.PMTP.WEB-DL.DDP5.1.DV.HDR.H.265.DUAL-PiA", bitrate: 3.15, cached: true, audioLangs: ["English", "Portuguese (Brazil)"] },
+  { id: "amzn-dv-atmos-18mbps", filename: "Tulsa.King.S04E10.2160p.AMZN.WEB-DL.DDP5.1.Atmos.DV.H.265.DUAL-BiOMA", bitrate: 17.9, cached: true },
+  { id: "atv-dv-atmos-28mbps", filename: "Tulsa.King.S04E10.2160p.ATV.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265.DUAL-BiOMA", bitrate: 28.4, cached: true },
+  { id: "dv-bitrate-baixo", filename: "Filme.2026.2160p.WEB-DL.DDP5.1.DV.HDR.H.265.DUAL-BiOMA.mkv", bitrate: 6, cached: true },
+  { id: "hdr-bitrate-alto", filename: "Filme.2026.2160p.WEB-DL.DDP5.1.HDR.H.265.DUAL-BiOMA.mkv", bitrate: 28, cached: true },
+  { id: "dv-bitrate-igual", filename: "Filme.2026.2160p.WEB-DL.DDP5.1.DV.HDR.H.265.DUAL-BiOMA.mkv", bitrate: 20, cached: true },
+  { id: "hdr-bitrate-igual", filename: "Filme.2026.2160p.WEB-DL.DDP5.1.HDR.H.265.DUAL-BiOMA.mkv", bitrate: 20, cached: true },
+  { id: "dv-sem-bitrate", filename: "Filme.2026.2160p.WEB-DL.DDP5.1.DV.HDR.H.265.DUAL-BiOMA.mkv", cached: true },
+  { id: "dublado-fraco-720p", filename: "Filme.2026.720p.WEB-DL.DUBLADO-GRUPO.mkv", bitrate: 1.5, cached: true },
+  { id: "legendado-forte-remux", filename: "Filme.2026.2160p.BluRay.REMUX-GRUPO.mkv", bitrate: 80, cached: true, subtitleLangs: ["Portuguese (Brazil)"] },
+  { id: "fhd-remux-bitrate-minimo", filename: "Filme.2026.1080p.BluRay.REMUX.DUBLADO-GRUPO.mkv", bitrate: 13, cached: true },
+  { id: "uhd-webdl-bitrate-maximo", filename: "Filme.2026.2160p.WEB-DL.DUBLADO-GRUPO.mkv", bitrate: 40, cached: true },
+  { id: "uhd-webdl-4mbps", filename: "Filme.2026.2160p.WEB-DL.DDP5.1.DV.H.265.DUAL-BiOMA.mkv", bitrate: 4, cached: true },
+  { id: "fhd-webdl-16mbps", filename: "Filme.2026.1080p.WEB-DL.DDP5.1.DUAL-BiOMA.mkv", bitrate: 16, cached: true },
+  { id: "anime-1080p-3mbps", filename: "Anime.2026.1080p.WEB-DL.DUBLADO-GRUPO.mkv", bitrate: 3, cached: true, isAnime: true },
+  { id: "nao-anime-1080p-3mbps", filename: "Filme.2026.1080p.WEB-DL.DUBLADO-GRUPO.mkv", bitrate: 3, cached: true },
+].map(enrich);
+const st = byScore(tulsa);
+console.log("--- print Tulsa King: bitrate como balizador (só score) ---");
+for (const s of st) console.log(`score=${s.score} bitrate=${s.bitrate ?? "?"} ${s.id.padEnd(28)} categoria=${s.cat ?? "(nenhuma)"}`);
+const post = (id) => st.findIndex((s) => s.id === id);
+const byIdT = (id) => tulsa.find((s) => s.id === id);
+check("tulsa: ATV 28,4 > AMZN 17,9 > PMTP 3,15 verificado (antes PMTP no topo)",
+  post("atv-dv-atmos-28mbps") < post("amzn-dv-atmos-18mbps") &&
+  post("amzn-dv-atmos-18mbps") < post("pmtp-dv-3mbps-verificado") &&
+  byIdT("atv-dv-atmos-28mbps").score === 622950 &&
+  byIdT("amzn-dv-atmos-18mbps").score === 621750 &&
+  byIdT("pmtp-dv-3mbps-verificado").score === 620075);
+check("bitrate: DV de bitrate baixo perde para HDR de bitrate alto no mesmo degrau",
+  post("hdr-bitrate-alto") < post("dv-bitrate-baixo"));
+check("bitrate: com bitrate igual, DV continua vencendo HDR",
+  post("dv-bitrate-igual") < post("hdr-bitrate-igual") &&
+  byIdT("dv-bitrate-igual").score - byIdT("hdr-bitrate-igual").score === 100);
+check("bitrate: desconhecido é neutro (entre bom e baixo, sem penalidade)",
+  byIdT("dv-sem-bitrate").score === 620475 &&
+  post("dv-bitrate-igual") < post("dv-sem-bitrate") &&
+  post("dv-sem-bitrate") < post("dv-bitrate-baixo"));
+check("bitrate: dublado fraco (720p 1,5 Mbps) segue acima de legendado forte (Remux 80 Mbps)",
+  post("dublado-fraco-720p") < post("legendado-forte-remux"));
+check("bitrate: hierarquia canônica intacta (FHD Remux > UHD WEB-DL mesmo no extremo)",
+  post("fhd-remux-bitrate-minimo") < post("uhd-webdl-bitrate-maximo"));
+check("bitrate: extremo cruza degrau adjacente de propósito (1080p 16 Mbps > 2160p DV 4 Mbps)",
+  post("fhd-webdl-16mbps") < post("uhd-webdl-4mbps"));
+check("bitrate: anime isento da faixa negativa, não-anime não",
+  byIdT("anime-1080p-3mbps").score === 616125 &&
+  byIdT("nao-anime-1080p-3mbps").score === 613725);
+
+console.log(`Casos: ${cases.length} + ${screenshot.length} + ${screenshot2.length} + ${screenshot3.length} + ${screenshot4.length} (screenshots) + ${trash.length} (trash) + ${hier.length} (hierarquia) + ${print0827.length} (falso BluRay) + ${print0838.length} (print 08:38) + ${print0911.length} (print 09:11) + ${print0933.length} (print 09:33) + ${print0942.length} (print 09:42) + ${tulsa.length} (Tulsa/bitrate) | erros: ${errors}`);
 process.exit(errors ? 1 : 0);

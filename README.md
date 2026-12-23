@@ -44,9 +44,11 @@ Importe nesta ordem, substituindo os conjuntos equivalentes:
    **Ranked Regex Patterns** (42 padrões nomeados; sozinhos não ordenam
    nada, são a biblioteca que as expressões usam via `regexMatched(...)`).
 2. `StreamExpression/Preferred/ranked-stream-expressions.json` em
-   **Ranked Stream Expressions** (68 categorias; a prioridade de idioma
+   **Ranked Stream Expressions** (72 categorias; a prioridade de idioma
    está codificada no score: áudio PT ≈ 600 mil, legenda PT ≈ 500 mil,
-   indício abaixo disso, qualidade decidindo dentro de cada nível).
+   indício abaixo disso, qualidade decidindo dentro de cada nível;
+   dentro do nível, faixas de bitrate relativas à resolução fazem
+   release de bitrate muito baixo perder mesmo com DV/certeza).
 3. `StreamExpression/Preferred/preferred-stream-expressions.json` em
    **Preferred Stream Expressions** (3 tiers grossos: áudio PT, legenda
    PT ou indício, demais).

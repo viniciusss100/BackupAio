@@ -348,6 +348,36 @@ for (const { expr, where } of expressions) {
     .reduce((sum, e) => sum + e.expression.length, 0);
   if (totalChars > 20000)
     fail("Preferred", `total SEL ${totalChars} caracteres (> 20.000, folga sob o default 50.000)`);
+  // Faixas de bitrate relativas à resolução (balizador contra DV/
+  // certeza de bitrate baixo): 4 categorias exclusivas em ordem
+  // decrescente, cada uma negando as acima (um bônus só), negativas
+  // com piso '1kbps' na muito baixa (desconhecido neutro) e anime
+  // isento. Amplitude 4.800 não pode crescer a ponto de inverter
+  // FHD Remux x UHD WEB-DL (28.000-2.400 > 20.000+2.400+1.575) nem
+  // o degrau de idioma de 100.000 (amplitude de qualidade ~70.125).
+  const bandasBitrate = [["Bitrate alto para a resolucao", 2400],
+    ["Bitrate bom para a resolucao", 1200],
+    ["Bitrate baixo para a resolucao", -1200],
+    ["Bitrate muito baixo para a resolucao", -2400]];
+  const posRanked = new Map(rankedPref.map((e, i) =>
+    [e.expression.match(/^\/\*\s*(.+?)\s*\*\//)?.[1], i]));
+  bandasBitrate.forEach(([nome, score], i) => {
+    const e = rankedPref.find((x) => x.expression.startsWith(`/* ${nome} */`));
+    if (!e) { fail("Preferred", `faixa de bitrate ausente: ${nome}`); return; }
+    if (e.score !== score)
+      fail("Preferred", `faixa '${nome}' com score ${e.score} (esperado ${score})`);
+    if (i > 0 && posRanked.get(bandasBitrate[i - 1][0]) > posRanked.get(nome))
+      fail("Preferred", `faixa '${nome}' fora de ordem (negate só enxerga acima)`);
+    for (const [acima] of bandasBitrate.slice(0, i))
+      if (!e.expression.includes(`'${acima}'`))
+        fail("Preferred", `faixa '${nome}' não nega '${acima}' (empilharia bônus)`);
+    if (score < 0 && !e.expression.includes("isAnime ? []"))
+      fail("Preferred", `faixa negativa '${nome}' sem isenção de anime`);
+  });
+  const muitoBaixo = rankedPref.find((x) =>
+    x.expression.startsWith("/* Bitrate muito baixo para a resolucao */"));
+  if (muitoBaixo && !muitoBaixo.expression.includes("'1kbps'"))
+    fail("Preferred", "faixa muito baixa sem piso '1kbps' (penalizaria bitrate desconhecido)");
 }
 
 // --- Nuvio nativo: selos, quick filters e perfis de ordenação ---

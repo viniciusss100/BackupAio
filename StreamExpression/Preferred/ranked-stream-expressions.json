@@ -170,6 +170,26 @@
     "enabled": true
   },
   {
+    "expression": "/* Bitrate alto para a resolucao */ merge(bitrate(resolution(streams, '2160p'), '25Mbps', '10000Mbps'), bitrate(resolution(streams, '1080p'), '14Mbps', '10000Mbps'), bitrate(resolution(streams, '720p'), '8Mbps', '10000Mbps'))",
+    "score": 2400,
+    "enabled": true
+  },
+  {
+    "expression": "/* Bitrate bom para a resolucao */ negate(rseMatched(streams, 'Bitrate alto para a resolucao'), merge(bitrate(resolution(streams, '2160p'), '15Mbps', '25Mbps'), bitrate(resolution(streams, '1080p'), '9Mbps', '14Mbps'), bitrate(resolution(streams, '720p'), '5Mbps', '8Mbps')))",
+    "score": 1200,
+    "enabled": true
+  },
+  {
+    "expression": "/* Bitrate baixo para a resolucao */ isAnime ? [] : negate(rseMatched(streams, 'Bitrate alto para a resolucao', 'Bitrate bom para a resolucao'), merge(bitrate(resolution(streams, '2160p'), '5Mbps', '8Mbps'), bitrate(resolution(streams, '1080p'), '3.5Mbps', '5.5Mbps'), bitrate(resolution(streams, '720p'), '2Mbps', '3Mbps')))",
+    "score": -1200,
+    "enabled": true
+  },
+  {
+    "expression": "/* Bitrate muito baixo para a resolucao */ isAnime ? [] : negate(rseMatched(streams, 'Bitrate alto para a resolucao', 'Bitrate bom para a resolucao', 'Bitrate baixo para a resolucao'), merge(bitrate(resolution(streams, '2160p'), '1kbps', '5Mbps'), bitrate(resolution(streams, '1080p'), '1kbps', '3.5Mbps'), bitrate(resolution(streams, '720p'), '1kbps', '2Mbps')))",
+    "score": -2400,
+    "enabled": true
+  },
+  {
     "expression": "/* Sterzeck PT-BR Group */ regexMatched(streams, 'Sterzeck PT-BR Group')",
     "score": 0,
     "enabled": true
