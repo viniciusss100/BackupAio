@@ -268,6 +268,20 @@ for (const file of walk(root)) {
     const css = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
     const open = (css.match(/\{/g) || []).length, close = (css.match(/\}/g) || []).length;
     if (open !== close) fail(rel, `chaves desbalanceadas (${open} abertas, ${close} fechadas)`);
+    if (rel === "AiostreamsApp.css") {
+      // Filtro rápido selecionado nunca com fundo 100% sólido (na TV o
+      // bloco [data-tv] ainda sobrescrevia o fundo mantendo texto escuro).
+      const selected = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+        .filter(([, sel]) => sel.includes("versions-quick-filter") && sel.includes('aria-selected="true"') && !sel.includes(":not("));
+      if (!selected.some(([, sel]) => sel.includes("[data-tv]")))
+        fail(rel, "falta regra [data-tv] do filtro rápido selecionado");
+      for (const [, sel, body] of selected) {
+        const bg = body.match(/background:\s*([^;]+);/);
+        const alpha = bg && bg[1].match(/rgba\([^)]*,\s*([\d.]+)\s*\)/);
+        if (!bg || !alpha || Number(alpha[1]) >= 1)
+          fail(rel, `filtro rápido selecionado com fundo sólido: ${sel.trim()}`);
+      }
+    }
   } else if (rel === "Formatador/Nuvio/name.txt" || rel === "Formatador/Nuvio/description.txt") {
     // Templates de preenchimento manual do formatador integrado do
     // Nuvio (Android TV e mobile): não há importação de arquivo, o
