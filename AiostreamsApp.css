@@ -137,9 +137,9 @@
 }
 
 [data-ui="versions-quick-filter"][aria-selected="true"] {
-  border-color: #a4eadc;
-  background: #a4eadc;
-  color: #0b2824;
+  border-color: rgba(164, 234, 220, .65);
+  background: rgba(134, 227, 207, .18);
+  color: #d9fff4;
 }
 
 [data-ui="versions-quick-filter"][data-empty]:not([aria-selected="true"]) {
@@ -437,6 +437,13 @@
   [data-tv] [data-ui="versions-quick-filter"] {
     min-height: 2.25rem;
     font-size: .85rem;
+  }
+  /* Selecionado na TV: translúcido, vencendo o fundo base do bloco TV.
+     O foco continua no outline de :focus-visible. */
+  [data-tv] [data-ui="versions-quick-filter"][aria-selected="true"] {
+    border-color: rgba(164, 234, 220, .8);
+    background: rgba(134, 227, 207, .24);
+    color: #eafff8;
   }
 }
 
