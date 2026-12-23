@@ -78,13 +78,13 @@ de +1.000/+2.000 — ver print 09:33 abaixo), legenda/indício em
 degraus de 100.000 abaixo, e **qualidade na hierarquia de vídeo do
 trash-guides-ptbr** (tabela na seção da atualização abaixo; degraus de
 8.000–30.000 espaçados de 2.000). A amplitude total da qualidade fica
-≈ -33.750 (HD BluRay 12.000 + falso BluRay -16.000 + grupo com alerta
--6.000 + LQ -12.500 + upscale -11.250) a
-+31.575 (UHD Remux 30.000 + T1/DV/lossless/Atmos/cache/SeaDex), ou
-seja ~65.325 — menor que a distância áudio→legenda (100.000), então
-nenhum salto de qualidade faz legenda passar áudio PT (margem
-> 34.000 no pior caso). Score individual máximo 602.000 e total
-teórico máximo ≈ 633.575, ambos abaixo do teto. Resultado: qualquer
+≈ -36.150 (HD BluRay 12.000 + falso BluRay -16.000 + grupo com alerta
+-6.000 + LQ -12.500 + upscale -11.250 + faixa de bitrate -2.400) a
++33.975 (UHD Remux 30.000 + T1/DV/lossless/Atmos/cache/SeaDex +
+faixa de bitrate +2.400), ou seja ~70.125 — menor que a distância
+áudio→legenda (100.000), então nenhum salto de qualidade faz legenda
+passar áudio PT (margem > 29.000 no pior caso). Score individual
+máximo 602.000 e total teórico máximo ≈ 635.975, ambos abaixo do teto. Resultado: qualquer
 áudio PT, mesmo 720p, vence qualquer não-PT 2160p Remux; legenda PT
 fica acima de sem-PT e abaixo de qualquer áudio PT; **dentro dos
 dublados quem decide é a hierarquia de vídeo** (FHD Remux acima de
@@ -108,7 +108,7 @@ não deve ser reordenado. Foi esse o bug do print de 2026-12-21 01:28
 possível/provável, o `negate` delas nunca disparava, e streams
 provável+legenda somavam 600.000 + 500.000 + qualidade = **1.123.025**
 — acima do teto de 1.000.000 e dos verificados em score bruto.
-Pós-fix, esses itens ficam em ≈ 624 mil (um bônus só). `testar.mjs` reprova ordem errada e qualquer
+Pós-fix, esses itens ficam em ≈ 627 mil (um bônus só). `testar.mjs` reprova ordem errada e qualquer
 `rseMatched` apontando para categoria abaixo na lista.
 
 **Sorting recomendado** (Global e overrides Movies/Series):
@@ -180,7 +180,8 @@ pela penalidade LQ (-12.500) e os grupos premium US pelos padrões
   seguem numa categoria só, como antes. Espaçamento de 2.000 entre
   degraus: os bônus secundários somam no máximo 1.575 (T1 750 + DV
   250 + lossless 200 + Atmos 75 + SeaDex 75 + premium 100 + cache
-  125), então nenhum bônus inverte um degrau adjacente. Fonte não
+  125), então nenhum bônus secundário inverte um degrau adjacente
+  (a faixa de bitrate abaixo pode, só no extremo — é o objetivo dela). Fonte não
   classificada empata com o WEB-DL da resolução abaixo (UHD sem fonte
   = FHD WEB-DL 16.000; QHD = 12.000; FHD sem fonte = HD WEB-DL
   10.000; HD sem fonte 6.000; SD 4.000; desconhecida 2.000): bônus
@@ -188,10 +189,10 @@ pela penalidade LQ (-12.500) e os grupos premium US pelos padrões
   seguem rebaixando de verdade: LQ -12.500 (UHD Remux LQ cai abaixo de
   UHD WEB-DL limpo) e upscale/AI -11.250 (ajustado de -8.750 para o
   UHD Remux upscale continuar caindo abaixo do UHD WEB-DL). Amplitude
-  da qualidade ≈ -33.750..+31.575 (~65.325, já com as penalidades
-  anti-falso-BluRay abaixo), menor que o degrau de
-  distância áudio→legenda de 100.000; total teórico máximo
-  ≈ 633.575 < 1.000.000. As
+  da qualidade ≈ -36.150..+33.975 (~70.125, já com as penalidades
+  anti-falso-BluRay e as faixas de bitrate abaixo), menor que o
+  degrau de distância áudio→legenda de 100.000; total teórico
+  máximo ≈ 635.975 < 1.000.000. As
   categorias de qualidade perderam o prefixo `V*` (a numeração antiga
   não refletia mais a ordem) — reimporte o ranked substituindo.
 
@@ -218,14 +219,52 @@ pela penalidade LQ (-12.500) e os grupos premium US pelos padrões
      BluRay REMUX declarado. WEB-DL do mesmo grupo não é penalizado e
      o bônus de idioma fica intacto — BLUDV continua fonte de dublado,
      só não ganha degrau de vídeo que não entregou.
-  Resultado no print (áudio PT verificado, +602.000): falso BLUDV
-  624.125 → **602.125**, abaixo dos WEB-DL reais (618.125) e até do
-  FHD WEBRip; FHD Remux legítimo segue 630.125; BluRay 1080p de
-  14 Mbps segue 624.125 sem penalidade; BLUDV BluRay com bitrate alto
-  perde só os -6.000 do grupo (618.125, nível de WEB-DL). Falso UHD
-  BluRay (8 Mbps) 610.125 e falso UHD Remux (15 Mbps) 616.125, abaixo
-  do UHD WEB-DL (622.000). Amplitude pior caso com tudo empilhado:
-  ≈ -33.750..+31.575 (~65.325) < distância áudio→legenda (100.000).
+  Resultado no print (áudio PT verificado, +602.000; já com as
+  faixas de bitrate abaixo): falso BLUDV **599.725**, abaixo dos
+  WEB-DL reais (618.125) e até do FHD WEBRip; FHD Remux legítimo
+  632.525; BluRay 1080p de 14 Mbps 626.525 sem penalidade; BLUDV
+  BluRay com bitrate alto perde só os -6.000 do grupo (620.525).
+  Falso UHD BluRay (8 Mbps) 608.925 e falso UHD Remux (15 Mbps)
+  617.325, abaixo do UHD WEB-DL verificado (~622–624 mil conforme a
+  faixa). Amplitude pior caso com tudo empilhado:
+  ≈ -36.150..+33.975 (~70.125) < distância áudio→legenda (100.000).
+
+- **Bitrate como balizador** (print Tulsa King T4E10, 2026-12-22):
+  três 2160p WEB-DL DV DUAL no topo, mas o 1º era um PMTP de
+  994 MB / 3,15 Mbps sem Atmos, acima de DUAL-BiOMA DV Atmos de
+  17,9 e 28,4 Mbps. Causa: o PMTP (usenet com metadado de faixa) é
+  áudio PT **verificado** (+2.000 sobre possível) e não havia score
+  de bitrate — DV (+250) era igual nos três e a penalidade de falso
+  BluRay não alcança WEB-DL. Correção: 4 faixas exclusivas relativas
+  à resolução (uma por stream, cada uma negando as acima via
+  `rseMatched`), com a faixa do meio valendo 0 (sem categoria):
+
+  | Faixa | 2160p | 1080p | 720p | Score |
+  | --- | ---: | ---: | ---: | ---: |
+  | Bitrate alto para a resolucao | ≥ 25 | ≥ 14 | ≥ 8 | +2.400 |
+  | Bitrate bom para a resolucao | 15–25 | 9–14 | 5–8 | +1.200 |
+  | (meio, sem categoria) | 8–15 | 5,5–9 | 3–5 | 0 |
+  | Bitrate baixo para a resolucao | 5–8 | 3,5–5,5 | 2–3 | -1.200 |
+  | Bitrate muito baixo para a resolucao | ≤ 5 | ≤ 3,5 | ≤ 2 | -2.400 |
+
+  (Mbps.) Amplitude 4.800: vence certeza + DV + Atmos (2.325)
+  quando a diferença de bitrate é grande — no print, ATV 28,4 Mbps
+  **622.950** > AMZN 17,9 **621.750** > PMTP 3,15 verificado
+  **620.075** (antes PMTP 622.475 no topo) — e DV de bitrate baixo
+  perde para HDR de bitrate alto no mesmo degrau, mas com bitrate
+  comparável o DV continua vencendo (+250 × +150 do HDR). Não
+  inverte a hierarquia canônica: FHD Remux no pior caso
+  (28.000 - 2.400) segue acima de UHD WEB-DL no melhor
+  (20.000 + 2.400 + 1.575 de bônus), e o degrau de idioma de
+  100.000 segue intocado (amplitude de qualidade ~70.125). Só cruza
+  degrau **adjacente** no extremo, de propósito: 1080p de 16 Mbps
+  passa 2160p DV de 4 Mbps. Bitrate desconhecido e resolução
+  desconhecida/SD são neutros (0 — piso `'1kbps'` na faixa muito
+  baixa), nem topo nem fundo. Anime isento das faixas negativas
+  (encode eficiente legítimo, como no falso BluRay). Limitação: sem
+  função de codec verificada na SEL em uso, os limiares são
+  calibrados para WEB-DL H.265; H.264 tende a bitrate maior (ganha
+  faixa, não é punido) e AV1 eficiente pode cair uma faixa.
 
 Descartado (não aplicado): penalidade dura para DV sem fallback HDR e HDR dinâmico
 gerado (-100.000 lá) não tem detecção confiável via SEL/filename;
@@ -391,7 +430,7 @@ possíveis desse sintoma, nesta ordem de conferência:
 Com o conjunto atuando, o cenário do print ordena: dublados
 ~616–632 mil no topo, prologue/extras/UHD sem PT ≤ ~32 mil abaixo,
 apesar do bitrate. Conferência rápida: Filters → Stream Expression →
-Ranked tem que listar **68 categorias** e `Possivel audio PT` = 600000.
+Ranked tem que listar **72 categorias** e `Possivel audio PT` = 600000.
 
 ## Dublado com 🇧🇷 entre legendados (print 09:11)
 
