@@ -471,6 +471,16 @@ for (const { expr, where } of expressions) {
       fail("Prokyo", `filter Fusion '${f.name}' com groupId fora dos groups: ${f.groupId}`);
     if (fusionIds.has(f.id)) fail("Prokyo", `filter Fusion com id duplicado: ${f.id}`);
     fusionIds.add(f.id);
+    // Contraste no Nuvio: a cor pastel do original é cor do rótulo
+    // (color no AIOStreams), não fundo. Como tagColor preenchido ela
+    // virava pill clara atrás da imagem e lavava a arte clara dos
+    // selos (print GoT 2026-12-28). Fundo transparente, cor original
+    // em textColor e borda translúcida da mesma cor.
+    if (f.tagColor !== "#00000000")
+      fail("Prokyo", `filter Fusion '${f.name}' com fundo não transparente: ${f.tagColor}`);
+    if (!/^#FF[0-9A-F]{6}$/.test(f.textColor || "") ||
+        f.borderColor !== `#66${(f.textColor || "").slice(3)}`)
+      fail("Prokyo", `filter Fusion '${f.name}' sem textColor/borda da cor original`);
     try { new RegExp(f.pattern.replace(/^\(\?i\)/, ""), "i"); }
     catch { fail("Prokyo", `filter Fusion '${f.name}' com regex inválida`); }
   }
