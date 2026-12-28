@@ -478,17 +478,17 @@ const casosNuvio = [
       "stream.languages": ["pt", "en"], "stream.resolution": "2160p",
       "stream.quality": "WEB-DL", "stream.visualTags": ["DV", "HDR"],
       "stream.filename": "Filme.2026.2160p.WEB-DL.DUAL-BiOMA" },
-    "[TB]⚡ 🇧🇷 🟣 4K WEB-DL DV HDR", "💬"],
+    "⛓️‍💥 [TB] ⚡ • 🇧🇷 🟣 4K WEB-DL DV HDR", "💬"],
   ["usenet-legendado",
     { "stream.type": "usenet", "service.shortName": "Usenet", "service.cached": true,
       "stream.languages": ["en"], "stream.resolution": "2160p", "stream.quality": "WEB-DL",
       "stream.filename": "Filme.2026.2160p.WEB-DL.PT-BR.Legendado-GRUPO" },
-    "[Usenet]⚡ 💬 🟣 4K", "🇧🇷"],
+    "📰 [Usenet] ⚡ • 💬 🟣 4K", "🇧🇷"],
   ["debrid-sem-cache-sem-pt",
     { "stream.type": "Debrid", "service.shortName": "PM", "service.cached": false,
       "stream.languages": ["en"], "stream.resolution": "1080p", "stream.quality": "WEB-DL",
       "stream.filename": "Movie.2026.1080p.WEB-DL-GROUP" },
-    "[PM] 🔵 FHD", "🇧🇷"],
+    "⛓️‍💥 [PM] ⏳ 🔵 FHD", "🇧🇷"],
   ["dublado-via-selo",
     { "stream.type": "Debrid", "service.shortName": "TB", "service.cached": true,
       "stream.languages": [], "stream.rseMatched": ["Portuguese"],
@@ -504,22 +504,41 @@ const casosNuvio = [
 ];
 casosNuvio.push(
   ["biblioteca-dublado-sem-bitrate",
-    { "stream.library": true, "service.shortName": "Usenet", "service.cached": true,
+    { "stream.library": true, "stream.type": "usenet", "service.shortName": "Usenet", "service.cached": true,
       "stream.languages": ["pt", "dual"], "stream.resolution": "1080p",
       "stream.quality": "WEB-DL",
       "stream.filename": "Filme.2026.1080p.WEB-DL.DUBLADO-GRUPO" },
-    "📚 [Usenet]⚡ 🇧🇷 🔵 FHD WEB-DL", "📊"],
+    "📚 📰 [Usenet] ⚡ • 🇧🇷 🔵 FHD WEB-DL", "📊"],
   ["usenet-bitrate-smallcaps",
     { "service.shortName": "Usenet", "service.cached": true,
       "stream.languages": ["pt"], "stream.resolution": "2160p",
       "stream.quality": "WEB-DL", "stream.bitrate": "30.2 Mbps",
       "stream.filename": "Filme.2026.2160p.WEB-DL.pt-BR.ENG-LCD" },
-    "🇧🇷 🟣 4K WEB-DL 📊 30.2 ᴍʙᴘs", "💬"],
+    "• 🇧🇷 🟣 4K WEB-DL", "💬"],
   ["nao-dublado-com-pt-no-nome",
     { "service.shortName": "Usenet", "service.cached": true,
       "stream.languages": ["pt"], "stream.resolution": "1080p",
       "stream.filename": "Filme.2026.1080p.WEB-DL.NAO.DUBLADO.PT-BR.Legendado-GRUPO" },
     "💬", "🇧🇷"],
+);
+casosNuvio.push(
+  ["debrid-addon-torz",
+    { "stream.type": "Debrid", "service.shortName": "TB", "service.cached": true,
+      "addon.name": "Torz", "stream.languages": ["pt"],
+      "stream.resolution": "2160p", "stream.quality": "REMUX",
+      "stream.filename": "Interstellar.2014.2160p.REMUX.Por-SGF.mkv" },
+    "⛓️‍💥 [TB] ⚡ • Torz • 🇧🇷 🟣 4K REMUX", "💬"],
+  ["usenet-dual-grupo-br-sem-idioma",
+    { "stream.type": "usenet", "service.shortName": "Usenet", "service.cached": true,
+      "stream.languages": [], "stream.resolution": "1080p", "stream.quality": "WEB-DL",
+      "stream.filename": "Filme.2026.1080p.WEB-DL.DUAL-BiOMA" },
+    "• 🇧🇷 🔵 FHD", "💬"],
+  ["dublado-via-badge-prokyo",
+    { "stream.type": "Debrid", "service.shortName": "TB", "service.cached": true,
+      "stream.languages": [], "stream.rseMatched": ["Áudio em português"],
+      "stream.resolution": "2160p", "stream.quality": "REMUX",
+      "stream.filename": "Interstellar.2014.2160p.REMUX.mkv" },
+    "• 🇧🇷 🟣 4K REMUX", "💬"],
 );
 for (const [id, valores, esperado, proibido] of casosNuvio) {
   const nome = renderNuvio(fmtNuvio.name, valores).replace(/\s+/g, " ").trim();
@@ -535,7 +554,7 @@ for (const [id, valores, esperado, proibido] of casosNuvio) {
     "stream.indexer": "Newznab1", "stream.releaseGroup": "BiOMA",
     "stream.filename": "Dexter.Resurrection.S02E08.2160p.DUAL-BiOMA" });
   const ok = desc.includes("📦 12 GB") && desc.includes("30.2 ᴍʙᴘs") &&
-    desc.includes("Atmos DDP 5.1") && desc.includes("Newznab1") &&
+    desc.includes("📅 2d") && desc.includes("⏱️ 53m 0s") && desc.includes("Newznab1") &&
     desc.includes("DUAL-BiOMA");
   if (!ok) erros++;
   console.log(`${ok ? "OK  " : "FALHA"} nuvio descricao: ${desc.replace(/\n/g, " | ")}`);

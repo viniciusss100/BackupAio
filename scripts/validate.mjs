@@ -286,7 +286,15 @@ for (const file of walk(root)) {
     // Templates de preenchimento manual do formatador integrado do
     // Nuvio (Android TV e mobile): não há importação de arquivo, o
     // conteúdo é colado nos campos Name/Description template.
-    checkFormatterNuvio(readFileSync(file, "utf8").trim(), rel);
+    const textoNuvio = readFileSync(file, "utf8").trim();
+    checkFormatterNuvio(textoNuvio, rel);
+    // Layout espelhado do reduzido do AIOStreams: nome com addon e
+    // 🇧🇷/💬, descrição com tamanho e filename (selo lê esse texto).
+    const marcas = rel.endsWith("name.txt")
+      ? ["addon.name", "🇧🇷", "💬"] : ["stream.size", "stream.filename"];
+    for (const marca of marcas)
+      if (!textoNuvio.includes(marca))
+        fail(rel, `formatter Nuvio sem ${marca} (layout do reduzido)`);
   } else if (rel === "StreamNZB/streamnzb-defines.txt") {
     const text = readFileSync(file, "utf8");
     for (const m of text.matchAll(/matches "([^"]+)"/g)) checkRegex(m[1], "", rel);
