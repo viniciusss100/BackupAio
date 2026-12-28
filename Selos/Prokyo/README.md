@@ -58,3 +58,11 @@ serviço ficam como no original. Os de idioma além do PT leem os tiers
 `Dublado <idioma> - em/sem cache` da exportação original: com o
 conjunto adaptado deste backup (só tiers PT) eles simplesmente não
 acendem.
+
+Contraste no Nuvio: nos filters Fusion o fundo é transparente
+(`tagColor: #00000000`, como no `Selos/selo_dublado.json`) e a cor
+pastel do conjunto original fica em `textColor`, com borda
+translúcida da mesma cor. No original essa cor é a do rótulo
+(`color`, sem fundo no AIOStreams); como fundo preenchido atrás da
+imagem ela virava uma pill clara que lavava a arte dos selos sobre
+o tema escuro do Nuvio.
