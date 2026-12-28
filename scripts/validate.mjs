@@ -669,6 +669,26 @@ for (const { expr, where } of expressions) {
     if (/\(\?<[=!]/.test(f.pattern || ""))
       fail("Selos/selo_dublado.json", `selo ${f.id} usa lookbehind (doc do Nuvio pede evitar)`);
   }
+  // Prints TV 2026-12-28: lista MULTI de idiomas sem PT não acende o
+  // selo (o ramo multi-<grupo> sem fronteira final casava o grupo BR
+  // "c" em MULTI.CZECH); MULTI.PORTUGUESE e DUAL-<grupo BR> acendem.
+  {
+    const langPt = (selos.filters || []).find((f) => f.id === "lang-pt");
+    if (!langPt) fail("Selos/selo_dublado.json", "selo lang-pt ausente");
+    else {
+      const src = langPt.pattern.startsWith("(?i)") ? langPt.pattern.slice(4) : langPt.pattern;
+      const rx = new RegExp(src, "i");
+      const casos = [
+        ["En.Nombre.De.Otro.2026.MULTi.CZECH.SPANiSH.2160p.DV.HDR10.x265.DDP.5.1", false],
+        ["Em.Nome.De.Outro.2026.MULTi.PORTUGUESE.SPANiSH.1080p.WEB-DL.x264.AAC.5.1", true],
+        ["Proxies.2026.2160p.NF.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265.DUAL-C76", true],
+        ["Proxies.2026.720p.NF.WEB-DL.DUAL.DDP5.1.Atmos.H.264-FLUX", false],
+      ];
+      for (const [texto, esperado] of casos)
+        if (rx.test(texto) !== esperado)
+          fail("Selos/selo_dublado.json", `selo lang-pt ${esperado ? "não acende" : "acende"} em "${texto}"`);
+    }
+  }
   const filtros = loadJson("Selos/filtros.json");
   const nomesFiltro = new Set();
   for (const f of filtros.quickFilters || []) {

@@ -123,7 +123,18 @@ origem à mescla de `Preferred/`; não importe os dois ao mesmo tempo.
   `multi`/`dual` genéricos, sem evidência de português, não promovem
   o release. Para aplicar a versão atual, reimporte
   `Nuvio/ordenacao_usenet_nativo.json` substituindo o perfil e
-  selecione **BR Best Quality (Vex)**.
+  selecione **BR Best Quality (Vex)**. Importar não basta: em
+  **Settings → Usenet → Search results → Sort priority → Sorting
+  profile**, escolha o perfil customizado importado (instalações
+  existentes começam em **Current sorting**, que mantém a ordem
+  anterior) e salve; critérios de **Sort priority** habilitados são
+  comparados antes do perfil, então desabilite-os para o perfil
+  mandar na ordem. O perfil só ordena o usenet embutido (provedores
+  NNTP e indexadores Newznab); resultados de addons/debrid mantêm a
+  ordem própria. Se a lista mostrar o cabeçalho **"Na ordem dos
+  seus addons"** com 1080p dublado antes de 4K dublado e MULTI sem
+  PT misturado entre dublados, o perfil não está aplicado — é a
+  ordem de chegada do addon/indexador.
 - **Formatter nativo (debrid/usenet integrado):** não há importação
   de arquivo; são dois textos para preencher manualmente em
   **Settings → Integrations → Connected Services → Formatting** —
