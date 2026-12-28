@@ -186,8 +186,11 @@ pela penalidade LQ (-12.500) e os grupos premium US pelos padrões
   = FHD WEB-DL 16.000; QHD = 12.000; FHD sem fonte = HD WEB-DL
   10.000; HD sem fonte 6.000; SD 4.000; desconhecida 2.000): bônus
   reais desempatam sem promover acima do degrau seguinte. Penalidades
-  seguem rebaixando de verdade: LQ -12.500 (UHD Remux LQ cai abaixo de
-  UHD WEB-DL limpo) e upscale/AI -11.250 (ajustado de -8.750 para o
+  seguem rebaixando de verdade: LQ -12.500 sem bitrate alto medido
+  (com bitrate alto para a resolução, -2.400 — print Tenzing
+  2026-12-28: o 2160p DV MULTI[Ben The Men] de 30,4 Mbps levava
+  -12.500 plenos e caía abaixo de 1080p DUAL de 3,2-3,6 Mbps) e
+  upscale/AI -11.250 (ajustado de -8.750 para o
   UHD Remux upscale continuar caindo abaixo do UHD WEB-DL). Amplitude
   da qualidade ≈ -36.150..+33.975 (~70.125, já com as penalidades
   anti-falso-BluRay e as faixas de bitrate abaixo), menor que o
@@ -430,7 +433,7 @@ possíveis desse sintoma, nesta ordem de conferência:
 Com o conjunto atuando, o cenário do print ordena: dublados
 ~616–632 mil no topo, prologue/extras/UHD sem PT ≤ ~32 mil abaixo,
 apesar do bitrate. Conferência rápida: Filters → Stream Expression →
-Ranked tem que listar **72 categorias** e `Possivel audio PT` = 600000.
+Ranked tem que listar **73 categorias** e `Possivel audio PT` = 600000.
 
 ## Dublado com 🇧🇷 entre legendados (print 09:11)
 
