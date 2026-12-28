@@ -121,6 +121,16 @@ const casosSeloAudio = [
   ["Filme.2026.MULTI[GrupoAlemao].mkv", false],
   ["Filme.2026.NAO.DUBLADO ♪ PT", false],
   ["Filme.2026.Legendado.PT-BR-GRUPO", false],
+  // Anime (regras prowjack 2026-12-28): Multi ToonsHub/Varyg dublado;
+  // [LEG] veta sem evidência forte, exceção vence; Tags A sem PT veta
+  // filename, mas marcador estruturado (🇧🇷/♪ PT) manda.
+  ["Anime.2026.1080p.MULTI-ToonsHub.mkv", true],
+  ["Anime.2026.1080p.MULTI-VARYG.mkv", true],
+  ["Anime.2026.1080p.[LEG].[COMANDOTORRENTS.COM].mkv", false],
+  ["Anime.2026.1080p.[LEG].MULTI-ToonsHub.mkv", true],
+  ["Anime.2026.1080p.DUAL-GRUPO.{Tags:A=ja,en;S=ptbr}.mkv", false],
+  ["Anime.2026.1080p.DUAL-GRUPO.{Tags:A=ja,ptbr;S=en}.mkv", true],
+  ["Anime.2026.1080p.DUAL-GRUPO.{Tags:A=ja,en;S=ptbr} 🇧🇷", true],
 ];
 for (const [texto, esperado] of casosSeloAudio) {
   const seloOk = regexSelo.test(texto) === esperado;
@@ -232,6 +242,15 @@ const casosRanking = [
   ["webdl-bludv", "Filme.2026.1080p.WEB-DL.DUAL-BLUDV", 6010],
   ["hdlatino-lista", "Como robar un banco (2026) [1080p] X265 [Latino-Ingles-Portugues] vip.hdlatino.us", 6000],
   ["subs-pt-br-eng", "Filme.2026.1080p.WEB-DL.SUBS.pt-BR.ENG-GRUPO", 2000],
+  // Anime nativo: Multi ToonsHub/Varyg banda de áudio; dual/multi
+  // solto nada; [LEG]/Tags S=ptbr legenda; Tags A=ptbr áudio.
+  ["anime-multi-toonshub", "Anime.2026.1080p.WEB-DL.MULTI-ToonsHub", 6010],
+  ["anime-multi-varyg", "Anime.2026.1080p.WEB-DL.MULTI-VARYG", 6010],
+  ["anime-dual-solto", "Anime.2026.1080p.WEB-DL.DUAL", 0],
+  ["anime-multi-solto", "Anime.2026.1080p.WEB-DL.MULTI", 0],
+  ["anime-leg", "Anime.2026.1080p.WEB-DL.[LEG].COMANDOTORRENTS", 2000],
+  ["anime-tags-legenda", "Anime.2026.1080p.WEB-DL.DUAL-GRUPO.{Tags:A=ja,en;S=ptbr}", 2000],
+  ["anime-tags-audio-pt", "Anime.2026.1080p.WEB-DL.{Tags:A=ja,ptbr;S=en}", 6000],
 ];
 for (const arquivo of ["Nuvio/ordenacao_usenet_nativo.json"]) {
   const perfil = JSON.parse(readFileSync(join(raiz, arquivo), "utf8")).profile;

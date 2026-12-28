@@ -57,12 +57,19 @@ const PT = ["Portuguese", "Portuguese (Brazil)", "Portuguese (Portugal)"];
 function category(s) {
   if (s.audioLangs?.some((l) => PT.includes(l))) return "Audio PT verificado na faixa";
   if (s.indexerDeclaredAudioPT) return "Audio PT confirmado pela fonte";
+  // Anime (regras do prowjack, pedido 2026-12-28): Multi de ToonsHub/
+  // Varyg é dublado; os demais só com áudio PT confirmado (faixa/fonte
+  // acima, ou evidência explícita no nome). Dual/multi solto em anime
+  // indica A=ja,en, não PT — marcador/grupo/contexto NÃO promovem.
+  // {Tags:A=...} sem PT veta evidência de filename (S=ptbr é legenda);
+  // [LEG] é legenda declarada. Legenda PT fica abaixo de dublado.
+  const tagsSemPT = s.isAnime && pattern("Anime Tags audio sem PT").test(s.filename);
   const ptGroup = ["TRASH PT grupos 1", "TRASH PT grupos 2", "TRASH PT grupos 3",
     "TRASH PT grupos 4", "TRASH PT grupos 5", "TRASH PT grupos 6",
     "TRASH PT grupos 7", "TRASH PT grupos 8", "Sterzeck PT-BR Group"]
     .some((n) => pattern(n).test(s.filename));
-  if (pattern("PT Audio declarado").test(s.filename) ||
-      ((pattern("PT Marcador sem trilha").test(s.filename) || ptGroup) &&
+  if (!tagsSemPT && (pattern("PT Audio declarado").test(s.filename) ||
+      (!s.isAnime && (((pattern("PT Marcador sem trilha").test(s.filename) || ptGroup) &&
        pattern("TRASH contexto audio").test(s.filename) &&
        !pattern("TRASH contexto legenda").test(s.filename)) ||
       // language() da SEL lê parsedFile.languages — a MESMA fonte do
@@ -73,13 +80,15 @@ function category(s) {
       (s.parsedLangs?.some((l) => PT.includes(l)) &&
        pattern("TRASH contexto audio").test(s.filename) &&
        !pattern("TRASH contexto legenda").test(s.filename) &&
-       !pattern("PT Legenda declarada").test(s.filename)))
+       !pattern("PT Legenda declarada").test(s.filename))))))
     return "Possivel audio PT";
-  if (hasKeyword(s.filename, dualGroups) ||
-      pattern("Dublagem sem idioma explicito").test(s.filename))
+  if (!tagsSemPT && (hasKeyword(s.filename, dualGroups) ||
+      pattern("Dublagem sem idioma explicito").test(s.filename)))
     return "Audio PT provavel (Included)";
   if (s.subtitleLangs?.some((l) => PT.includes(l))) return "Legenda PT confirmada";
-  if (pattern("PT Legenda declarada").test(s.filename)) return "Possivel legenda PT";
+  if (pattern("PT Legenda declarada").test(s.filename) ||
+      (s.isAnime && pattern("Anime legenda declarada").test(s.filename)))
+    return "Possivel legenda PT";
   if (pattern("PT Marcador sem trilha").test(s.filename) ||
       pattern("TRASH plataforma GLBO").test(s.filename))
     return "Indicio PT sem trilha";
@@ -266,7 +275,7 @@ const refsRse = (expr) => {
 check("nenhum rseMatched aponta para categoria abaixo na lista",
   ranked.every((e, i) => refsRse(e.expression)
     .every((r) => !posicao.has(r) || posicao.get(r) < i)));
-check(`keywords dual-grupo: ${dualGroups.length}`, dualGroups.length === 145);
+check(`keywords dual-grupo: ${dualGroups.length}`, dualGroups.length === 147);
 check(`keywords de indício: ${weakGroups.length}`, weakGroups.length === 22);
 // Limites oficiais do AIOStreams (user-limits.ts/config.ts upstream,
 // consulta 2026-12-21): expressão única ≤ MAX_SEL_LENGTH (default
@@ -898,5 +907,50 @@ check("ben/btm sem áudio PT mantêm penalidade (legenda só não isenta)",
   byIdBb("ben-sem-pt").score === 509075 &&
   byIdBb("btm-sem-pt").cat === null && byIdBb("btm-sem-pt").score === 20275);
 
-console.log(`Casos: ${cases.length} + ${screenshot.length} + ${screenshot2.length} + ${screenshot3.length} + ${screenshot4.length} (screenshots) + ${trash.length} (trash) + ${hier.length} (hierarquia) + ${print0827.length} (falso BluRay) + ${print0838.length} (print 08:38) + ${print0911.length} (print 09:11) + ${print0933.length} (print 09:33) + ${print0942.length} (print 09:42) + ${tulsa.length} (Tulsa/bitrate) + ${tenzing.length} (Tenzing/LQ) + ${clayface.length} (Clayface/LQ) + ${benBtm.length} (Ben/BTM) | erros: ${errors}`);
+// Anime (regras do prowjack, pedido Ethan 2026-12-28): Multi de
+// ToonsHub/Varyg é dublado; demais só com áudio PT confirmado
+// (faixa/fonte/explícito); dual/multi solto não promove (A=ja,en);
+// {Tags:A=} sem PT veta filename, S=ptbr é legenda; [LEG] legenda
+// declarada, exceção Multi-ToonsHub/Varyg vence; legendado PT abaixo.
+const anime = [
+  { id: "anime-multi-toonshub", filename: "Anime.2026.1080p.WEB-DL.MULTI-ToonsHub.mkv", bitrate: 8, cached: true, isAnime: true },
+  { id: "anime-multi-varyg", filename: "Anime.2026.1080p.WEB-DL.MULTI-VARYG.mkv", bitrate: 8, cached: true, isAnime: true },
+  { id: "anime-multi-outro-grupo", filename: "Anime.2026.1080p.WEB-DL.MULTI-SiGLA.mkv", bitrate: 8, cached: true, isAnime: true },
+  { id: "anime-multi-confirmado", filename: "Anime.2026.1080p.WEB-DL.MULTI-SiGLA.mkv", bitrate: 8, cached: true, isAnime: true, audioLangs: ["Portuguese (Brazil)"] },
+  { id: "anime-dual-solto-ptbr", filename: "Anime.2026.1080p.WEB-DL.DUAL.mkv", bitrate: 8, cached: true, isAnime: true, parsedLangs: ["Portuguese (Brazil)"] },
+  { id: "anime-dual-grupo-br", filename: "Anime.2026.1080p.WEB-DL.DUAL-SiGLA.mkv", bitrate: 8, cached: true, isAnime: true },
+  { id: "anime-leg", filename: "Anime.2026.1080p.WEB-DL.[LEG].[COMANDOTORRENTS.COM].mkv", bitrate: 8, cached: true, isAnime: true },
+  { id: "anime-leg-multi-toonshub", filename: "Anime.2026.1080p.WEB-DL.[LEG].MULTI-ToonsHub.mkv", bitrate: 8, cached: true, isAnime: true },
+  { id: "anime-tags-sem-pt", filename: "Anime.2026.1080p.WEB-DL.DUAL-GRUPO.{Tags:A=ja,en;S=ptbr}.mkv", bitrate: 8, cached: true, isAnime: true },
+  { id: "anime-tags-com-pt", filename: "Anime.2026.1080p.WEB-DL.{Tags:A=ja,ptbr;S=en}.mkv", bitrate: 8, cached: true, isAnime: true },
+  { id: "anime-legendado-pt", filename: "Anime.2026.1080p.WEB-DL.MULTI-SiGLA.mkv", bitrate: 8, cached: true, isAnime: true, subtitleLangs: ["Portuguese (Brazil)"] },
+  { id: "filme-multi-bioma", filename: "Filme.2026.1080p.WEB-DL.MULTI-BiOMA.mkv", bitrate: 8, cached: true },
+].map(enrich);
+const san = byScore(anime);
+console.log("--- anime: Multi ToonsHub/Varyg dublado, confirmado, legendado (só score) ---");
+for (const s of san) console.log(`score=${s.score} bitrate=${s.bitrate} ${s.id} categoria=${s.cat ?? "(nenhuma)"}`);
+const byIdAn = (id) => anime.find((s) => s.id === id);
+check("anime: Multi ToonsHub/Varyg dublado (provavel 600 mil)",
+  byIdAn("anime-multi-toonshub").cat === "Audio PT provavel (Included)" &&
+  byIdAn("anime-multi-varyg").cat === "Audio PT provavel (Included)" &&
+  byIdAn("anime-multi-toonshub").score === 616125);
+check("anime: Multi outro grupo sem confirmação não é dublado; com faixa PT é verificado",
+  byIdAn("anime-multi-outro-grupo").cat === null &&
+  byIdAn("anime-multi-confirmado").cat === "Audio PT verificado na faixa" &&
+  byIdAn("anime-multi-confirmado").score === 618125);
+check("anime: dual solto com marcador PT não promove (indício); DUAL-grupo BR promove",
+  byIdAn("anime-dual-solto-ptbr").cat === null &&
+  byIdAn("anime-dual-grupo-br").cat === "Audio PT provavel (Included)");
+check("anime: [LEG] é legenda; [LEG]+Multi-ToonsHub é dublado (exceção)",
+  byIdAn("anime-leg").cat === "Possivel legenda PT" &&
+  byIdAn("anime-leg-multi-toonshub").cat === "Audio PT provavel (Included)");
+check("anime: Tags A sem PT veta e S=ptbr é legenda; Tags A com ptbr é áudio PT",
+  byIdAn("anime-tags-sem-pt").cat === "Possivel legenda PT" &&
+  byIdAn("anime-tags-com-pt").cat === "Possivel audio PT");
+check("anime: legendado PT confirmado abaixo de todo dublado; filme Multi-BiOMA intacto",
+  byIdAn("anime-legendado-pt").cat === "Legenda PT confirmada" &&
+  byIdAn("anime-legendado-pt").score < byIdAn("anime-multi-toonshub").score &&
+  byIdAn("filme-multi-bioma").cat === "Possivel audio PT");
+
+console.log(`Casos: ${cases.length} + ${screenshot.length} + ${screenshot2.length} + ${screenshot3.length} + ${screenshot4.length} (screenshots) + ${trash.length} (trash) + ${hier.length} (hierarquia) + ${print0827.length} (falso BluRay) + ${print0838.length} (print 08:38) + ${print0911.length} (print 09:11) + ${print0933.length} (print 09:33) + ${print0942.length} (print 09:42) + ${tulsa.length} (Tulsa/bitrate) + ${tenzing.length} (Tenzing/LQ) + ${clayface.length} (Clayface/LQ) + ${benBtm.length} (Ben/BTM) + ${anime.length} (anime) | erros: ${errors}`);
 process.exit(errors ? 1 : 0);

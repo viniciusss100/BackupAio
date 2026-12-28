@@ -176,7 +176,7 @@
           {
             "field": "TITLE",
             "operator": "MATCHES",
-            "value": "(?:dual|multi|audio|áudio)[._ -]+(?:pt[._ -]?(?:br|pt)|por|portuguese|português|pt)\\b|(?:pt[._ -]?(?:br|pt)|portuguese|português)[._ -]+(?:audio|áudio|dual|dub)\\b|\\[audio[._ -]?\\[?[^\\]]*\\bpt\\b[^\\]]*\\]"
+            "value": "(?:dual|multi|audio|áudio)[._ -]+(?:pt[._ -]?(?:br|pt)|por|portuguese|português|pt)\\b|(?:pt[._ -]?(?:br|pt)|portuguese|português)[._ -]+(?:audio|áudio|dual|dub)\\b|\\[audio[._ -]?\\[?[^\\]]*\\bpt\\b[^\\]]*\\]|\\{Tags:[^}]*A=[^;}]*\\b(?:pt|ptbr|por)\\b"
           },
           {
             "field": "TITLE",
@@ -227,6 +227,11 @@
             "field": "TITLE",
             "operator": "MATCHES",
             "value": "\\b(?:subs?|subtitles?)[._+ \\[\\]-]+(?:pt[._ -]?(?:br|pt)|por|portuguese|português)\\b|\\[subs?[._ -]?\\[?[^\\]]*\\bpt\\b[^\\]]*\\]"
+          },
+          {
+            "field": "TITLE",
+            "operator": "MATCHES",
+            "value": "\\[LEG\\]|\\{Tags:[^}]*S=[^;}]*\\b(?:pt|ptbr|por)\\b"
           }
         ],
         "minimumRemaining": 0
@@ -261,7 +266,7 @@
           {
             "field": "TITLE",
             "operator": "MATCHES",
-            "value": "\\blegendad[oa]s?\\b|\\b(?:subs?|subtitles?)[._+ \\[\\]-]+(?:pt|por)\\b"
+            "value": "\\blegendad[oa]s?\\b|\\b(?:subs?|subtitles?)[._+ \\[\\]-]+(?:pt|por)\\b|\\[LEG\\]"
           }
         ],
         "minimumRemaining": 0
