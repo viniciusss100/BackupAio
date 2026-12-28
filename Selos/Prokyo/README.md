@@ -7,6 +7,16 @@ hospedadas no repositório `Prokyro/aiostreams-selos`). Importe o arquivo
 substituindo o conjunto de badges equivalente; não some os dois, ou o
 mesmo selo aparece duplicado.
 
+O arquivo é **dual-schema**: `badges` para o AIOStreams e
+`groups`/`filters` (249 filtros com `name`/`pattern`/`imageURL`) para
+as **URLs de emblemas Fusion do Nuvio**, que rejeita pack sem filtro
+utilizável (`Badge import did not contain any usable filters`). No
+Nuvio o pattern roda sobre o texto do stream (nome, descrição,
+filename, addon e detalhes parseados), então os filtros leem os
+marcadores dos formatters (`🔊 PT` original, `♪ PT` deste backup,
+`🇧🇷` do trecho de selo, `SUB PT` só legenda) e os tokens do filename
+(resolução, fonte, HDR, codec, áudio, addon/serviço no texto).
+
 ## O que muda em relação ao original
 
 Só os dois badges de português. No original eles leem apenas
