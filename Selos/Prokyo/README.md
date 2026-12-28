@@ -1,0 +1,45 @@
+# Selos Prokyo (versão modificada)
+
+`badges.json` é a versão modificada do conjunto de selos do Prokyo
+publicado na comunidade do AIOStreams
+(<https://community.aiostreams.org/s/byefpf2tvs>, 249 badges, imagens
+hospedadas no repositório `Prokyro/aiostreams-selos`). Importe o arquivo
+substituindo o conjunto de badges equivalente; não some os dois, ou o
+mesmo selo aparece duplicado.
+
+## O que muda em relação ao original
+
+Só os dois badges de português. No original eles leem apenas
+`seMatched` com os nomes dos tiers da exportação original
+(`Dublado PT - em cache` / `Legendado PT - sem cache` etc.), que não
+existem no conjunto adaptado deste backup (tiers grossos `Dublado PT` /
+`Legendado PT`, sem divisão de cache) nem no conjunto Preferred.
+
+- **Áudio em português** lê `seMatched`, `rseMatched`, `name` e
+  `description` e acende com qualquer evidência estruturada de áudio
+  PT: tier `Dublado PT` (adaptado ou original, com/sem cache),
+  categoria ranked `Audio PT confirmado`/`Audio PT indicado` (é aqui
+  que entram Ben The Men/BTM dual/multi e anime Multi-ToonsHub/Varyg,
+  já classificados como áudio PT indicado), categorias do conjunto
+  Preferred (`Audio PT verificado na faixa`, `Possivel audio PT` etc.)
+  ou marcador de formatter no texto: `🔊 PT` (formatter original do
+  Prokyo), `♪ PT` (formatter deste backup) ou `🇧🇷` (trecho de selo,
+  inclusive no formatter reduzido). Só-legenda (`Legendado PT`,
+  `SUB PT`, `💬`) e áudio em outro idioma com legenda PT não acendem.
+- **Legendas em português** idem para legenda: tier/categoria de
+  legenda PT, `SUB PT` ou `💬`.
+
+Como badge do AIOStreams lê campos estruturados (`seMatched`/
+`rseMatched`), ele funciona mesmo com o **formatter reduzido** do
+Prokyo, cuja description (tamanho/bitrate/probe `LOC`/`RMX`/`ST`/
+score/filename) não traz marcador de áudio — probe sozinho não é
+evidência de idioma e nunca acende selo. Para o selo do **Nuvio**
+(regex sobre texto, `Selos/selo_dublado.json`) o reduzido continua
+precisando do trecho `Formatador/Prokyo/description-reduzido-selo.txt`
+colado na description; ver `Formatador/Prokyo/README.md`.
+
+Os badges dos demais idiomas e os de resolução/fonte/HDR/áudio/addon/
+serviço ficam como no original. Os de idioma além do PT leem os tiers
+`Dublado <idioma> - em/sem cache` da exportação original: com o
+conjunto adaptado deste backup (só tiers PT) eles simplesmente não
+acendem.

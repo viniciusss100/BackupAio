@@ -26,3 +26,20 @@ Não cole nos dois conjuntos ao mesmo tempo: os nomes de categoria são
 os do conjunto Prokyo (`StreamExpression/Prokyo/`). Com o conjunto
 Preferred, o formatter de `Formatador/Teste/` já emite a bandeira
 pelas categorias dele.
+
+## Formatter reduzido do Prokyo
+
+A description reduzida (tamanho/bitrate/probe `LOC`/`RMX`/`ST`/score/
+filename) não traz marcador de áudio, e probe sozinho não é evidência
+de idioma: sem marcador, release com áudio PT confirmado só pela faixa
+não acende o selo do Nuvio. Duas saídas, conforme o app:
+
+- **Badges do AIOStreams:** use a versão modificada em
+  `Selos/Prokyo/badges.json`. Badge lê campos estruturados
+  (`seMatched`/`rseMatched`), então o badge de áudio PT acende com o
+  reduzido sem mudar o formatter.
+- **Selo do Nuvio:** cole `description-reduzido-selo.txt` no início (ou
+  no fim, antes da linha do filename) da description reduzida. É o
+  mesmo trecho do `name-selo.txt`: emite `🇧🇷` com áudio PT confirmado/
+  indicado e `💬` só com legenda PT, sem acender selo para
+  só-legendado.
