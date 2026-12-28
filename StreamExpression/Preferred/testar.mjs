@@ -128,9 +128,16 @@ function score(s) {
   if (/DDP|DD\+|DD_5\.1|DD5\.1/i.test(f)) total += scoreOf("Audio com perdas multicanal anunciado");
   if (/Atmos/i.test(f)) total += scoreOf("Audio Atmos - desempate");
   if (s.cached) total += scoreOf("Em cache - desempate");
+  // LQ (print Tenzing 2026-12-28): grupo da lista LQ com bitrate
+  // ALTO medido para a resolução não é o encode fraco que a lista
+  // mira — penalidade reduzida (-2.400, uma faixa de bitrate) em vez
+  // dos -12.500 plenos, que derrubavam um 2160p DV 30,4 Mbps abaixo
+  // de 1080p DUAL de 3,2-3,6 Mbps. Sem bitrate alto (baixo, médio ou
+  // desconhecido), penalidade plena intacta.
   if (["TRaSH LQ origem antes de DUAL/MULTI", "TRASH LQ Release Title (Radarr)",
        "TRASH LQ Release Title (Sonarr)"].some((n) => pattern(n).test(f)))
-    total += scoreOf("LQ");
+    total += bitrateBand(s, res) === scoreOf("Bitrate alto para a resolucao")
+      ? scoreOf("LQ com bitrate alto") : scoreOf("LQ");
   // Anti-falso-BluRay (print 2026-12-21 08:27): bitrate incompatível com
   // a fonte declarada e/ou grupo com alerta declarando BluRay/Remux.
   // bitrate() da SEL: stream sem bitrate conta como 0, por isso o piso
@@ -326,7 +333,9 @@ check("screenshot2: DUAL-BiOMA no topo apesar do bitrate menor",
 // casa grupo PT mas MULTI não era contexto de áudio. Correções: keyword
 // dual-marotinhos, MULTI como contexto (só promove com grupo/marcador PT)
 // e ben-the-men no selo/[Dub]. Por score, todos os DUAL possivel/provavel
-// ficam acima do MULTI (que ainda leva LQ -12.500).
+// ficam acima do MULTI (que levava LQ -12.500; desde o print Tenzing
+// 2026-12-28, LQ com bitrate alto medido leva só -2.400 — o Remux
+// MULTI de 94,6 Mbps fica atrás só do Remux DUAL-Rick).
 const screenshot3 = [
   { id: "remux-dv-dual-rick", filename: "Spider-Man.Brand.New.Day.2026.2026.2160p.UHD.BluRay.Remux.HDR.DV.TrueHD.Atmos.7.1.H265.DUAL-Rick.SD", bitrate: 77.7 },
   { id: "webdl-dv-dual-c76", filename: "Spider-Man.Brand.New.Day.2026.2160p.iT.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265.DUAL-C76", bitrate: 25.6 },
@@ -344,11 +353,11 @@ const pos3 = (id) => s3.findIndex((s) => s.id === id);
 check("screenshot3: Remux DUAL-Rick no topo", pos3("remux-dv-dual-rick") === 0);
 check("screenshot3: DUAL-Marotinhos casa provavel (keyword nova)",
   screenshot3[3].cat === "Audio PT provavel (Included)");
-check("screenshot3: MULTI-Ben.The.Men casa possivel (MULTI + grupo PT), com LQ",
-  screenshot3[6].cat === "Possivel audio PT" && screenshot3[6].score === 620150);
-check("screenshot3: MULTI abaixo de todos os DUAL, incl. DomLara e 1080p",
-  pos3("remux-multi-ben") === s3.length - 1 &&
-  pos3("webdl-dual-domlara") < pos3("remux-multi-ben"));
+check("screenshot3: MULTI-Ben.The.Men casa possivel (MULTI + grupo PT), LQ reduzido",
+  screenshot3[6].cat === "Possivel audio PT" && screenshot3[6].score === 630250);
+check("screenshot3: Remux MULTI bitrate alto atrás só dos Remux DUAL",
+  pos3("remux-multi-ben") === 2 &&
+  pos3("remux-multi-ben") < pos3("webdl-dual-domlara"));
 
 // Screenshot 4 (A Odisseia, 2026-12-21 01:28): verificados no
 // topo, mas abaixo "Audio PT provavel (Included)" + "Legenda PT
@@ -417,8 +426,8 @@ check("trash: refino de qualidade (HDR10 175 < HDR10+ 200, Atmos 75, premium 100
 // Fonte não classificada empata com o WEB-DL da resolução abaixo
 // (UHD s/ fonte = FHD WEB-DL etc.): bônus reais desempatam, sem
 // promover acima do degrau seguinte. Penalidades continuam
-// rebaixando de verdade: LQ -12.500 (UHD Remux LQ cai abaixo de
-// UHD WEB-DL limpo, caso MULTI-Ben.The.Men) e upscale -11.250
+// rebaixando de verdade: LQ -12.500 sem bitrate alto (com bitrate
+// alto medido, -2.400 — print Tenzing 2026-12-28) e upscale -11.250
 // (UHD Remux upscale cai abaixo de UHD WEB-DL).
 const hierarquia = ["UHD Remux", "FHD Remux", "UHD BluRay encode",
   "FHD BluRay encode", "UHD WEB-DL", "UHD WEBRip", "FHD WEB-DL",
@@ -792,5 +801,37 @@ check("bitrate: anime isento da faixa negativa, não-anime não",
   byIdT("anime-1080p-3mbps").score === 616125 &&
   byIdT("nao-anime-1080p-3mbps").score === 613725);
 
-console.log(`Casos: ${cases.length} + ${screenshot.length} + ${screenshot2.length} + ${screenshot3.length} + ${screenshot4.length} (screenshots) + ${trash.length} (trash) + ${hier.length} (hierarquia) + ${print0827.length} (falso BluRay) + ${print0838.length} (print 08:38) + ${print0911.length} (print 09:11) + ${print0933.length} (print 09:33) + ${print0942.length} (print 09:42) + ${tulsa.length} (Tulsa/bitrate) | erros: ${errors}`);
+// Print Tenzing (2026-12-28, filme, Global Score>Bitrate>Seeders já
+// ajustado): 1080p DUAL de 3,2-3,6 Mbps acima do 2160p WEB-DL DV
+// HDR10+ MULTI[Ben The Men] de 28,3 GB / 30,4 Mbps entre os dublados.
+// Causa: Ben The Men está na lista LQ do trash (TRASH LQ Release
+// Title) e levava -12.500 plenos, mais que a diferença de qualidade
+// (UHD WEB-DL + faixa alta + DV = 22.650 contra FHD WEB-DL + faixa
+// baixa/muito baixa = 14.800/13.600). Antes: 614.925 / 613.725 /
+// 613.725 / 610.275. Correção: LQ com bitrate alto medido para a
+// resolução leva -2.400 (categoria "LQ com bitrate alto"); sem
+// bitrate alto, -12.500 intactos. Depois: 2160p 620.375 no topo.
+const tenzing = [
+  { id: "tenzing-1080-dual-starck", filename: "Tenzing.2026.WEB-DL.1080p.x264.DUAL.5.1-STARCKFILMES.mkv", bitrate: 3.58, cached: true, parsedLangs: ["Portuguese (Brazil)"] },
+  { id: "tenzing-1080-dual-a", filename: "Tenzing 2026 WEB-DL 1080p x264 DUAL 5.1.mkv", bitrate: 3.46, cached: true, parsedLangs: ["Portuguese (Brazil)"] },
+  { id: "tenzing-1080-dual-b", filename: "Tenzing.2026.1080p.WEB-DL.x264.DUAL.5.1.mkv", bitrate: 3.22, cached: true, parsedLangs: ["Portuguese (Brazil)"] },
+  { id: "tenzing-2160-multi-ben", filename: "Tenzing.2026.2160p.WEB-DL.DV.HDR10+.MULTI[Ben The Men].mkv", bitrate: 30.4, cached: true, parsedLangs: ["Portuguese (Brazil)"] },
+  { id: "tenzing-2160-multi-ben-baixo", filename: "Tenzing.2026.2160p.WEB-DL.DV.HDR10+.MULTI[Ben The Men].mkv", bitrate: 6, cached: true, parsedLangs: ["Portuguese (Brazil)"] },
+].map(enrich);
+const stz = byScore(tenzing);
+console.log("--- print Tenzing: LQ com bitrate alto (só score) ---");
+for (const s of stz) console.log(`score=${s.score} bitrate=${s.bitrate} ${s.id} categoria=${s.cat}`);
+const postz = (id) => stz.findIndex((s) => s.id === id);
+check("tenzing: 2160p MULTI[Ben The Men] 30,4 Mbps no topo dos dublados",
+  postz("tenzing-2160-multi-ben") === 0 &&
+  tenzing[3].score === 620375 && tenzing[0].score === 614925);
+check("tenzing: mesmo release com bitrate baixo mantém LQ pleno (-12.500)",
+  tenzing[4].score === 606675 &&
+  postz("tenzing-2160-multi-ben-baixo") === stz.length - 1);
+check("tenzing: LQ pleno -12.500, LQ bitrate alto -2.400, expressões com negate do bitrate alto",
+  scoreOf("LQ") === -12500 && scoreOf("LQ com bitrate alto") === -2400 &&
+  exprOf("LQ").expression.includes("negate(merge(bitrate(resolution(streams, '2160p'), '25Mbps'") &&
+  exprOf("LQ com bitrate alto").expression.includes("negate(negate(merge(bitrate(resolution(streams, '2160p'), '25Mbps'"));
+
+console.log(`Casos: ${cases.length} + ${screenshot.length} + ${screenshot2.length} + ${screenshot3.length} + ${screenshot4.length} (screenshots) + ${trash.length} (trash) + ${hier.length} (hierarquia) + ${print0827.length} (falso BluRay) + ${print0838.length} (print 08:38) + ${print0911.length} (print 09:11) + ${print0933.length} (print 09:33) + ${print0942.length} (print 09:42) + ${tulsa.length} (Tulsa/bitrate) + ${tenzing.length} (Tenzing/LQ) | erros: ${errors}`);
 process.exit(errors ? 1 : 0);
