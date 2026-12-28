@@ -111,8 +111,12 @@ for (const caso of casos) {
 // filename/grupo/🇧🇷, e o formatter do Ethan mostra a linha de áudio
 // "♪ PT" sem bandeira. A linha de áudio do formatter é evidência
 // estruturada (♪ = faixa de áudio; legenda usa 💬): selo e [Dub]
-// reconhecem "♪ PT/PT-BR", sem acender para legenda-only. E
-// MULTI[Ben The Men] (colchete + espaços) casa como MULTI+grupo BR.
+// reconhecem "♪ PT/PT-BR", sem acender para legenda-only. O
+// formatter original do Prokyo expõe a mesma evidência no name como
+// "🔊 PT ·" (categoria Preferred Dublado PT em cache/sem cache) e a
+// legenda como "SUB PT ·": selo e [Dub] reconhecem "🔊 PT/PT-BR",
+// nunca "SUB PT" sozinho nem "🔊 EN". E MULTI[Ben The Men]
+// (colchete + espaços) casa como MULTI+grupo BR.
 const casosSeloAudio = [
   ["Clayface Meteor ♪ PT • 💬 PT", true],
   ["Clayface Ben ♪ PT-BR • 💬 PT-BR", true],
@@ -121,6 +125,14 @@ const casosSeloAudio = [
   ["Filme.2026.MULTI[GrupoAlemao].mkv", false],
   ["Filme.2026.NAO.DUBLADO ♪ PT", false],
   ["Filme.2026.Legendado.PT-BR-GRUPO", false],
+  // Formatter original do Prokyo (name): 🔊 = áudio, SUB = legenda.
+  ["🔊 PT · 4K · BluRay REMUX · DV · PACK Game.of.Thrones.S01E01.2160p.BluRay.REMUX.mkv", true],
+  ["🔊 PT-BR · 4K · BluRay REMUX · PACK Filme.2026.2160p.BluRay.REMUX.mkv", true],
+  ["🔊 PT · SUB EN · 4K · BluRay REMUX · PACK Filme.2026.2160p.BluRay.REMUX.mkv", true],
+  ["SUB PT · 4K · BluRay REMUX · PACK Filme.2026.2160p.BluRay.REMUX.mkv", false],
+  ["🔊 EN · SUB PT · 4K · BluRay REMUX · PACK Filme.2026.2160p.BluRay.REMUX.mkv", false],
+  ["🔊 EN · 4K · BluRay REMUX · PACK Filme.2026.2160p.BluRay.REMUX.mkv", false],
+  ["🔊 PT · Filme.2026.NAO.DUBLADO.mkv", false],
   // Anime (regras prowjack 2026-12-28): Multi ToonsHub/Varyg dublado;
   // [LEG] veta sem evidência forte, exceção vence; Tags A sem PT veta
   // filename, mas marcador estruturado (🇧🇷/♪ PT) manda.
@@ -131,6 +143,8 @@ const casosSeloAudio = [
   ["Anime.2026.1080p.DUAL-GRUPO.{Tags:A=ja,en;S=ptbr}.mkv", false],
   ["Anime.2026.1080p.DUAL-GRUPO.{Tags:A=ja,ptbr;S=en}.mkv", true],
   ["Anime.2026.1080p.DUAL-GRUPO.{Tags:A=ja,en;S=ptbr} 🇧🇷", true],
+  ["🔊 PT · Anime.2026.1080p.[LEG].mkv", true],
+  ["🔊 PT · Anime.2026.1080p.DUAL-GRUPO.{Tags:A=ja,en;S=ptbr}.mkv", true],
 ];
 for (const [texto, esperado] of casosSeloAudio) {
   const seloOk = regexSelo.test(texto) === esperado;
