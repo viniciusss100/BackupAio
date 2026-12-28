@@ -380,6 +380,49 @@ for (const { expr, where } of expressions) {
     fail("Preferred", "faixa muito baixa sem piso '1kbps' (penalizaria bitrate desconhecido)");
 }
 
+
+// Conjunto Prokyo/: alternativa autossuficiente aos três arquivos
+// exportados da instância (2026-12-28), adaptada às regras do Ethan:
+// Preferred em 3 tiers grossos sem divisão cache/sem cache (cache não
+// separa dublados entre si), Ben The Men/BTM dual/multi e anime
+// Multi-ToonsHub/Varyg como áudio PT indicado, legenda só abaixo.
+// Limites oficiais AIOStreams: expressão única <= 3.000, total SEL
+// <= 50.000 (ranked fora da contagem de 200). O total fica perto do
+// teto: qualquer categoria nova precisa compensar caracteres.
+{
+  const dir = join(root, "StreamExpression/Prokyo");
+  const load = (f) => JSON.parse(readFileSync(join(dir, f), "utf8"));
+  const ranked = load("ranked-stream-expressions.json");
+  const preferred = load("preferred-stream-expressions.json");
+  const patterns = load("ranked-regex-patterns.json");
+  const names = new Set(ranked.map((e) =>
+    e.expression.match(/^\/\*\s*(.+?)\s*\*\//)?.[1]).filter(Boolean));
+  const patternNames = new Set(patterns.map((e) => e.name));
+  if (preferred.length !== 3)
+    fail("Prokyo", `preferred com ${preferred.length} tiers (esperados 3 grossos, sem cache)`);
+  for (const e of preferred)
+    if (/\bcached\s*\(/.test(e.expression))
+      fail("Prokyo", "preferred com divisão cached/uncached separa dublados entre si");
+  for (const e of [...ranked, ...preferred]) {
+    if (e.expression.length > 3000)
+      fail("Prokyo", `expressão com ${e.expression.length} caracteres (> 3.000): ${e.expression.slice(0, 60)}...`);
+    for (const args of callArgs("rseMatched", e.expression))
+      for (const n of topQuoted(args))
+        if (!names.has(n)) fail("Prokyo", `rseMatched cita categoria fora do conjunto: '${n}'`);
+    for (const args of callArgs("regexMatched", e.expression))
+      for (const n of topQuoted(args))
+        if (!patternNames.has(n)) fail("Prokyo", `regexMatched cita padrão fora do conjunto: '${n}'`);
+  }
+  const total = [...ranked, ...preferred].reduce((sum, e) => sum + e.expression.length, 0);
+  if (total > 50000)
+    fail("Prokyo", `total SEL ${total} caracteres (> 50.000, teto default do AIOStreams)`);
+  const audioNome = ranked.find((e) => e.expression.startsWith("/* Audio PT pelo nome */"));
+  for (const kw of ["dual ben the men", "multi ben the men", "dual btm", "multi btm",
+                    "multi toonshub", "multi varyg"])
+    if (!audioNome?.expression.includes(`'${kw}'`))
+      fail("Prokyo", `Audio PT pelo nome sem keyword '${kw}' (regra Ben/BTM/anime)`);
+}
+
 // --- Nuvio nativo: selos, quick filters e perfis de ordenação ---
 // Selos (badge pack): pattern é regex sobre o texto do stream (nome,
 // título, descrição, filename, addon e detalhes parseados), com (?i)
