@@ -6,7 +6,7 @@ do probe. Release com áudio PT confirmado só pela faixa (filename sem
 DUAL/Multi, ex.: Remux com probe LOC/RMX no formatter do Prokyo) não
 acende o selo se o formatter não expuser essa evidência no texto.
 
-Com o formatter original do Prokyo não precisa deste trecho: o name
+Com o formatter completo do Prokyo não precisa deste trecho: o name
 dele já emite `🔊 PT ·` para áudio PT (e `SUB PT ·` para legenda), e
 o selo/[Dub] reconhecem `🔊 PT/PT-BR` sem acender para `SUB PT` ou
 `🔊 EN`. O mesmo vale para o formatter deste backup (`♪ PT`/`🇧🇷`).
@@ -28,26 +28,34 @@ os do conjunto Prokyo (`StreamExpression/Prokyo/`). Com o conjunto
 Preferred, o formatter de `Formatador/Teste/` já emite a bandeira
 pelas categorias dele.
 
-## Formatter reduzido do Prokyo
+## Formatter reduzido original dos selos (o que aplicar)
 
-A description reduzida (tamanho/bitrate/probe `LOC`/`RMX`/`ST`/score/
-filename) não traz marcador de áudio, e probe sozinho não é evidência
-de idioma. Sem marcador, a tag de áudio PT do Nuvio só acende pela
-evidência do filename (`DUBLADO`, `DUAL AUDIO`, `DUAL-<grupo BR>`,
-`MULTI-ToonsHub/Varyg` etc. — já no pattern Fusion); release com
-áudio PT confirmado só pela faixa (Remux do topo, filename sem DUAL)
-continua sem tag. Para fechar, use os arquivos completos, sem emenda
-manual:
+É este o formatter para usar com estes selos: o reduzido original do
+Prokyo, em que o **name** é tamanho/bitrate/seeders/idade/failovers/
+probe `LOC`/`RMX`/`ST`/score e a **description** é só
+`{stream.filename}`. Ele não traz marcador de áudio, e probe sozinho
+não é evidência de idioma — sem marcador, a tag de áudio PT do Nuvio
+só acende pela evidência do filename (`DUBLADO`, `DUAL AUDIO`,
+`DUAL-<grupo BR>`, `MULTI-ToonsHub/Varyg` etc., já no pattern
+Fusion); release com áudio PT confirmado só pela faixa (Remux do
+topo, filename sem DUAL) continua sem tag.
 
-1. Formatter → editar o formatter atual.
-2. Campo **name**: cole o conteúdo inteiro de `reduzido-name.txt`
-   (se o name já tiver conteúdo seu, cole o trecho no início dele).
-3. Campo **description**: substitua pelo conteúdo inteiro de
-   `reduzido-description.txt` — é a description reduzida com o trecho
-   `🔊 PT ·`/`SUB PT ·` já no início, antes do tamanho.
+A versão adaptada preserva esse layout e só prefixa o trecho
+`🔊 PT ·`/`SUB PT ·` no início do name. Aplique assim:
+
+1. Importe/cole o JSON completo
+   [`reduzido-selos.json`](https://raw.githubusercontent.com/viniciusss100/BackupAio/refs/heads/main/Formatador/Prokyo/reduzido-selos.json)
+   como formatter; ou, editando manualmente (Formatter → editar):
+2. Campo **name**: substitua pelo conteúdo inteiro de
+   `reduzido-name.txt` (trecho de selo + name original).
+3. Campo **description**: substitua pelo conteúdo de
+   `reduzido-description.txt` (`{stream.filename}`, como no original).
 4. Salve e pesquise de novo (ex.: GoT S01E01): Remux com áudio PT
-   mostra `🔊 PT ·` na description e a tag de áudio PT; só-legendado
-   mostra `SUB PT ·` e não ganha a tag de áudio.
+   mostra `🔊 PT · 34.25 GB · ...` no name e a tag de áudio PT;
+   só-legendado mostra `SUB PT · ...` e não ganha a tag de áudio.
 
-Quem já colou o trecho antigo (`🇧🇷`/`💬`) pode só trocar pelos
-arquivos acima: o marcador novo é o mesmo do formatter original.
+Ben The Men/BTM e anime Multi-ToonsHub/Varyg entram pela categoria
+`Audio PT indicado` do conjunto Prokyo (e pela evidência do filename
+no pattern Fusion); legenda PT nunca acende a tag de áudio. Quem já
+aplicou os arquivos do PR #33 (name só com o trecho e métricas na
+description) deve trocar por estes, que voltam ao layout original.
