@@ -86,7 +86,7 @@ const SEL_FUNCS = new Set(("merge negate slice perGroup values health query head
   "indexer resolution quality encode mediaInfoQuality mediaInfoSource type visualTag dvProfile " +
   "audioTag audioChannels language subtitle subtitles audioTrack subtitleTrack editions network " +
   "container extension seeders age size folderSize bitrate service cached uncached releaseGroup " +
-  "seasonPack addon library idMatched message seadex keyword keywords regexMatched " +
+  "seasonPack multiEpisode addon library idMatched message seadex keyword keywords regexMatched " +
   "regexMatchedInRange seMatched seMatchedInRange rseMatched streamExpressionScore regexScore " +
   "passthrough pin count max min avg mean sum median mode range variance stddev percentile q1 q3 iqr skewness kurtosis").split(" "));
 const SEL_SERVICES = new Set(("realdebrid debridlink premiumize alldebrid torbox easydebrid debrider " +
@@ -421,6 +421,27 @@ for (const { expr, where } of expressions) {
                     "multi toonshub", "multi varyg"])
     if (!audioNome?.expression.includes(`'${kw}'`))
       fail("Prokyo", `Audio PT pelo nome sem keyword '${kw}' (regra Ben/BTM/anime)`);
+  // Selo dublado com formatter Prokyo: o selo é regex sobre texto e não
+  // enxerga rseMatched/faixas; o trecho de formatter emite 🇧🇷 pelas
+  // categorias de áudio PT (print GoT 2026-12-28: Remux LOC/RMX com
+  // áudio PT confirmado pelo probe, filename sem DUAL, sem selo).
+  const trecho = readFileSync(join(root, "Formatador/Prokyo/name-selo.txt"), "utf8");
+  for (const cat of ["Audio PT confirmado", "Audio PT indicado",
+                     "Legenda PT confirmada", "Legenda PT indicada"])
+    if (!trecho.includes(`'${cat}'`) || !names.has(cat))
+      fail("Prokyo", `trecho de formatter sem categoria válida '${cat}'`);
+  const selo = JSON.parse(readFileSync(join(root, "Selos/selo_dublado.json"), "utf8"))
+    .filters.find((f) => f.id === "lang-pt");
+  const seloRe = new RegExp(selo.pattern.replace(/^\(\?i\)/, ""), "i");
+  const casosSelo = [
+    ["Remux probe sem marcador (print, limitação)", "4K · BluRay REMUX · DV · PACK Torz / TheRARBG → TorBox 34.25 GB · 74.1 Mbps · LOC · 101450 PTS Game.of.Thrones.S01E01.2160p.DoVi.HDR.BluRay.REMUX.HEVC.DTS-HD.MA.TrueHD.7.1.Atmos-PB69.mkv", false],
+    ["Remux probe com bandeira do trecho", "4K · BluRay REMUX · DV · PACK 🇧🇷 Torz / TheRARBG → TorBox 34.25 GB · LOC · 101450 PTS Game.of.Thrones.S01E01.2160p.DoVi.HDR.BluRay.REMUX.HEVC.DTS-HD.MA.TrueHD.7.1.Atmos-PB69.mkv", true],
+    ["DUAL do print", "4K · BluRay · DV · PACK DD+ · Zilean → TorBox 14.82 GB · ST · 93950 PTS Game.of.Thrones.S01E01.2160p.UHD.BluRay.TrueHD.7.1.Atmos.DV.HDR.x265-j3rico.DUAL-FRNcR.mkv", true],
+    ["só-legendado com balão", "4K · BluRay REMUX · PACK 💬 Torz → TorBox Game.of.Thrones.S01E01.2160p.BluRay.REMUX.mkv Legenda PT confirmada", false],
+  ];
+  for (const [nome, texto, esperado] of casosSelo)
+    if (seloRe.test(texto) !== esperado)
+      fail("Prokyo", `selo dublado caso '${nome}': esperado ${esperado}`);
 }
 
 // --- Nuvio nativo: selos, quick filters e perfis de ordenação ---
