@@ -23,24 +23,30 @@ app.
 
 ## O que cada template mostra
 
-- **Nome:** 📚 quando o item é da biblioteca, serviço entre
-  colchetes, ⚡ em cache, 🇧🇷 com áudio em português, 💬 só com
-  legenda PT, resolução com marcador colorido (🟣 4K, 🟡 2K,
-  🔵 FHD, 🟢 HD, ⚫ SD), qualidade, tags visuais (DV/HDR) e bitrate
-  quando a fonte fornece.
-- **Descrição:** título, ano, episódio e edição; qualidade, codec,
-  rede e tier; áudio (tags e canais) e idiomas; tamanho, bitrate,
-  idade e duração; serviço, indexador e grupo; nome do arquivo.
-  Linhas sem dados somem.
+Layout o mais próximo possível do formatter reduzido do AIOStreams
+(`Formatador/Teste/formatador-reduzido-aiosapp.json`), dentro das
+variáveis que o integrado fornece:
+
+- **Nome:** 📚 biblioteca, ícone do tipo (📰 usenet, 🧲 p2p,
+  ⛓️‍💥 debrid, 💻 servidor), serviço entre colchetes, ⚡ em cache
+  (⏳ sem cache, exceto usenet), `• addon`, `• 🇧🇷` com áudio PT
+  ou `• 💬` só com legenda PT, resolução colorida (🟣 4K, 🟡 2K,
+  🔵 FHD, 🟢 HD, ⚫ SD), qualidade e tags visuais (DV/HDR).
+  Ex.: `⛓️‍💥 [TB] ⚡ • Torz • 🇧🇷 🟣 4K REMUX`.
+- **Descrição:** `📦 tamanho / pasta • 📊 bitrate • 📅 idade •
+  ⏱️ duração • 🔎 indexador` e, na linha seguinte, o nome do
+  arquivo. Trechos sem dados somem.
 
 ## Como a tag de idioma funciona
 
-- 🇧🇷 quando o selo de idioma do pack `Selos/nuvio.json` casa o
-  release (resultados de debrid: o Nuvio expõe os selos casados em
-  `stream.rseMatched`), quando `stream.languages` contém português
-  sem marcador de legenda no nome, ou quando o nome traz evidência
-  de áudio PT (`DUBLADO`, `BRASIL.DUB`, lista de códigos como
-  `pt-BR.ENG`). `NAO/SEM DUBLADO` nunca ganha 🇧🇷.
+- 🇧🇷 quando um selo de áudio PT casa o release — `Portuguese` do
+  pack `Selos/selo_dublado.json` ou `Áudio em português` do Fusion
+  do Prokyo (resultados de debrid: o Nuvio expõe os selos casados
+  em `stream.rseMatched`) —, quando `stream.languages` contém
+  português sem marcador de legenda no nome, ou quando o nome traz
+  evidência de áudio PT (`DUBLADO`, `BRASIL.DUB`, lista de códigos
+  como `pt-BR.ENG`, `DUAL/MULTI-<grupo BR>` conhecido).
+  `NAO/SEM DUBLADO` nunca ganha 🇧🇷.
 - 💬 só sem áudio PT pelas vias acima e com marcador de legenda no
   nome (`legendado`, `legenda`, `subtitles`) ou português apenas
   como idioma declarado.
@@ -61,9 +67,12 @@ Diferenças em relação ao formatter do AIOStreams:
   debrid esses trechos somem. Não há seeders, score/estrelas nem
   failovers.
 - Nos resultados de usenet nativo, `stream.rseMatched` vem vazio —
-  a via do selo vale para debrid. Release dublado só com
-  `DUAL-<grupo>` no nome e sem idioma declarado pode ficar sem 🇧🇷
-  no usenet (o selo DUBLADO continua aparecendo na lista).
+  a via do selo vale para debrid; no usenet o 🇧🇷 vem do idioma
+  declarado ou da evidência no nome, incluindo `DUAL/MULTI-` dos
+  grupos BR conhecidos listados no template.
+- Não há score/estrelas, failovers nem seeders no integrado: o
+  nome não mostra as estrelas do reduzido do AIOStreams, e o
+  bitrate/idade só aparecem no usenet (e bitrate em servidor).
 - `stream.library` existe nos dois players, mas as fontes nativas
   atuais o fornecem sempre como falso; o 📚 só aparece se alguma
   fonte passar a informá-lo.
