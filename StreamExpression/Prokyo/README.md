@@ -30,8 +30,12 @@ padrões duplicariam e o score contaria em dobro).
   não acende o selo.
 - Selo dublado (`Selos/selo_dublado.json`) e quick filter [Dub]
   (`Selos/filtros.json`) reconhecem o texto `Audio PT confirmado` /
-  `Audio PT indicado` quando o formatter expõe `stream.rseMatched`,
-  além das evidências que já reconheciam (🇧🇷, linha `♪ PT`, filename).
+  `Audio PT indicado`, além das evidências que já reconheciam (🇧🇷,
+  linha `♪ PT`, filename). Mas o selo é regex sobre o texto: release
+  com áudio PT confirmado só pela faixa do probe (filename sem
+  DUAL/Multi) só acende se o formatter expuser a evidência. O
+  formatter do Prokyo não expõe; cole `Formatador/Prokyo/name-selo.txt`
+  no fim do campo name dele para emitir 🇧🇷/💬 pelas categorias.
   `Legenda PT confirmada/indicada` não acende selo nem passa no [Dub].
 
 ## Limites
@@ -52,3 +56,6 @@ Substituindo os conjuntos equivalentes, nesta ordem:
    Preferred (3 tiers).
 4. `Selos/selo_dublado.json` e `Selos/filtros.json` nos selos/quick
    filters do Nuvio.
+5. `Formatador/Prokyo/name-selo.txt` no fim do campo name do
+   formatter (sem isso, dublado confirmado só pelo probe fica sem
+   selo).
