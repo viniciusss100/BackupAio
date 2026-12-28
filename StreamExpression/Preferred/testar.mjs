@@ -136,7 +136,17 @@ function score(s) {
   // dos -12.500 plenos, que derrubavam um 2160p DV 30,4 Mbps abaixo
   // de 1080p DUAL de 3,2-3,6 Mbps. Sem bitrate alto (baixo, médio ou
   // desconhecido), penalidade plena intacta.
-  if (["TRaSH LQ origem antes de DUAL/MULTI", "TRASH LQ Release Title (Radarr)",
+  // Ben The Men/BTM (mesmo grupo, regra Ethan 2026-12-28): com
+  // evidência de áudio PT (categoria de áudio, não legenda), nenhuma
+  // penalidade DE GRUPO (LQ, LQ alto, BluRay de grupo com alerta).
+  // Sem áudio PT, regra geral intacta. Penalidades de qualidade
+  // medida (faixa de bitrate, falso BluRay por bitrate) continuam.
+  const benBtmPt = ["Audio PT verificado na faixa", "Audio PT confirmado pela fonte",
+    "Possivel audio PT", "Audio PT provavel (Included)",
+    "Audio PT provavel (Included) 2", "Audio PT provavel (Included) 3"].includes(s.cat) &&
+    /(?:^|[^a-z0-9])(?:ben[ ._-]?the[ ._-]?(?:man|men)|benthem[ae]n|btm)(?:$|[^a-z0-9])/i.test(f);
+  if (!benBtmPt && ["TRaSH LQ origem antes de DUAL/MULTI", "Curupira grupos com alerta",
+       "TRASH grupos com alerta", "TRASH LQ Release Title (Radarr)",
        "TRASH LQ Release Title (Sonarr)"].some((n) => pattern(n).test(f)))
     total += bitrateBand(s, res) === scoreOf("Bitrate alto para a resolucao")
       ? scoreOf("LQ com bitrate alto") : scoreOf("LQ");
@@ -150,7 +160,7 @@ function score(s) {
     : res === "1080p" ? (remux ? 12 : 6) : 3.5;
   if (!s.isAnime && bluray && s.bitrate > 0 && s.bitrate <= limiar)
     total += scoreOf("Falso BluRay/Remux (bitrate incompativel)");
-  if (bluray && (/\bbludv\b/i.test(f) ||
+  if (!benBtmPt && bluray && (/\bbludv\b/i.test(f) ||
       ["TRASH grupos com alerta", "Curupira grupos com alerta"]
         .some((n) => pattern(n).test(f))))
     total += scoreOf("BluRay/Remux de grupo com alerta (tracker publico)");
@@ -256,7 +266,7 @@ const refsRse = (expr) => {
 check("nenhum rseMatched aponta para categoria abaixo na lista",
   ranked.every((e, i) => refsRse(e.expression)
     .every((r) => !posicao.has(r) || posicao.get(r) < i)));
-check(`keywords dual-grupo: ${dualGroups.length}`, dualGroups.length === 143);
+check(`keywords dual-grupo: ${dualGroups.length}`, dualGroups.length === 145);
 check(`keywords de indício: ${weakGroups.length}`, weakGroups.length === 22);
 // Limites oficiais do AIOStreams (user-limits.ts/config.ts upstream,
 // consulta 2026-12-21): expressão única ≤ MAX_SEL_LENGTH (default
@@ -355,8 +365,8 @@ const pos3 = (id) => s3.findIndex((s) => s.id === id);
 check("screenshot3: Remux DUAL-Rick no topo", pos3("remux-dv-dual-rick") === 0);
 check("screenshot3: DUAL-Marotinhos casa provavel (keyword nova)",
   screenshot3[3].cat === "Audio PT provavel (Included)");
-check("screenshot3: MULTI-Ben.The.Men casa possivel (MULTI + grupo PT), LQ reduzido",
-  screenshot3[6].cat === "Possivel audio PT" && screenshot3[6].score === 632400);
+check("screenshot3: MULTI-Ben.The.Men casa possivel (MULTI + grupo PT), sem penalidade de grupo",
+  screenshot3[6].cat === "Possivel audio PT" && screenshot3[6].score === 632650);
 check("screenshot3: Remux MULTI bitrate alto atrás só do Remux DUAL-Rick",
   pos3("remux-multi-ben") === 1 &&
   pos3("remux-multi-ben") < pos3("webdl-dual-domlara"));
@@ -831,10 +841,9 @@ for (const s of stz) console.log(`score=${s.score} bitrate=${s.bitrate} ${s.id} 
 const postz = (id) => stz.findIndex((s) => s.id === id);
 check("tenzing: 2160p MULTI[Ben The Men] 30,4 Mbps no topo dos dublados",
   postz("tenzing-2160-multi-ben") === 0 &&
-  tenzing[3].score === 622525 && tenzing[0].score === 614925);
-check("tenzing: mesmo release com bitrate baixo mantém LQ pleno (-12.500)",
-  tenzing[4].score === 606675 &&
-  postz("tenzing-2160-multi-ben-baixo") === stz.length - 1);
+  tenzing[3].score === 622775 && tenzing[0].score === 614925);
+check("tenzing: Ben com áudio PT sem penalidade de grupo mesmo com bitrate baixo (só faixa -1.200)",
+  tenzing[4].score === 619175);
 check("tenzing: LQ pleno -12.500, LQ bitrate alto -250, expressões com negate do bitrate alto",
   scoreOf("LQ") === -12500 && scoreOf("LQ com bitrate alto") === -250 &&
   exprOf("LQ").expression.includes("negate(merge(bitrate(resolution(streams, '2160p'), '25Mbps'") &&
@@ -857,11 +866,37 @@ const clayface = [
 const scf = byScore(clayface);
 console.log("--- print Clayface: LQ alto como desempate (só score) ---");
 for (const s of scf) console.log(`score=${s.score} bitrate=${s.bitrate} ${s.id} categoria=${s.cat}`);
-check("clayface: Ben The Men DV/HDR 29 Mbps no topo (empate 624.700, vence no bitrate)",
-  scf[0].id === "clayface-ben" && clayface[3].score === 624700 && clayface[0].score === 624700);
+check("clayface: Ben The Men DV/HDR 29 Mbps no topo sem penalidade (624.950 > BiOMA 624.700)",
+  scf[0].id === "clayface-ben" && clayface[3].score === 624950 && clayface[0].score === 624700);
 check("clayface: ordem BiOMA > C76 > Meteor > FHD preservada",
   scf.map((s) => s.id).join(",") === "clayface-ben,clayface-bioma,clayface-c76,clayface-meteor,clayface-fhd" &&
   clayface[1].score === 623625 && clayface[2].score === 623425 && clayface[4].score === 618225);
 
-console.log(`Casos: ${cases.length} + ${screenshot.length} + ${screenshot2.length} + ${screenshot3.length} + ${screenshot4.length} (screenshots) + ${trash.length} (trash) + ${hier.length} (hierarquia) + ${print0827.length} (falso BluRay) + ${print0838.length} (print 08:38) + ${print0911.length} (print 09:11) + ${print0933.length} (print 09:33) + ${print0942.length} (print 09:42) + ${tulsa.length} (Tulsa/bitrate) + ${tenzing.length} (Tenzing/LQ) + ${clayface.length} (Clayface/LQ) | erros: ${errors}`);
+
+// Ben The Men/BTM sem penalidade de grupo com áudio PT (regra Ethan
+// 2026-12-28); sem áudio PT (legenda só ou nada), regra geral.
+const benBtm = [
+  { id: "btm-dual-webdl", filename: "Filme.2026.2160p.WEB-DL.DDP5.1.DUAL-BTM.mkv", bitrate: 20, cached: true },
+  { id: "btm-multi-bluray-pt", filename: "Filme.2026.2160p.BluRay.MULTI-BTM.mkv", bitrate: 30, cached: true, audioLangs: ["Portuguese (Brazil)"] },
+  { id: "ben-bluray-pt", filename: "Filme.2026.2160p.BluRay.REMUX.MULTI-Ben.The.Men.mkv", bitrate: 60, cached: true, audioLangs: ["Portuguese (Brazil)"] },
+  { id: "ben-sem-pt", filename: "Filme.2026.2160p.WEB-DL.DV.HDR10+[Ben The Men].mkv", bitrate: 20.8, cached: true, subtitleLangs: ["Portuguese (Brazil)"] },
+  { id: "btm-sem-pt", filename: "Filme.2026.2160p.BluRay-BTM.mkv", bitrate: 30, cached: true, audioLangs: ["English"] },
+].map(enrich);
+const sbb = byScore(benBtm);
+console.log("--- Ben The Men/BTM: isenção só com áudio PT (só score) ---");
+for (const s of sbb) console.log(`score=${s.score} bitrate=${s.bitrate} ${s.id} categoria=${s.cat ?? "(nenhuma)"}`);
+const byIdBb = (id) => benBtm.find((s) => s.id === id);
+check("btm: DUAL-BTM é áudio PT provavel e sem LQ (621.425)",
+  byIdBb("btm-dual-webdl").cat === "Audio PT provavel (Included)" &&
+  byIdBb("btm-dual-webdl").score === 621425);
+check("btm: MULTI-BTM BluRay com faixa PT sem LQ nem alerta (628.525)",
+  byIdBb("btm-multi-bluray-pt").score === 628525);
+check("ben: Remux MULTI-Ben.The.Men com faixa PT sem penalidade de grupo (634.525)",
+  byIdBb("ben-bluray-pt").score === 634525);
+check("ben/btm sem áudio PT mantêm penalidade (legenda só não isenta)",
+  byIdBb("ben-sem-pt").cat === "Legenda PT confirmada" &&
+  byIdBb("ben-sem-pt").score === 509075 &&
+  byIdBb("btm-sem-pt").cat === null && byIdBb("btm-sem-pt").score === 20275);
+
+console.log(`Casos: ${cases.length} + ${screenshot.length} + ${screenshot2.length} + ${screenshot3.length} + ${screenshot4.length} (screenshots) + ${trash.length} (trash) + ${hier.length} (hierarquia) + ${print0827.length} (falso BluRay) + ${print0838.length} (print 08:38) + ${print0911.length} (print 09:11) + ${print0933.length} (print 09:33) + ${print0942.length} (print 09:42) + ${tulsa.length} (Tulsa/bitrate) + ${tenzing.length} (Tenzing/LQ) + ${clayface.length} (Clayface/LQ) + ${benBtm.length} (Ben/BTM) | erros: ${errors}`);
 process.exit(errors ? 1 : 0);

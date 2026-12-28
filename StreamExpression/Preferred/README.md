@@ -32,7 +32,7 @@ O Prokio já é um sistema de ordenação completo em três camadas:
    esse índice que ordena: a ordem da lista é a prioridade.
 
 O que o Included tinha de útil e o Prokio não cobria por completo: a
-lista de **143 keywords `dual-<grupo BR>`** (dual de grupo brasileiro é
+lista de **145 keywords `dual-<grupo BR>`** (dual de grupo brasileiro é
 áudio PT provável mesmo sem marcador PT no nome) e grupos BR soltos
 como indício fraco.
 
@@ -41,7 +41,7 @@ como indício fraco.
 | Arquivo | Conteúdo |
 | --- | --- |
 | `preferred-stream-expressions.json` | Só **3 tiers grossos**: `Audio PT` (verificado/confirmado/possível/provável) → `Legenda PT ou indicio` → outras opções. A prioridade fina mora no score (abaixo), não no tier. |
-| `ranked-stream-expressions.json` | As 61 do Prokio + 3 categorias novas: `Audio PT provavel (Included)` = keyword `dual-<grupo>` (143) ou padrão `Dublagem sem idioma explicito` (`DUBLADO` sem `NAO/SEM` antes); `Indicio PT (grupos Included)` = 22 keywords de grupo/marcador BR soltos (`brstream`, `eck`, `ptbr`, `ita-por` etc.); `Em cache - desempate` (+125). As categorias de idioma, que tinham score 0, agora carregam a prioridade de idioma em bônus escalonados (tabela abaixo). |
+| `ranked-stream-expressions.json` | As 61 do Prokio + 3 categorias novas: `Audio PT provavel (Included)` = keyword `dual-<grupo>` (145, incl. `dual-btm`/`multi-btm`) ou padrão `Dublagem sem idioma explicito` (`DUBLADO` sem `NAO/SEM` antes); `Indicio PT (grupos Included)` = 22 keywords de grupo/marcador BR soltos (`brstream`, `eck`, `ptbr`, `ita-por` etc.); `Em cache - desempate` (+125). As categorias de idioma, que tinham score 0, agora carregam a prioridade de idioma em bônus escalonados (tabela abaixo). |
 | `ranked-regex-patterns.json` | Os 42 padrões do Prokio, sem alteração (as categorias dependem deles). |
 | `testar.mjs` | Simulação determinística da ordenação (ver abaixo). |
 
@@ -189,9 +189,13 @@ pela penalidade LQ (-12.500) e os grupos premium US pelos padrões
   seguem rebaixando de verdade: LQ -12.500 sem bitrate alto medido
   (com bitrate alto para a resolução, só -250 de desempate — prints
   Tenzing/Clayface 2026-12-28: grupo suspeito perde para release
-  equivalente, mas qualidade medida decide; com -2.400 o 2160p
-  DV/HDR [Ben The Men] de 29 Mbps ainda perdia para UHD WEB-DL
-  menores) e
+  equivalente, mas qualidade medida decide). Exceção (regra do Ethan,
+  2026-12-28): **Ben The Men/BTM** (mesmo grupo) com evidência de
+  áudio PT — categoria de áudio do ranked, legenda só não isenta —
+  não leva nenhuma penalidade de grupo (nem LQ, nem LQ alto, nem
+  BluRay de grupo com alerta); sem áudio PT, regra geral intacta.
+  Penalidades de qualidade medida (faixa de bitrate, falso BluRay
+  por bitrate) continuam para todos. E
   upscale/AI -11.250 (ajustado de -8.750 para o
   UHD Remux upscale continuar caindo abaixo do UHD WEB-DL). Amplitude
   da qualidade ≈ -36.150..+33.975 (~70.125, já com as penalidades
