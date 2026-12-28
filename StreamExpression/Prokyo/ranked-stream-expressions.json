@@ -1,0 +1,1012 @@
+[
+  {
+    "expression": "/* Base UHD Remux */ quality(resolution(streams, '2160p'), 'BluRay REMUX')",
+    "score": 92000,
+    "enabled": true
+  },
+  {
+    "expression": "/* Base UHD BluRay encode */ quality(resolution(streams, '2160p'), 'BluRay')",
+    "score": 80000,
+    "enabled": true
+  },
+  {
+    "expression": "/* Base UHD WEB-DL */ quality(resolution(streams, '2160p'), 'WEB-DL')",
+    "score": 78000,
+    "enabled": true
+  },
+  {
+    "expression": "/* Base FHD Remux */ quality(resolution(streams, '1080p'), 'BluRay REMUX')",
+    "score": 80000,
+    "enabled": true
+  },
+  {
+    "expression": "/* Base UHD WEBRip */ quality(resolution(streams, '2160p'), 'WEBRip')",
+    "score": 76500,
+    "enabled": true
+  },
+  {
+    "expression": "/* V70 FHD BluRay encode */ quality(resolution(streams, '1080p'), 'BluRay')",
+    "score": 66000,
+    "enabled": true
+  },
+  {
+    "expression": "/* V65 FHD WEB-DL */ quality(resolution(streams, '1080p'), 'WEB-DL')",
+    "score": 65000,
+    "enabled": true
+  },
+  {
+    "expression": "/* V60 FHD WEBRip */ quality(resolution(streams, '1080p'), 'WEBRip')",
+    "score": 63000,
+    "enabled": true
+  },
+  {
+    "expression": "/* V50 HD BluRay ou Remux */ quality(resolution(streams, '720p'), 'BluRay', 'BluRay REMUX')",
+    "score": 50000,
+    "enabled": true
+  },
+  {
+    "expression": "/* V45 HD WEB-DL */ quality(resolution(streams, '720p'), 'WEB-DL')",
+    "score": 46000,
+    "enabled": true
+  },
+  {
+    "expression": "/* V40 HD WEBRip */ quality(resolution(streams, '720p'), 'WEBRip')",
+    "score": 44000,
+    "enabled": true
+  },
+  {
+    "expression": "/* Base QHD BluRay */ quality(resolution(streams, '1440p'), 'BluRay', 'BluRay REMUX')",
+    "score": 71000,
+    "enabled": true
+  },
+  {
+    "expression": "/* Base QHD WEB-DL */ quality(resolution(streams, '1440p'), 'WEB-DL')",
+    "score": 68000,
+    "enabled": true
+  },
+  {
+    "expression": "/* Base QHD WEBRip */ quality(resolution(streams, '1440p'), 'WEBRip')",
+    "score": 66000,
+    "enabled": true
+  },
+  {
+    "expression": "/* V70 UHD fonte nao classificada */ negate(rseMatched(streams), resolution(streams, '2160p'))",
+    "score": 73000,
+    "enabled": true
+  },
+  {
+    "expression": "/* V60 QHD fonte nao classificada */ negate(rseMatched(streams), resolution(streams, '1440p'))",
+    "score": 63000,
+    "enabled": true
+  },
+  {
+    "expression": "/* V50 FHD fonte nao classificada */ negate(rseMatched(streams), resolution(streams, '1080p'))",
+    "score": 52000,
+    "enabled": true
+  },
+  {
+    "expression": "/* V30 HD fonte nao classificada */ negate(rseMatched(streams), resolution(streams, '720p'))",
+    "score": 33000,
+    "enabled": true
+  },
+  {
+    "expression": "/* Base SD 576p */ resolution(streams, '576p')",
+    "score": 25000,
+    "enabled": true
+  },
+  {
+    "expression": "/* Base SD 480p */ resolution(streams, '480p')",
+    "score": 21000,
+    "enabled": true
+  },
+  {
+    "expression": "/* Base baixa resolucao 360p */ resolution(streams, '360p')",
+    "score": 13000,
+    "enabled": true
+  },
+  {
+    "expression": "/* Base baixa resolucao 240p 144p */ resolution(streams, '240p', '144p')",
+    "score": 8000,
+    "enabled": true
+  },
+  {
+    "expression": "/* V20 Fonte SD identificada */ negate(rseMatched(streams), quality(streams, 'DVD REMUX', 'DVDRip', 'BluRay', 'WEB-DL', 'WEBRip', 'HDTV', 'HDRip', 'HC HD-Rip'))",
+    "score": 20000,
+    "enabled": true
+  },
+  {
+    "expression": "/* V10 Fonte desconhecida */ negate(rseMatched(streams), streams)",
+    "score": 10000,
+    "enabled": true
+  },
+  {
+    "expression": "/* Classe 2160p remux */ quality(resolution(negate(merge(seasonPack(streams), multiEpisode(streams)), streams), '2160p'), 'BluRay REMUX')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Classe 2160p hevc */ encode(negate(quality(streams,'BluRay REMUX'),resolution(negate(merge(seasonPack(streams),multiEpisode(streams)),streams),'2160p')),'HEVC','AV1')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Classe 2160p avc */ encode(negate(quality(streams,'BluRay REMUX'),resolution(negate(merge(seasonPack(streams),multiEpisode(streams)),streams),'2160p')),'AVC')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Classe 2160p other-nonremux */ negate(merge(encode(streams,'HEVC','AV1','AVC'),quality(streams,'BluRay REMUX')),resolution(negate(merge(seasonPack(streams),multiEpisode(streams)),streams),'2160p'))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Classe 1080p remux */ quality(resolution(negate(merge(seasonPack(streams), multiEpisode(streams)), streams), '1080p'), 'BluRay REMUX')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Classe 1080p hevc */ encode(negate(quality(streams,'BluRay REMUX'),resolution(negate(merge(seasonPack(streams),multiEpisode(streams)),streams),'1080p')),'HEVC','AV1')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Classe 1080p avc */ encode(negate(quality(streams,'BluRay REMUX'),resolution(negate(merge(seasonPack(streams),multiEpisode(streams)),streams),'1080p')),'AVC')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Classe 1080p other-nonremux */ negate(merge(encode(streams,'HEVC','AV1','AVC'),quality(streams,'BluRay REMUX')),resolution(negate(merge(seasonPack(streams),multiEpisode(streams)),streams),'1080p'))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Classe 1440p hevc */ encode(resolution(negate(merge(seasonPack(streams), multiEpisode(streams)), streams), '1440p'), 'HEVC', 'AV1')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Classe 1440p avc */ encode(resolution(negate(merge(seasonPack(streams), multiEpisode(streams)), streams), '1440p'), 'AVC')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Classe 1440p other */ negate(encode(streams,'HEVC','AV1','AVC'),resolution(negate(merge(seasonPack(streams),multiEpisode(streams)),streams),'1440p'))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Classe 720p hevc */ encode(resolution(negate(merge(seasonPack(streams), multiEpisode(streams)), streams), '720p'), 'HEVC', 'AV1')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Classe 720p avc */ encode(resolution(negate(merge(seasonPack(streams), multiEpisode(streams)), streams), '720p'), 'AVC')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Classe 720p other */ negate(encode(streams,'HEVC','AV1','AVC'),resolution(negate(merge(seasonPack(streams),multiEpisode(streams)),streams),'720p'))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Classe 576p hevc */ encode(resolution(negate(merge(seasonPack(streams), multiEpisode(streams)), streams), '576p'), 'HEVC', 'AV1')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Classe 576p avc */ encode(resolution(negate(merge(seasonPack(streams), multiEpisode(streams)), streams), '576p'), 'AVC')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Classe 576p other */ negate(encode(streams,'HEVC','AV1','AVC'),resolution(negate(merge(seasonPack(streams),multiEpisode(streams)),streams),'576p'))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Classe 480p hevc */ encode(resolution(negate(merge(seasonPack(streams), multiEpisode(streams)), streams), '480p'), 'HEVC', 'AV1')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Classe 480p avc */ encode(resolution(negate(merge(seasonPack(streams), multiEpisode(streams)), streams), '480p'), 'AVC')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Classe 480p other */ negate(encode(streams,'HEVC','AV1','AVC'),resolution(negate(merge(seasonPack(streams),multiEpisode(streams)),streams),'480p'))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 2160p remux 0-14 Mbps */ bitrate(rseMatched(streams, 'Classe 2160p remux'), 1, 13999999)",
+    "score": -15000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 2160p remux 14-22 Mbps */ bitrate(rseMatched(streams, 'Classe 2160p remux'), 14000000, 21999999)",
+    "score": -6500,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 2160p remux 22-32 Mbps */ bitrate(rseMatched(streams, 'Classe 2160p remux'), 22000000, 31999999)",
+    "score": -2000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 2160p remux 50-70 Mbps */ bitrate(rseMatched(streams, 'Classe 2160p remux'), 50000000, 69999999)",
+    "score": 1500,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 2160p remux >= 70 Mbps */ bitrate(rseMatched(streams, 'Classe 2160p remux'), 70000000)",
+    "score": 2000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 2160p hevc 0-7 Mbps */ bitrate(rseMatched(streams, 'Classe 2160p hevc'), 1, 6999999)",
+    "score": -22000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 2160p hevc 7-10 Mbps */ bitrate(rseMatched(streams, 'Classe 2160p hevc'), 7000000, 9999999)",
+    "score": -15000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 2160p hevc 10-14 Mbps */ bitrate(rseMatched(streams, 'Classe 2160p hevc'), 10000000, 13999999)",
+    "score": -8000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 2160p hevc 14-18 Mbps */ bitrate(rseMatched(streams, 'Classe 2160p hevc'), 14000000, 17999999)",
+    "score": -3000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 2160p hevc 24-32 Mbps */ bitrate(rseMatched(streams, 'Classe 2160p hevc'), 24000000, 31999999)",
+    "score": 4000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 2160p hevc 32-48 Mbps */ bitrate(rseMatched(streams, 'Classe 2160p hevc'), 32000000, 47999999)",
+    "score": 6500,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 2160p hevc >= 48 Mbps */ bitrate(rseMatched(streams, 'Classe 2160p hevc'), 48000000)",
+    "score": 8000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 2160p avc 0-11 Mbps */ bitrate(rseMatched(streams, 'Classe 2160p avc'), 1, 10999999)",
+    "score": -22000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 2160p avc 11-15 Mbps */ bitrate(rseMatched(streams, 'Classe 2160p avc'), 11000000, 14999999)",
+    "score": -15000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 2160p avc 15-20 Mbps */ bitrate(rseMatched(streams, 'Classe 2160p avc'), 15000000, 19999999)",
+    "score": -8000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 2160p avc 20-26 Mbps */ bitrate(rseMatched(streams, 'Classe 2160p avc'), 20000000, 25999999)",
+    "score": -3000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 2160p avc 32-42 Mbps */ bitrate(rseMatched(streams, 'Classe 2160p avc'), 32000000, 41999999)",
+    "score": 4000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 2160p avc 42-55 Mbps */ bitrate(rseMatched(streams, 'Classe 2160p avc'), 42000000, 54999999)",
+    "score": 6500,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 2160p avc >= 55 Mbps */ bitrate(rseMatched(streams, 'Classe 2160p avc'), 55000000)",
+    "score": 8000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 2160p other-nonremux 0-10 Mbps */ bitrate(rseMatched(streams, 'Classe 2160p other-nonremux'), 1, 9999999)",
+    "score": -12000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 2160p other-nonremux 10-16 Mbps */ bitrate(rseMatched(streams, 'Classe 2160p other-nonremux'), 10000000, 15999999)",
+    "score": -5500,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 2160p other-nonremux 24-32 Mbps */ bitrate(rseMatched(streams, 'Classe 2160p other-nonremux'), 24000000, 31999999)",
+    "score": 2000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 2160p other-nonremux >= 32 Mbps */ bitrate(rseMatched(streams, 'Classe 2160p other-nonremux'), 32000000)",
+    "score": 4000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA UHD WEB codec desconhecido 24-32 Mbps complemento */ bitrate(quality(encode(rseMatched(streams, 'Classe 2160p other-nonremux'), 'Unknown'), 'WEB-DL', 'WEBRip'), 24000000, 31999999)",
+    "score": 2000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA UHD WEB codec desconhecido 32-48 Mbps complemento */ bitrate(quality(encode(rseMatched(streams, 'Classe 2160p other-nonremux'), 'Unknown'), 'WEB-DL', 'WEBRip'), 32000000, 47999999)",
+    "score": 2500,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA UHD WEB codec desconhecido 48+ Mbps complemento */ bitrate(quality(encode(rseMatched(streams, 'Classe 2160p other-nonremux'), 'Unknown'), 'WEB-DL', 'WEBRip'), 48000000)",
+    "score": 4000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1080p remux 0-7 Mbps */ bitrate(rseMatched(streams, 'Classe 1080p remux'), 1, 6999999)",
+    "score": -16000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1080p remux 7-12 Mbps */ bitrate(rseMatched(streams, 'Classe 1080p remux'), 7000000, 11999999)",
+    "score": -6000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1080p remux 12-18 Mbps */ bitrate(rseMatched(streams, 'Classe 1080p remux'), 12000000, 17999999)",
+    "score": -1500,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1080p remux 28-40 Mbps */ bitrate(rseMatched(streams, 'Classe 1080p remux'), 28000000, 39999999)",
+    "score": 1500,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1080p remux >= 40 Mbps */ bitrate(rseMatched(streams, 'Classe 1080p remux'), 40000000)",
+    "score": 2000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1080p hevc 0-2.5 Mbps */ bitrate(rseMatched(streams, 'Classe 1080p hevc'), 1, 2499999)",
+    "score": -17000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1080p hevc 2.5-4 Mbps */ bitrate(rseMatched(streams, 'Classe 1080p hevc'), 2500000, 3999999)",
+    "score": -9000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1080p hevc 4-6 Mbps */ bitrate(rseMatched(streams, 'Classe 1080p hevc'), 4000000, 5999999)",
+    "score": -3000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1080p hevc 8-11 Mbps */ bitrate(rseMatched(streams, 'Classe 1080p hevc'), 8000000, 10999999)",
+    "score": 4000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1080p hevc 11-16 Mbps */ bitrate(rseMatched(streams, 'Classe 1080p hevc'), 11000000, 15999999)",
+    "score": 6500,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1080p hevc 16-24 Mbps */ bitrate(rseMatched(streams, 'Classe 1080p hevc'), 16000000, 23999999)",
+    "score": 7500,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1080p hevc >= 24 Mbps */ bitrate(rseMatched(streams, 'Classe 1080p hevc'), 24000000)",
+    "score": 8000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1080p avc 0-4.5 Mbps */ bitrate(rseMatched(streams, 'Classe 1080p avc'), 1, 4499999)",
+    "score": -17000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1080p avc 4.5-6.5 Mbps */ bitrate(rseMatched(streams, 'Classe 1080p avc'), 4500000, 6499999)",
+    "score": -9000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1080p avc 6.5-9 Mbps */ bitrate(rseMatched(streams, 'Classe 1080p avc'), 6500000, 8999999)",
+    "score": -3000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1080p avc 12-16 Mbps */ bitrate(rseMatched(streams, 'Classe 1080p avc'), 12000000, 15999999)",
+    "score": 4000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1080p avc 16-22 Mbps */ bitrate(rseMatched(streams, 'Classe 1080p avc'), 16000000, 21999999)",
+    "score": 6500,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1080p avc 22-32 Mbps */ bitrate(rseMatched(streams, 'Classe 1080p avc'), 22000000, 31999999)",
+    "score": 7500,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1080p avc >= 32 Mbps */ bitrate(rseMatched(streams, 'Classe 1080p avc'), 32000000)",
+    "score": 8000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1080p other-nonremux 0-3.5 Mbps */ bitrate(rseMatched(streams, 'Classe 1080p other-nonremux'), 1, 3499999)",
+    "score": -9000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1080p other-nonremux 3.5-6 Mbps */ bitrate(rseMatched(streams, 'Classe 1080p other-nonremux'), 3500000, 5999999)",
+    "score": -3000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1080p other-nonremux 11-20 Mbps */ bitrate(rseMatched(streams, 'Classe 1080p other-nonremux'), 11000000, 19999999)",
+    "score": 2500,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1080p other-nonremux >= 20 Mbps */ bitrate(rseMatched(streams, 'Classe 1080p other-nonremux'), 20000000)",
+    "score": 4000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1440p hevc 0-5 Mbps */ bitrate(rseMatched(streams, 'Classe 1440p hevc'), 1, 4999999)",
+    "score": -17000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1440p hevc 5-8 Mbps */ bitrate(rseMatched(streams, 'Classe 1440p hevc'), 5000000, 7999999)",
+    "score": -9000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1440p hevc 8-11 Mbps */ bitrate(rseMatched(streams, 'Classe 1440p hevc'), 8000000, 10999999)",
+    "score": -3000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1440p hevc 16-23 Mbps */ bitrate(rseMatched(streams, 'Classe 1440p hevc'), 16000000, 22999999)",
+    "score": 4000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1440p hevc 23-34 Mbps */ bitrate(rseMatched(streams, 'Classe 1440p hevc'), 23000000, 33999999)",
+    "score": 6000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1440p hevc >= 34 Mbps */ bitrate(rseMatched(streams, 'Classe 1440p hevc'), 34000000)",
+    "score": 7000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1440p avc 0-7 Mbps */ bitrate(rseMatched(streams, 'Classe 1440p avc'), 1, 6999999)",
+    "score": -17000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1440p avc 7-11 Mbps */ bitrate(rseMatched(streams, 'Classe 1440p avc'), 7000000, 10999999)",
+    "score": -9000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1440p avc 11-15 Mbps */ bitrate(rseMatched(streams, 'Classe 1440p avc'), 11000000, 14999999)",
+    "score": -3000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1440p avc 22-30 Mbps */ bitrate(rseMatched(streams, 'Classe 1440p avc'), 22000000, 29999999)",
+    "score": 4000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1440p avc 30-42 Mbps */ bitrate(rseMatched(streams, 'Classe 1440p avc'), 30000000, 41999999)",
+    "score": 6000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1440p avc >= 42 Mbps */ bitrate(rseMatched(streams, 'Classe 1440p avc'), 42000000)",
+    "score": 7000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1440p other 0-6 Mbps */ bitrate(rseMatched(streams, 'Classe 1440p other'), 1, 5999999)",
+    "score": -9000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1440p other 6-12 Mbps */ bitrate(rseMatched(streams, 'Classe 1440p other'), 6000000, 11999999)",
+    "score": -3000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 1440p other >= 25 Mbps */ bitrate(rseMatched(streams, 'Classe 1440p other'), 25000000)",
+    "score": 3500,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 720p hevc 0-1.2 Mbps */ bitrate(rseMatched(streams, 'Classe 720p hevc'), 1, 1199999)",
+    "score": -11000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 720p hevc 1.2-2 Mbps */ bitrate(rseMatched(streams, 'Classe 720p hevc'), 1200000, 1999999)",
+    "score": -6000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 720p hevc 3-5 Mbps */ bitrate(rseMatched(streams, 'Classe 720p hevc'), 3000000, 4999999)",
+    "score": 3000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 720p hevc 5-8 Mbps */ bitrate(rseMatched(streams, 'Classe 720p hevc'), 5000000, 7999999)",
+    "score": 4500,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 720p hevc >= 8 Mbps */ bitrate(rseMatched(streams, 'Classe 720p hevc'), 8000000)",
+    "score": 5500,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 720p avc 0-2 Mbps */ bitrate(rseMatched(streams, 'Classe 720p avc'), 1, 1999999)",
+    "score": -11000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 720p avc 2-3.2 Mbps */ bitrate(rseMatched(streams, 'Classe 720p avc'), 2000000, 3199999)",
+    "score": -6000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 720p avc 5-8 Mbps */ bitrate(rseMatched(streams, 'Classe 720p avc'), 5000000, 7999999)",
+    "score": 3000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 720p avc 8-12 Mbps */ bitrate(rseMatched(streams, 'Classe 720p avc'), 8000000, 11999999)",
+    "score": 4500,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 720p avc >= 12 Mbps */ bitrate(rseMatched(streams, 'Classe 720p avc'), 12000000)",
+    "score": 5500,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 720p other 0-1.5 Mbps */ bitrate(rseMatched(streams, 'Classe 720p other'), 1, 1499999)",
+    "score": -7000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 720p other 3-6 Mbps */ bitrate(rseMatched(streams, 'Classe 720p other'), 3000000, 5999999)",
+    "score": 2000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 720p other >= 6 Mbps */ bitrate(rseMatched(streams, 'Classe 720p other'), 6000000)",
+    "score": 3500,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 576p hevc 0-0.5 Mbps */ bitrate(rseMatched(streams, 'Classe 576p hevc'), 1, 499999)",
+    "score": -6000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 576p hevc 0.5-0.8 Mbps */ bitrate(rseMatched(streams, 'Classe 576p hevc'), 500000, 799999)",
+    "score": -2500,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 576p hevc 1.5-2.5 Mbps */ bitrate(rseMatched(streams, 'Classe 576p hevc'), 1500000, 2499999)",
+    "score": 1000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 576p hevc >= 2.5 Mbps */ bitrate(rseMatched(streams, 'Classe 576p hevc'), 2500000)",
+    "score": 2000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 576p avc 0-0.8 Mbps */ bitrate(rseMatched(streams, 'Classe 576p avc'), 1, 799999)",
+    "score": -6000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 576p avc 0.8-1.2 Mbps */ bitrate(rseMatched(streams, 'Classe 576p avc'), 800000, 1199999)",
+    "score": -2500,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 576p avc 2-3 Mbps */ bitrate(rseMatched(streams, 'Classe 576p avc'), 2000000, 2999999)",
+    "score": 1000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 576p avc >= 3 Mbps */ bitrate(rseMatched(streams, 'Classe 576p avc'), 3000000)",
+    "score": 2000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 576p other 0-0.65 Mbps */ bitrate(rseMatched(streams, 'Classe 576p other'), 1, 649999)",
+    "score": -4000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 576p other >= 1.4 Mbps */ bitrate(rseMatched(streams, 'Classe 576p other'), 1400000)",
+    "score": 1000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 480p hevc 0-0.4 Mbps */ bitrate(rseMatched(streams, 'Classe 480p hevc'), 1, 399999)",
+    "score": -6000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 480p hevc 0.4-0.7 Mbps */ bitrate(rseMatched(streams, 'Classe 480p hevc'), 400000, 699999)",
+    "score": -2500,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 480p hevc 1.2-2 Mbps */ bitrate(rseMatched(streams, 'Classe 480p hevc'), 1200000, 1999999)",
+    "score": 1000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 480p hevc >= 2 Mbps */ bitrate(rseMatched(streams, 'Classe 480p hevc'), 2000000)",
+    "score": 2000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 480p avc 0-0.6 Mbps */ bitrate(rseMatched(streams, 'Classe 480p avc'), 1, 599999)",
+    "score": -6000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 480p avc 0.6-1 Mbps */ bitrate(rseMatched(streams, 'Classe 480p avc'), 600000, 999999)",
+    "score": -2500,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 480p avc 1.7-2.7 Mbps */ bitrate(rseMatched(streams, 'Classe 480p avc'), 1700000, 2699999)",
+    "score": 1000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 480p avc >= 2.7 Mbps */ bitrate(rseMatched(streams, 'Classe 480p avc'), 2700000)",
+    "score": 2000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 480p other 0-0.5 Mbps */ bitrate(rseMatched(streams, 'Classe 480p other'), 1, 499999)",
+    "score": -4000,
+    "enabled": true
+  },
+  {
+    "expression": "/* QA 480p other >= 1.1 Mbps */ bitrate(rseMatched(streams, 'Classe 480p other'), 1100000)",
+    "score": 1000,
+    "enabled": true
+  },
+  {
+    "expression": "/* Upscale de video declarado */ merge(visualTag(streams, 'Upscaled'), keyword(streams, 'filename,folderName', 'ai2160p', 'ai1440p', 'ai1080p', 'ai720p', 'upscaled', 'upscale', 'upscaling', 'uprez'))",
+    "score": -35000,
+    "enabled": true
+  },
+  {
+    "expression": "/* Dolby Vision com HDR base sinalizado */ negate(negate(merge(visualTag(streams, 'HDR10+', 'HDR10', 'HLG'), negate(mediaInfoQuality(streams, 'probe'), visualTag(streams, 'HDR', 'HDR+DV'))), visualTag(streams, 'DV')), visualTag(streams, 'DV'))",
+    "score": 6500,
+    "enabled": true
+  },
+  {
+    "expression": "/* Dolby Vision sem HDR base sinalizado */ negate(rseMatched(streams, 'Dolby Vision com HDR base sinalizado'), visualTag(streams, 'DV'))",
+    "score": 6000,
+    "enabled": true
+  },
+  {
+    "expression": "/* Imagem HDR10+ sinalizada */ negate(negate(negate(merge(visualTag(streams, 'HDR10+', 'HDR10', 'HLG'), negate(mediaInfoQuality(streams, 'probe'), visualTag(streams, 'HDR', 'HDR+DV'))), visualTag(streams, 'DV')), visualTag(streams, 'DV')), visualTag(streams, 'HDR10+'))",
+    "score": 4000,
+    "enabled": true
+  },
+  {
+    "expression": "/* Imagem HDR10 sinalizada */ negate(merge(negate(negate(merge(visualTag(streams, 'HDR10+', 'HDR10', 'HLG'), negate(mediaInfoQuality(streams, 'probe'), visualTag(streams, 'HDR', 'HDR+DV'))), visualTag(streams, 'DV')), visualTag(streams, 'DV')), visualTag(streams, 'HDR10+')), visualTag(streams, 'HDR10'))",
+    "score": 3000,
+    "enabled": true
+  },
+  {
+    "expression": "/* Imagem HLG ou HDR generico sem sondagem */ negate(merge(negate(negate(merge(visualTag(streams, 'HDR10+', 'HDR10', 'HLG'), negate(mediaInfoQuality(streams, 'probe'), visualTag(streams, 'HDR', 'HDR+DV'))), visualTag(streams, 'DV')), visualTag(streams, 'DV')), visualTag(streams, 'HDR10+', 'HDR10')), merge(visualTag(streams, 'HLG'), negate(mediaInfoQuality(streams, 'probe'), visualTag(streams, 'HDR', 'HDR+DV'))))",
+    "score": 1600,
+    "enabled": true
+  },
+  {
+    "expression": "/* Audio lossless anunciado no arquivo */ audioTag(streams, 'TrueHD', 'DTS-HD MA', 'DTS:X', 'FLAC', 'PCM')",
+    "score": 800,
+    "enabled": true
+  },
+  {
+    "expression": "/* Audio com perdas multicanal anunciado */ negate(audioTag(streams, 'TrueHD', 'DTS-HD MA', 'DTS:X', 'FLAC', 'PCM'), audioTag(streams, 'DD+', 'DTS-HD', 'DTS', 'DTS-ES'))",
+    "score": 400,
+    "enabled": true
+  },
+  {
+    "expression": "/* Audio com perdas anunciado */ negate(audioTag(streams, 'TrueHD', 'DTS-HD MA', 'DTS:X', 'FLAC', 'PCM', 'DD+', 'DTS-HD', 'DTS', 'DTS-ES'), audioTag(streams, 'AAC', 'OPUS', 'DD'))",
+    "score": 200,
+    "enabled": true
+  },
+  {
+    "expression": "/* Audio Atmos - desempate */ audioTag(streams, 'Atmos')",
+    "score": 150,
+    "enabled": true
+  },
+  {
+    "expression": "/* SeaDex Best exato - somente anime */ isAnime ? seadex(streams, 'best', 'hash') : []",
+    "score": 300,
+    "enabled": true
+  },
+  {
+    "expression": "/* Upscaled */ visualTag(streams, 'Upscaled')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Ready TB */ service(cached(streams), 'torbox')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* AIO */ service(streams, 'aiostreams')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Ready EN */ service(cached(streams), 'easynews')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Ready RD */ service(cached(streams), 'realdebrid')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Ready AD */ service(cached(streams), 'alldebrid')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Ready PM */ service(cached(streams), 'premiumize')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Ready DL */ service(cached(streams), 'debridlink')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* SNNTP */ service(streams, 'nntp')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* NZD */ service(streams, 'nzbdav')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* ALT */ service(streams, 'altmount')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Ready OC */ service(cached(streams), 'offcloud')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Ready PUT */ service(cached(streams), 'putio')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Ready ED */ service(cached(streams), 'easydebrid')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Ready DBR */ service(cached(streams), 'debrider')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Ready PK */ service(cached(streams), 'pikpak')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Ready SEEDR */ service(cached(streams), 'seedr')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* STNEWZ */ service(streams, 'stremthru_newz')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Ready TORRIN */ service(cached(streams), 'torrin')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Legenda PT confirmada */ merge(subtitleTrack(streams,'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por|pob','!forced','!commentary','!title~force|forçad|forcad|forzad|frc|comment|comentári|comentari|signs|partes em|for portuguese audio|para áudio pt|para áudio pt|cortes - vers'),subtitleTrack(streams,'!lang','title~portug|brazilian|brasileir|pt-br|pt-pt|ptbr','!forced','!commentary','!title~force|forçad|forcad|forzad|frc|comment|comentári|comentari|signs|partes em|for portuguese audio|para áudio pt|para áudio pt|cortes - vers'),subtitleTrack(streams,'!lang','title=pt|por|pob|brasil|brazil','!forced','!commentary','!title~force|forçad|forcad|forzad|frc|comment|comentári|comentari|signs|partes em|for portuguese audio|para áudio pt|para áudio pt|cortes - vers'))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Legenda PT por plataforma */ merge(keyword(keyword(streams,'releaseGroup','AOC'),'filename','multi'),keyword(keyword(streams,'releaseGroup','FUZEER','Nandesuka'),'filename,folderName','multi'),keyword(keyword(streams,'releaseGroup','Kitsune','Nandesuka'),'filename,folderName','CR'),keyword(keyword(streams,'releaseGroup','Hone','MZABI','ToonsHub'),'filename,folderName','DSNP'),keyword(keyword(streams,'releaseGroup','Hone','GalaxyTV','RAWR','Nandesuka','CMRG'),'filename,folderName','NF'),keyword(keyword(streams,'releaseGroup','CMRG'),'filename,folderName','AMZN'),keyword(keyword(keyword(keyword(streams,'releaseGroup','iVy'),'folderName','CR'),'folderName','dual'),'filename','WEBRip'),keyword(keyword(keyword(streams,'releaseGroup','VARYG','ToonsHub','Kallango','Feibanyama'),'filename,folderName','dual','multi'),'filename,folderName','CR'),keyword(keyword(streams,'releaseGroup','FUZEER','BlackLuster'),'filename,folderName','VIKI'),keyword(keyword(streams,'releaseGroup','LatTeam','OldT'),'filename,folderName','CR'),keyword(keyword(streams,'releaseGroup','OldT'),'filename,folderName','NF'),keyword(keyword(keyword(streams,'releaseGroup','OldT'),'filename,folderName','multi'),'filename,folderName','web dl'),keyword(keyword(keyword(streams,'releaseGroup','TheBiscuitMan'),'filename,folderName','multi'),'filename,folderName','NF'),keyword(keyword(streams,'releaseGroup','RondoBYM','HAO'),'filename,folderName','DSNP'),keyword(keyword(keyword(keyword(streams,'releaseGroup','ToonsHub'),'filename','amzn'),'filename','dual'),'filename','msubs'))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Legenda PT por distribuição */ merge(keyword(keyword(streams,'releaseGroup','AnimeRG','DragsterPS','playWEB','Anime Time','Me7alh','ATTKC'),'filename','multi sub','multi subs'),keyword(streams,'filename','multi subs web dl'),keyword(keyword(streams,'releaseGroup','SMC','Levaculik','Madruga'),'filename','pt br'),keyword(keyword(streams,'releaseGroup','WF'),'filename,folderName','dual'),keyword(keyword(streams,'releaseGroup','SGF'),'filename,folderName','por'),keyword(keyword(streams,'releaseGroup','MainFrame','ATELiER'),'filename,folderName','bluray'),keyword(keyword(streams,'releaseGroup','RAWR','HiDt'),'filename,folderName','DV'),keyword(keyword(streams,'releaseGroup','SMURF'),'filename,folderName','Atmos'),keyword(streams,'releaseGroup','TarunK9c','SkyAnime','KRATOS'),keyword(keyword(streams,'releaseGroup','ANDY'),'filename','mkv'),keyword(keyword(streams,'releaseGroup','DUST'),'filename','subs'),keyword(keyword(keyword(streams,'releaseGroup','V3SP4EV3R'),'filename','WEBRip'),'filename','kor eng multi','spa eng multi','ger eng multi','jpn eng multi','tur eng multi','por eng multi','hin eng multi','ind eng multi'),keyword(keyword(streams,'filename','PT BR'),'filename','dual'),keyword(keyword(streams,'filename','multi'),'filename','Portuguese'),keyword(keyword(keyword(streams,'releaseGroup','GuyZo'),'filename,folderName','multi'),'filename,folderName','remux'),keyword(keyword(keyword(streams,'releaseGroup','GuyZo'),'filename','multi pt br'),'filename','1080p x264'),keyword(keyword(streams,'filename','por'),'filename','allsubs','multi sub'))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Legenda PT em episódios */ regexMatched(merge(keyword(keyword(streams,'releaseGroup','FLUX','XEBEC','RUDR','EMHD'),'filename','NF'),keyword(keyword(keyword(streams,'releaseGroup','BlackTV','Kitsune'),'filename','NF'),'filename','Atmos'),keyword(keyword(keyword(streams,'releaseGroup','SeeWEB'),'filename','NF'),'filename','DDP5 1'),keyword(keyword(streams,'releaseGroup','playWEB'),'filename','ATVP'),keyword(keyword(keyword(streams,'releaseGroup','RAWR'),'filename','ATVP'),'filename','Atmos'),keyword(keyword(streams,'releaseGroup','DuskLight'),'filename','VIKI'),keyword(keyword(streams,'releaseGroup','BiOMA','SiGLA'),'filename','DSNP'),keyword(keyword(keyword(streams,'releaseGroup','Kitsune'),'filename','DSNP'),'filename','DDP5 1'),negate(keyword(streams,'filename,folderName','dual'),keyword(keyword(keyword(streams,'releaseGroup','Kitsune'),'filename','CR'),'filename','DDP2 0')),regexMatched(keyword(keyword(streams,'releaseGroup','Kitsune'),'filename','CR'),'Formato 02 · Número do episódio'),keyword(keyword(streams,'releaseGroup','BiOMA'),'filename','AMZN'),keyword(keyword(keyword(streams,'releaseGroup','TURG'),'filename','AMZN'),'filename','dual'),keyword(keyword(streams,'releaseGroup','V3SP4EV3R','LBE3L'),'filename','multi'),keyword(keyword(streams,'releaseGroup','FraMeSToR'),'filename','BluRay'),keyword(keyword(streams,'releaseGroup','SAUERKRAUT'),'filename','DV'),keyword(keyword(streams,'releaseGroup','Roccat'),'filename','WEB DL')),'Formato 01 · Temporada e episódio')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Legenda PT por arquivo e pasta */ merge(regexMatched(keyword(keyword(streams,'releaseGroup','Judas'),'filename','Judas'),'Pasta · Pacote com multilegendas'),regexMatched(merge(regexMatched(keyword(keyword(keyword(streams,'releaseGroup','EDITH'),'filename','mkv'),'folderName','H264'),'Pasta · Temporada WEB'),regexMatched(keyword(keyword(keyword(streams,'releaseGroup','HHWEB'),'filename','mkv'),'folderName','DDP5 1'),'Pasta · Temporada WEB'),regexMatched(keyword(keyword(keyword(streams,'releaseGroup','BlackTV'),'filename','mkv'),'folderName','IQ'),'Pasta · Temporada WEB'),keyword(keyword(keyword(streams,'releaseGroup','EDITH'),'filename','WEB'),'folderName','EDITH FTP'),keyword(keyword(keyword(streams,'releaseGroup','Judas'),'filename','Judas'),'folderName','multi subs')),'Formato 01 · Temporada e episódio'),keyword(keyword(keyword(streams,'releaseGroup','AFO'),'filename','web'),'folderName','720p'),keyword(keyword(keyword(keyword(streams,'filename','Ben The Men'),'filename','multi'),'folderName','BluRay'),'folderName','H264','H265'))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Legenda PT por formato */ merge(negate(regexMatched(streams,'PT 12 · Legenda ausente ou restrita'),merge(regexMatched(streams,'PT 13 · Português na lista de legendas','Legenda PT · Edições com áudio duplo','Legenda PT · Distribuição de animação','Legenda PT · Distribuição em WEB-DL','Legenda PT · Ben The Men','Legenda PT · Netflix em episódios','Legenda PT · Netflix por formato','Legenda PT · Disney+','Legenda PT · Apple TV+','Legenda PT · Prime Video','Legenda PT · Plataformas asiáticas','Legenda PT · Outras plataformas','Legenda PT · Episódios WEB','Legenda PT · HDR e SDR em episódios','Legenda PT · Animação','Legenda PT · Áudio duplo e multilegenda','Legenda PT · Edições WEB','Legenda PT · Blu-ray e remux','Legenda PT · Outras edições'),rseMatched(streams,'Legenda PT por arquivo e pasta'))),keyword(keyword(keyword(streams,'releaseGroup','Erai raws'),'filename','multi sub'),'filename','AMZN','DSNP'),regexMatched(keyword(keyword(streams,'releaseGroup','Kitsune','VARYG'),'filename','CR'),'Formato 03 · Edição corrigida (REPACK)'),regexMatched(keyword(keyword(streams,'releaseGroup','Kitsune'),'filename','CR'),'Formato 04 · Ano no nome'),regexMatched(keyword(keyword(streams,'releaseGroup','Erai raws'),'filename','multi sub'),'Formato 03 · Edição corrigida (REPACK)'),regexMatched(keyword(keyword(streams,'releaseGroup','Erai raws'),'filename','multiple subtitle'),'Formato 02 · Número do episódio'),regexMatched(keyword(keyword(keyword(streams,'releaseGroup','RiPER'),'filename','DSNP'),'filename','AAC2 0'),'Formato 02 · Número do episódio'),negate(keyword(streams,'filename,folderName','dual'),keyword(keyword(keyword(streams,'releaseGroup','BiOMA'),'filename','NF'),'filename','AAC2 0')),regexMatched(keyword(streams,'filename','dual 5.1'),'Formato 06 · Edição com áudio duplo 5.1'),regexMatched(keyword(keyword(streams,'filename','dual 5.1'),'filename','web dl'),'PT 08 · Grafia em português'),regexMatched(keyword(streams,'filename','1080p web dl dual 5.1 mkv','1080p web dl x264 dual 5.1 mkv','2160p web dl x265 dual 5.1 mkv'),'Formato 05 · WEB-DL com áudio duplo 5.1'))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Legenda PT com sinais ambíguos */ merge(keyword(keyword(keyword(streams,'releaseGroup','BiOMA','SiGLA','HONE'),'filename,folderName','DSNP'),'filename,folderName','Atmos'),keyword(keyword(keyword(streams,'releaseGroup','RiPER'),'filename,folderName','DSNP'),'filename,folderName','AAC2 0'),negate(merge(keyword(streams,'folderName','BiOMA'),keyword(streams,'filename,folderName','Atmos')),merge(keyword(keyword(keyword(streams,'releaseGroup','BiOMA'),'filename,folderName','NF'),'filename,folderName','AAC2 0'),keyword(keyword(keyword(streams,'releaseGroup','BiOMA'),'filename,folderName','AMZN'),'filename,folderName','DDP5 1'))),keyword(keyword(streams,'releaseGroup','Kitsune'),'filename,folderName','BluRay','AAC2 0'),negate(keyword(streams,'filename','DDP2.0','DDP5.1','FLAC2.0'),keyword(keyword(streams,'releaseGroup','Kitsune'),'filename,folderName','CR','DSNP')),keyword(keyword(keyword(streams,'releaseGroup','FLUX'),'filename,folderName','NF'),'filename,folderName','Atmos'),keyword(keyword(streams,'releaseGroup','FUZEER'),'filename,folderName','AV1'),negate(keyword(streams,'filename','720p','1080p','2160p'),keyword(keyword(streams,'releaseGroup','CMRG'),'filename,folderName','AMZN')),negate(keyword(streams,'filename,folderName','dual','multi','H 264'),keyword(keyword(streams,'releaseGroup','NanDesuKa'),'filename,folderName','NF')),negate(merge(keyword(streams,'folderName','multi sub','multiple subtitle'),keyword(streams,'filename','WEBRip')),keyword(keyword(streams,'releaseGroup','Erai raws'),'filename,folderName','HEVC','multi sub')))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Legenda PT indicada */ negate(merge(rseMatched(streams,'Legenda PT confirmada'),merge(subtitleTrack(streams,'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por|pob'),subtitleTrack(streams,'!lang','title~portug|brazilian|brasileir|pt-br|pt-pt|ptbr'),subtitleTrack(streams,'!lang','title=pt|por|pob|brasil|brazil')),negate(merge(audioTrack(streams),subtitleTrack(streams),mediaInfoQuality(streams,'probe')),regexMatched(streams,'PT 09 · Legenda parcial'))),merge(merge(subtitleTrack(subtitleTrack(streams,'lang=English','title=por','!forced','!commentary'),'lang=English','title=por1','!forced','!commentary'),subtitleTrack(subtitleTrack(streams,'lang=English','title=Brazilian','!forced','!commentary'),'lang=English','title=Latin American','!forced','!commentary')),negate(merge(audioTrack(streams),subtitleTrack(streams),mediaInfoQuality(streams,'probe')),merge(rseMatched(streams,'Legenda PT em episódios'),rseMatched(streams,'Legenda PT por formato'),negate(rseMatched(streams,'Legenda PT com sinais ambíguos'),merge(keyword(regexMatched(streams,'PT 03 · Português sem tipo de faixa'),'filename,folderName','LuckFansubs','SegsFansubs','Darkmahou','Erai raws','Anipakku'),rseMatched(streams,'Legenda PT por plataforma'),rseMatched(streams,'Legenda PT por distribuição'),keyword(streams,'filename,folderName','dual 2.0','dual 7.1','multiple subtitle','multiple subtitles','dual audio + legenda'),regexMatched(keyword(streams,'releaseGroup','Erai raws','DKB'),'PT 06 · Indício de legenda'),keyword(streams,'releaseGroup','SiGLA','ByJames','Tossato','FreddieGellar','Lactato','AndreHSA','PIA','LUP1N','M4GN3T0','OldGuys','SH4DOWN','Nitrato','DomLara','AFLA','FULL3R','HighVoltage','GHK','C76','BiOMA','RiPER','TRiX','Olympus','Lucano22','CRFW','Nan0','AnoZu','Kyoshiro','Cypher','Ironclad','LCD','Anitsu','ZAX','KBBQ','FRNCR','RVKD'),regexMatched(keyword(streams,'releaseGroup','SF','Kitsune','FLUX','GuyZo','StarckFilmes','AlfaHD','Rick','Rawr','Hone'),'PT 05 · Indício de áudio'),regexMatched(streams,'PT 07 · Globoplay'))))),negate(subtitleTrack(streams,'lang'),negate(negate(merge(audioTrack(streams),subtitleTrack(streams),mediaInfoQuality(streams,'probe')),merge(keyword(keyword(streams,'releaseGroup','CHIOS'),'folderName','Brazilian Portuguese Subtitle'),keyword(streams,'filename','legendado mkv'))),merge(regexMatched(streams,'PT 02 · Legenda declarada'),subtitle(streams,'Portuguese','Portuguese (Brazil)','Portuguese (Portugal)'),negate(regexMatched(streams,'PT 01 · Áudio declarado','PT 05 · Indício de áudio'),regexMatched(regexMatched(streams,'PT 03 · Português sem tipo de faixa'),'PT 06 · Indício de legenda')),keyword(streams,'filename,folderName','legendado','legendada','legendados','legendadas'),keyword(regexMatched(language(streams,'Portuguese','Portuguese (Brazil)','Portuguese (Portugal)'),'PT 06 · Indício de legenda'),'filename,folderName','spa por','en pt','fr pt','fr por','eng por','subs por'))))))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Audio PT confirmado */ merge(audioTrack(streams,'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por|pob','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês'),audioTrack(streams,'!lang','title~portug|brazilian|brasileir|pt-br|pt-pt|ptbr','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês'),audioTrack(streams,'!lang','title=pt|por|pob|brasil|brazil','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês'))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Audio PT por distribuição */ merge(regexMatched(streams,'Áudio PT · Edições multilíngues'),regexMatched(merge(keyword(keyword(streams,'releaseGroup','AOC','LBE3L'),'filename','multi'),keyword(keyword(keyword(streams,'releaseGroup','VARYG'),'filename','NF'),'filename','multi'),keyword(keyword(keyword(streams,'releaseGroup','OldT'),'filename','CR'),'filename','multi'),keyword(keyword(streams,'releaseGroup','Yolerejiju'),'filename,folderName','multi')),'Formato 01 · Temporada e episódio'),regexMatched(keyword(keyword(keyword(streams,'releaseGroup','VARYG','ToonsHub'),'filename','CR'),'filename','multi'),'Pasta · Múltiplos áudios e legendas'),keyword(keyword(keyword(keyword(streams,'releaseGroup','VARYG'),'filename','CR'),'filename','multi'),'folderName','multi audio'),keyword(keyword(streams,'releaseGroup','DB Dubs'),'filename','multi language'),keyword(keyword(keyword(streams,'releaseGroup','GuyZo'),'filename','multi pt br'),'filename','1080p x264'),keyword(keyword(keyword(streams,'releaseGroup','AOC'),'filename','multi'),'filename','sdr','hybrid','ddp5 1'),keyword(keyword(keyword(streams,'releaseGroup','VARYG','RondoBYM'),'filename','multi'),'filename','DSNP'),keyword(keyword(keyword(streams,'releaseGroup','NanDesuKa'),'filename,folderName','multi'),'filename,folderName','NF'),keyword(keyword(streams,'releaseGroup','OldT'),'filename,folderName','NF','DSNP'),keyword(keyword(streams,'releaseGroup','HAO','WF','XFILME'),'filename,folderName','dual'),keyword(keyword(streams,'releaseGroup','DragsterPS','Feibanyama'),'filename,folderName','multi audio'),keyword(keyword(streams,'filename','multi sub'),'filename','ita por','por eng'))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Audio PT pelo nome */ negate(merge(merge(indexer(addon(streams,'Curupira'),'Curupira (audio declarado)','Curupira (audio PT declarado)'),indexer(addon(streams,'CapybaraBR'),'CapybaraBR (audio declarado)','CapybaraBR (audio PT declarado)')),regexMatched(streams,'PT 11 · Sem dublagem'),negate(merge(audioTrack(streams),subtitleTrack(streams),mediaInfoQuality(streams,'probe')),merge(keyword(streams,'filename','FARMSKINS','HELLCASE','Desenhos Dublados'),negate(merge(keyword(streams,'filename,folderName','remux'),rseMatched(streams,'Audio PT por distribuição')),keyword(keyword(streams,'releaseGroup','GuyZo'),'filename,folderName','multi')),regexMatched(streams,'PT 10 · Áudio suplementar')))),merge(regexMatched(streams,'PT 01 · Áudio declarado','PT 04 · Dublagem sem idioma'),keyword(streams,'filename,folderName','dual ben the men','multi ben the men','dual btm','multi btm','multi toonshub','multi varyg'),negate(merge(audioTrack(streams),subtitleTrack(streams),mediaInfoQuality(streams,'probe')),merge(rseMatched(streams,'Audio PT por distribuição'),keyword(streams,'filename,folderName','dual 2.0','dual 5.1','dual 7.1','dual áudio','web dl dual mkv','720p dual mkv','1080p dual mkv','nacional','dual audio + legenda'),regexMatched(keyword(streams,'filename,folderName','BLUDV','Wolverdonfilmes','LuanHarper','ComandoTorrents','Comando to','ByJames','Tontom'),'PT 05 · Indício de áudio'),keyword(streams,'releaseGroup','SiGLA','ByJames','Tossato','FreddieGellar','Lactato','AndreHSA','PIA','LUP1N','M4GN3T0','OldGuys','SH4DOWN','Nitrato','DomLara','AFLA','FULL3R','HighVoltage','GHK','LuanHarper','TarunK9c'),regexMatched(keyword(streams,'releaseGroup','SF','BiOMA','C76'),'PT 05 · Indício de áudio'),keyword(keyword(streams,'releaseGroup','FUZEER','AndreMor'),'filename,folderName','multi'))),negate(merge(regexMatched(streams,'PT 02 · Legenda declarada','PT 06 · Indício de legenda','PT 09 · Legenda parcial'),keyword(regexMatched(streams,'PT 03 · Português sem tipo de faixa'),'filename,folderName','LuckFansubs','SegsFansubs','Darkmahou','Erai raws','Anipakku'),rseMatched(streams,'Legenda PT confirmada')),merge(regexMatched(streams,'PT 03 · Português sem tipo de faixa'),keyword(language(streams,'Portuguese','Portuguese (Brazil)','Portuguese (Portugal)'),'filename,folderName','ita por','jap por','fre por','eng por','por eng','lat por','spa por','cast por','fra por','por ac3','pt en','pt eng','pt 5.1','pt tr','tr pt','ja+pt','pl pt','es pt','nl pt','spa+por','por+ara','por+eng'),negate(keyword(streams,'filename,folderName','VARYG','ToonsHub','Judas','SMURF','ASC','DarkDream'),regexMatched(regexMatched(streams,'Grupos PT · 0-A','Grupos PT · B-C','Grupos PT · D-F','Grupos PT · G-I','Grupos PT · J-L','Grupos PT · M-O','Grupos PT · P-R','Grupos PT · S','Grupos PT · T-V','Grupos PT · W-Z'),'PT 05 · Indício de áudio')),regexMatched(streams,'PT 07 · Globoplay')))))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Audio PT indicado */ negate(merge(rseMatched(streams,'Audio PT confirmado'),merge(audioTrack(streams,'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por|pob'),audioTrack(streams,'!lang','title~portug|brazilian|brasileir|pt-br|pt-pt|ptbr'),audioTrack(streams,'!lang','title=pt|por|pob|brasil|brazil')),negate(audioTrack(streams,'!lang','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês'),merge(audioTrack(streams,'lang'),mediaInfoQuality(streams,'probe')))),merge(mediaInfoQuality(language(streams,'Portuguese','Portuguese (Brazil)','Portuguese (Portugal)'),'indexer','addon'),merge(indexer(addon(streams,'Curupira'),'Curupira (audio PT declarado)'),indexer(addon(streams,'CapybaraBR'),'CapybaraBR (audio PT declarado)'),keyword(streams,'indexer','audio PT declarado')),rseMatched(streams,'Audio PT pelo nome')))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Faixa PT Atmos */ merge(audioTrack(streams,'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por|pob','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=Atmos'),audioTrack(streams,'!lang','title~portug|brazilian|brasileir|pt-br|pt-pt|ptbr','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=Atmos'),audioTrack(streams,'!lang','title=pt|por|pob|brasil|brazil','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=Atmos'))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Áudio geral Atmos */ negate(rseMatched(streams, 'Audio PT confirmado', 'Audio PT indicado'), audioTag(streams, 'Atmos'))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Faixa PT DTS:X */ merge(audioTrack(streams,'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por|pob','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=DTS:X'),audioTrack(streams,'!lang','title~portug|brazilian|brasileir|pt-br|pt-pt|ptbr','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=DTS:X'),audioTrack(streams,'!lang','title=pt|por|pob|brasil|brazil','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=DTS:X'))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Áudio geral DTS:X */ negate(rseMatched(streams, 'Audio PT confirmado', 'Audio PT indicado'), audioTag(streams, 'DTS:X'))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Faixa PT TrueHD */ merge(audioTrack(streams,'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por|pob','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=TrueHD'),audioTrack(streams,'!lang','title~portug|brazilian|brasileir|pt-br|pt-pt|ptbr','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=TrueHD'),audioTrack(streams,'!lang','title=pt|por|pob|brasil|brazil','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=TrueHD'))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Áudio geral TrueHD */ negate(rseMatched(streams, 'Audio PT confirmado', 'Audio PT indicado'), audioTag(streams, 'TrueHD'))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Faixa PT DTS-HD MA */ merge(audioTrack(streams,'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por|pob','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=DTS-HD MA'),audioTrack(streams,'!lang','title~portug|brazilian|brasileir|pt-br|pt-pt|ptbr','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=DTS-HD MA'),audioTrack(streams,'!lang','title=pt|por|pob|brasil|brazil','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=DTS-HD MA'))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Áudio geral DTS-HD MA */ negate(rseMatched(streams, 'Audio PT confirmado', 'Audio PT indicado'), audioTag(streams, 'DTS-HD MA'))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Faixa PT DD+ */ merge(audioTrack(streams,'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por|pob','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=DD+'),audioTrack(streams,'!lang','title~portug|brazilian|brasileir|pt-br|pt-pt|ptbr','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=DD+'),audioTrack(streams,'!lang','title=pt|por|pob|brasil|brazil','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=DD+'))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Áudio geral DD+ */ negate(rseMatched(streams, 'Audio PT confirmado', 'Audio PT indicado'), audioTag(streams, 'DD+'))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Canais PT 7.1 em Atmos, DTS:X ou TrueHD */ merge(merge(audioTrack(streams,'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por|pob','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=Atmos','channels=7.1'),audioTrack(streams,'!lang','title~portug|brazilian|brasileir|pt-br|pt-pt|ptbr','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=Atmos','channels=7.1'),audioTrack(streams,'!lang','title=pt|por|pob|brasil|brazil','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=Atmos','channels=7.1')),negate(rseMatched(streams,'Faixa PT Atmos'),merge(audioTrack(streams,'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por|pob','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=DTS:X','channels=7.1'),audioTrack(streams,'!lang','title~portug|brazilian|brasileir|pt-br|pt-pt|ptbr','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=DTS:X','channels=7.1'),audioTrack(streams,'!lang','title=pt|por|pob|brasil|brazil','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=DTS:X','channels=7.1'))),negate(rseMatched(streams,'Faixa PT Atmos','Faixa PT DTS:X'),merge(audioTrack(streams,'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por|pob','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=TrueHD','channels=7.1'),audioTrack(streams,'!lang','title~portug|brazilian|brasileir|pt-br|pt-pt|ptbr','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=TrueHD','channels=7.1'),audioTrack(streams,'!lang','title=pt|por|pob|brasil|brazil','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=TrueHD','channels=7.1'))))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Canais PT 7.1 */ merge(rseMatched(streams,'Canais PT 7.1 em Atmos, DTS:X ou TrueHD'),negate(rseMatched(streams,'Faixa PT Atmos','Faixa PT DTS:X','Faixa PT TrueHD'),merge(audioTrack(streams,'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por|pob','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=DTS-HD MA','channels=7.1'),audioTrack(streams,'!lang','title~portug|brazilian|brasileir|pt-br|pt-pt|ptbr','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=DTS-HD MA','channels=7.1'),audioTrack(streams,'!lang','title=pt|por|pob|brasil|brazil','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=DTS-HD MA','channels=7.1'))),negate(rseMatched(streams,'Faixa PT Atmos','Faixa PT DTS:X','Faixa PT TrueHD','Faixa PT DTS-HD MA'),merge(audioTrack(streams,'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por|pob','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=DD+','channels=7.1'),audioTrack(streams,'!lang','title~portug|brazilian|brasileir|pt-br|pt-pt|ptbr','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=DD+','channels=7.1'),audioTrack(streams,'!lang','title=pt|por|pob|brasil|brazil','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=DD+','channels=7.1'))),negate(rseMatched(streams,'Faixa PT Atmos','Faixa PT DTS:X','Faixa PT TrueHD','Faixa PT DTS-HD MA','Faixa PT DD+'),merge(audioTrack(streams,'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por|pob','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','channels=7.1'),audioTrack(streams,'!lang','title~portug|brazilian|brasileir|pt-br|pt-pt|ptbr','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','channels=7.1'),audioTrack(streams,'!lang','title=pt|por|pob|brasil|brazil','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','channels=7.1'))))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Canais gerais 7.1 */ negate(rseMatched(streams, 'Audio PT confirmado', 'Audio PT indicado'), audioChannels(streams, '7.1'))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Canais PT 5.1 em Atmos, DTS:X ou TrueHD */ merge(merge(audioTrack(streams,'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por|pob','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=Atmos','channels=5.1'),audioTrack(streams,'!lang','title~portug|brazilian|brasileir|pt-br|pt-pt|ptbr','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=Atmos','channels=5.1'),audioTrack(streams,'!lang','title=pt|por|pob|brasil|brazil','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=Atmos','channels=5.1')),negate(rseMatched(streams,'Faixa PT Atmos'),merge(audioTrack(streams,'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por|pob','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=DTS:X','channels=5.1'),audioTrack(streams,'!lang','title~portug|brazilian|brasileir|pt-br|pt-pt|ptbr','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=DTS:X','channels=5.1'),audioTrack(streams,'!lang','title=pt|por|pob|brasil|brazil','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=DTS:X','channels=5.1'))),negate(rseMatched(streams,'Faixa PT Atmos','Faixa PT DTS:X'),merge(audioTrack(streams,'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por|pob','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=TrueHD','channels=5.1'),audioTrack(streams,'!lang','title~portug|brazilian|brasileir|pt-br|pt-pt|ptbr','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=TrueHD','channels=5.1'),audioTrack(streams,'!lang','title=pt|por|pob|brasil|brazil','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=TrueHD','channels=5.1'))))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Canais PT 5.1 */ merge(rseMatched(streams,'Canais PT 5.1 em Atmos, DTS:X ou TrueHD'),negate(rseMatched(streams,'Faixa PT Atmos','Faixa PT DTS:X','Faixa PT TrueHD'),merge(audioTrack(streams,'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por|pob','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=DTS-HD MA','channels=5.1'),audioTrack(streams,'!lang','title~portug|brazilian|brasileir|pt-br|pt-pt|ptbr','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=DTS-HD MA','channels=5.1'),audioTrack(streams,'!lang','title=pt|por|pob|brasil|brazil','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=DTS-HD MA','channels=5.1'))),negate(rseMatched(streams,'Faixa PT Atmos','Faixa PT DTS:X','Faixa PT TrueHD','Faixa PT DTS-HD MA'),merge(audioTrack(streams,'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por|pob','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=DD+','channels=5.1'),audioTrack(streams,'!lang','title~portug|brazilian|brasileir|pt-br|pt-pt|ptbr','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=DD+','channels=5.1'),audioTrack(streams,'!lang','title=pt|por|pob|brasil|brazil','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','tags=DD+','channels=5.1'))),negate(rseMatched(streams,'Faixa PT Atmos','Faixa PT DTS:X','Faixa PT TrueHD','Faixa PT DTS-HD MA','Faixa PT DD+'),merge(audioTrack(streams,'lang=Portuguese|Portuguese (Brazil)|Portuguese (Portugal)|pt|pt-BR|pt-PT|por|pob','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','channels=5.1'),audioTrack(streams,'!lang','title~portug|brazilian|brasileir|pt-br|pt-pt|ptbr','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','channels=5.1'),audioTrack(streams,'!lang','title=pt|por|pob|brasil|brazil','!commentary','!visualImpaired','!title~comment|comentári|comentari|descri|inglês','channels=5.1'))))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Canais gerais 5.1 */ negate(rseMatched(streams, 'Audio PT confirmado', 'Audio PT indicado'), audioChannels(streams, '5.1'))",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Penalidade XviD DivX 1080p */ merge(encode(resolution(streams, '1080p'), 'XviD', 'DivX'), keyword(encode(resolution(streams, '1080p'), 'Unknown', 'MPEG-4'), 'filename,folderName', 'xvid', 'divx'))",
+    "score": -12000,
+    "enabled": true
+  },
+  {
+    "expression": "/* Prokyo QF Debrid */ type(streams, 'debrid')",
+    "score": 0,
+    "enabled": true
+  },
+  {
+    "expression": "/* Prokyo QF Usenet */ type(streams, 'usenet', 'stremio-usenet')",
+    "score": 0,
+    "enabled": true
+  }
+]

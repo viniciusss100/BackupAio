@@ -1,0 +1,14 @@
+[
+  {
+    "expression": "/* Dublado PT */ rseMatched(streams, 'Audio PT confirmado', 'Audio PT indicado')",
+    "enabled": true
+  },
+  {
+    "expression": "/* Legendado PT */ rseMatched(streams, 'Legenda PT confirmada', 'Legenda PT indicada')",
+    "enabled": true
+  },
+  {
+    "expression": "/* Outras opcoes por qualidade */ streams",
+    "enabled": true
+  }
+]
