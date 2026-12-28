@@ -469,7 +469,11 @@ for (const { expr, where } of expressions) {
       !reduzido.name?.startsWith(trecho.trim()) ||
       !reduzido.name.includes("{stream.size::bytes}") ||
       !reduzido.name.includes("{stream.seScore}") ||
-      reduzido.description !== "{stream.filename}")
+      !reduzido.description.startsWith("{stream.filename}") ||
+      !reduzido.description.includes("{addon.name}") ||
+      !reduzido.description.includes("{stream.indexer}") ||
+      !reduzido.description.includes("{service.name}") ||
+      !reduzido.description.includes("{service.id}"))
     fail("Prokyo", "reduzido-selos.json fora do layout original dos selos");
   const reduzidoName = readFileSync(
     join(root, "Formatador/Prokyo/reduzido-name.txt"), "utf8");
@@ -493,8 +497,8 @@ for (const { expr, where } of expressions) {
   // rejeitado). Cada badge tem um filter equivalente na mesma ordem.
   const fusionFilters = badgesPack.filters;
   const fusionGroupIds = new Set((badgesPack.groups || []).map((g) => g.id));
-  if (!Array.isArray(fusionFilters) || fusionFilters.length !== 249)
-    fail("Prokyo", `filters Fusion com ${fusionFilters?.length} itens (esperados 249)`);
+  if (!Array.isArray(fusionFilters) || fusionFilters.length !== 250)
+    fail("Prokyo", `filters Fusion com ${fusionFilters?.length} itens (esperados 250)`);
   const fusionIds = new Set();
   for (const f of fusionFilters || []) {
     if (!f.name || !f.pattern)
@@ -541,6 +545,27 @@ for (const { expr, where } of expressions) {
     [fusionPt, "🔊 PT · 34.25 GB · 74.1 Mbps · LOC · 101450 PTS Game.of.Thrones.S01E01.2160p.DoVi.HDR.BluRay.REMUX.HEVC.DTS-HD.MA.TrueHD.7.1.Atmos-PB69.mkv", true],
     [fusionLeg, "SUB PT · 4K", true], [fusionLeg, "🔊 PT · 4K", false],
   ];
+  // Addon/serviço/indexador: o reduzido emite a linha de fonte na
+  // description (addon / indexador → serviço); patterns precisam
+  // reconhecer nome real e sigla (service.name/id), incl. ProwJack.
+  const fusionById = (id) => (fusionFilters || []).find((f) => f.id === id);
+  const casosFonte = [
+    ["prowjack", "Filme.mkv\nProwJack → TorBox", true],
+    ["torbox", "Filme.mkv\nProwJack → TorBox", true],
+    ["torrentio", "Filme.mkv\nTorrentio → Real-Debrid", true],
+    ["real-debrid", "Filme.mkv\nTorrentio → Real-Debrid", true],
+    ["nzbgeek", "Filme.mkv\nStreamNZB / NZBgeek → NNTP", true],
+    ["nntp", "Filme.mkv\nStreamNZB / NZBgeek → NNTP", true],
+    ["drunkenslug", "Filme.mkv\nCrawler / DrunkenSlug → NzbDAV", true],
+    ["nzbdav", "Filme.mkv\nCrawler / DrunkenSlug → NzbDAV", true],
+    ["offcloud", "Filme.mkv\nComet → Offcloud", true],
+    ["aiostreams", "Filme.mkv\nAIOStreams → TorBox", true],
+    ["torbox", "Filme.mkv\nProwJack → Real-Debrid", false],
+    ["prowjack", "Filme.mkv\nTorrentio → TorBox", false],
+  ];
+  for (const [id, texto, esperado] of casosFonte)
+    if (fusionHit(fusionById(id), texto) !== esperado)
+      fail("Prokyo", `filter Fusion '${id}' caso fonte '${texto}': esperado ${esperado}`);
   for (const [f, texto, esperado] of casosFusion)
     if (fusionHit(f, texto) !== esperado)
       fail("Prokyo", `filter Fusion '${f?.name}' caso '${texto}': esperado ${esperado}`);
@@ -557,10 +582,10 @@ for (const { expr, where } of expressions) {
     fail("Prokyo", "fusion.json diverge dos groups/filters do badges.json");
   const utilizaveis = (fusionPack.filters || []).filter(
     (f) => f.name?.trim() && f.pattern?.trim());
-  if (utilizaveis.length !== 249)
-    fail("Prokyo", `fusion.json com ${utilizaveis.length} filtros utilizáveis (esperados 249)`);
-  if (!Array.isArray(badges) || badges.length !== 249)
-    fail("Prokyo", `badges modificados com ${badges?.length} itens (esperados 249)`);
+  if (utilizaveis.length !== 250)
+    fail("Prokyo", `fusion.json com ${utilizaveis.length} filtros utilizáveis (esperados 250)`);
+  if (!Array.isArray(badges) || badges.length !== 250)
+    fail("Prokyo", `badges modificados com ${badges?.length} itens (esperados 250)`);
   for (const b of badges) {
     if (!b.label || !b.match) fail("Prokyo", `badge sem label/match: ${b.label}`);
     try { new RegExp(b.match, "i"); }

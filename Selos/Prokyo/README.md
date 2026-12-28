@@ -2,14 +2,14 @@
 
 `badges.json` é a versão modificada do conjunto de selos do Prokyo
 publicado na comunidade do AIOStreams
-(<https://community.aiostreams.org/s/byefpf2tvs>, 249 badges, imagens
+(<https://community.aiostreams.org/s/byefpf2tvs>, 250 badges, imagens
 hospedadas no repositório `Prokyro/aiostreams-selos`). Importe o arquivo
 substituindo o conjunto de badges equivalente; não some os dois, ou o
 mesmo selo aparece duplicado.
 
 Para as **URLs de emblemas Fusion do Nuvio**, importe
 [`fusion.json`](https://raw.githubusercontent.com/viniciusss100/BackupAio/refs/heads/main/Selos/Prokyo/fusion.json)
-— só `groups`/`filters` (249 filtros com `name`/`pattern`/`imageURL`),
+— só `groups`/`filters` (250 filtros com `name`/`pattern`/`imageURL`),
 o schema exato do parser do Nuvio. O `badges.json` continua dual-schema
 (`badges` para o AIOStreams + os mesmos `groups`/`filters`), mas a URL
 separada evita servir a versão anterior do arquivo pelo cache do raw do
@@ -27,7 +27,11 @@ codec, áudio, addon/serviço no texto).
 
 ## O que muda em relação ao original
 
-Só os dois badges de português. No original eles leem apenas
+Os dois badges de português, os aliases de serviço por nome real
+(`NNTP`, `NzbDAV`, `AltMount`, `Offcloud`, `put.io`, `EasyDebrid`,
+`Debrider`, `PikPak`, `StremThru Newz`, `AIOStreams` — o original só
+aceitava a sigla do `rseMatched`, ex.: `SNNTP`/`OC`/`AIO`) e um selo
+de texto do ProwJack (sem imagem no conjunto original). No original eles leem apenas
 `seMatched` com os nomes dos tiers da exportação original
 (`Dublado PT - em cache` / `Legendado PT - sem cache` etc.), que não
 existem no conjunto adaptado deste backup (tiers grossos `Dublado PT` /
@@ -56,8 +60,11 @@ acende selo. No **Nuvio** (regex sobre texto) a tag de áudio PT
 acende pela evidência do filename, mas release confirmado só pela
 faixa continua precisando do marcador: aplique o formatter adaptado
 `Formatador/Prokyo/reduzido-selos.json` (mesmo layout original, com
-`🔊 PT ·`/`SUB PT ·` prefixado no name); ver
-`Formatador/Prokyo/README.md`.
+`🔊 PT ·`/`SUB PT ·` prefixado no name e a linha de fonte
+`addon / indexador → serviço` no fim da description — é ela que faz
+os selos de addon/serviço/indexador acenderem no Nuvio); ver
+`Formatador/Prokyo/README.md`. Pós-merge reimporte o `fusion.json`
+e reaplique o formatter.
 
 Os badges dos demais idiomas e os de resolução/fonte/HDR/áudio/addon/
 serviço ficam como no original. Os de idioma além do PT leem os tiers
