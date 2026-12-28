@@ -452,8 +452,42 @@ for (const { expr, where } of expressions) {
   // acender com tier adaptado, categoria ranked (Ben/BTM/anime entram
   // por Audio PT indicado) e marcadores dos formatters, nunca com
   // só-legenda, SUB PT ou probe sem marcador (formatter reduzido).
-  const badges = JSON.parse(readFileSync(
-    join(root, "Selos/Prokyo/badges.json"), "utf8")).badges;
+  const badgesPack = JSON.parse(readFileSync(
+    join(root, "Selos/Prokyo/badges.json"), "utf8"));
+  const badges = badgesPack.badges;
+  // Dual-schema: o mesmo arquivo importa no AIOStreams (badges) e no
+  // Nuvio Fusion (groups/filters com name/pattern; doc oficial
+  // nuvio.tv/docs/import-formats — pack sem filtro utilizável é
+  // rejeitado). Cada badge tem um filter equivalente na mesma ordem.
+  const fusionFilters = badgesPack.filters;
+  const fusionGroupIds = new Set((badgesPack.groups || []).map((g) => g.id));
+  if (!Array.isArray(fusionFilters) || fusionFilters.length !== 249)
+    fail("Prokyo", `filters Fusion com ${fusionFilters?.length} itens (esperados 249)`);
+  const fusionIds = new Set();
+  for (const f of fusionFilters || []) {
+    if (!f.name || !f.pattern)
+      fail("Prokyo", `filter Fusion sem name/pattern: ${f.id}`);
+    if (!fusionGroupIds.has(f.groupId))
+      fail("Prokyo", `filter Fusion '${f.name}' com groupId fora dos groups: ${f.groupId}`);
+    if (fusionIds.has(f.id)) fail("Prokyo", `filter Fusion com id duplicado: ${f.id}`);
+    fusionIds.add(f.id);
+    try { new RegExp(f.pattern.replace(/^\(\?i\)/, ""), "i"); }
+    catch { fail("Prokyo", `filter Fusion '${f.name}' com regex inválida`); }
+  }
+  const fusionPt = (fusionFilters || []).find((f) => f.name === "Áudio em português");
+  const fusionLeg = (fusionFilters || []).find((f) => f.name === "Legendas em português");
+  const fusionHit = (f, texto) =>
+    !!f && new RegExp(f.pattern.replace(/^\(\?i\)/, ""), "i").test(texto);
+  const casosFusion = [
+    [fusionPt, "🔊 PT · 4K · BluRay REMUX Torz → TorBox", true],
+    [fusionPt, "♪ PT · 4K", true], [fusionPt, "🇧🇷 34.25 GB · LOC", true],
+    [fusionPt, "SUB PT · 4K · BluRay REMUX", false],
+    [fusionPt, "34.25 GB · 74.1 Mbps · LOC · 101450 PTS", false],
+    [fusionLeg, "SUB PT · 4K", true], [fusionLeg, "🔊 PT · 4K", false],
+  ];
+  for (const [f, texto, esperado] of casosFusion)
+    if (fusionHit(f, texto) !== esperado)
+      fail("Prokyo", `filter Fusion '${f?.name}' caso '${texto}': esperado ${esperado}`);
   if (!Array.isArray(badges) || badges.length !== 249)
     fail("Prokyo", `badges modificados com ${badges?.length} itens (esperados 249)`);
   for (const b of badges) {
