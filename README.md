@@ -106,13 +106,24 @@ origem à mescla de `Preferred/`; não importe os dois ao mesmo tempo.
   - `nuvio-sorting-Sterzeck-prioridade.json` — "BR Best Quality
     (Sterzeck)", variante com os tiers de grupos Sterzeck separados.
   
-  Os dois seguem as mesmas bandas de score: áudio PT 6000, legenda PT
-  declarada 2000, marcador PT sem contexto (indício) 1500, com
-  penalidades contidas para falso BluRay/Remux de tracker público
-  (−1200), upscale/AI (−900) e grupo muito comprimido (−600), e tiers
-  de qualidade na hierarquia de vídeo acima. `preferredLanguages` é só
-  `["pt"]`: `multi`/`dual` genéricos, sem evidência de português, não
-  promovem o release.
+  No perfil Vex, as bandas de score são áudio PT 6000, legenda PT declarada 1000 e
+  marcador PT sem contexto (indício) 500. Dentro da banda, a
+  hierarquia resolução/fonte entra no score (2160p Remux 360 até
+  720p 40, degraus de 40) e bônus de grupo/DV/áudio somam no máximo
+  28, sem cruzar o degrau vizinho; penalidades contidas para falso
+  BluRay/Remux de tracker público (−120), upscale/AI (−80) e grupo
+  muito comprimido (−60), sem excluir por qualidade. Ben The Men e
+  BTM, com áudio PT, não têm penalidade de grupo. Em anime, Multi
+  ToonsHub/Varyg é dublado e os demais só com áudio PT confirmado;
+  `[LEG]`/`{Tags:A=...}` sem PT derruba a inferência de grupo para a
+  banda de legenda. A ordem é score → tier → tamanho → resolução →
+  fonte → idioma → indexador → idade, com o limite de diversidade
+  por categoria desligado (`topPerBucket: 0`), para nenhum dublado
+  ficar atrás de legendado. `preferredLanguages` é só `["pt"]`:
+  `multi`/`dual` genéricos, sem evidência de português, não promovem
+  o release. Para aplicar a versão atual, reimporte
+  `Nuvio/ordenacao_usenet_nativo.json` substituindo o perfil e
+  selecione **BR Best Quality (Vex)**.
 - **Formatter nativo (debrid/usenet integrado):** não há importação
   de arquivo; são dois textos para preencher manualmente em
   **Settings → Integrations → Connected Services → Formatting** —
@@ -175,14 +186,16 @@ os links raw quebram. Organização nova deve ser aditiva.
   do arquivo. As bandas de score tratam os dois casos como equivalentes
   para a qualidade decidir, mas a tag 🇧🇷 pode aparecer só onde há
   metadado ou categoria correspondente.
-- **Nuvio nativo não tem score composto nem condição de bitrate.** Os
-  perfis de ordenação somam regras simples: não há como reproduzir o
-  score fino do AIOStreams, e o falso BluRay só é penalizado pelo grupo
-  com alerta (tracker público), sem conferir o bitrate real. O score
-  também é avaliado antes do tier de qualidade, então bônus pequenos
-  de grupo/áudio funcionam como desempate que pode cruzar tiers
-  vizinhos. O campo de idioma do perfil pode não distinguir faixa de
-  áudio de legenda em todas as fontes.
+- **Nuvio nativo não tem condição de bitrate nem de cache.** Os
+  perfis somam regras simples: não há como reproduzir o score fino do
+  AIOStreams nem as faixas de bitrate por resolução, e o falso BluRay
+  só é penalizado pelo grupo com alerta (tracker público), sem
+  conferir o bitrate real. O tamanho entra como desempate aproximado
+  de bitrate dentro do mesmo score/tier, sem duração para normalizar
+  (pack e filme longo pesam mais). Cache não é campo do perfil; a
+  confiabilidade da fonte que o motor já aplica vem antes da ordem
+  do perfil. O campo de idioma pode não distinguir faixa de áudio de
+  legenda em todas as fontes, por isso as bandas leem o título.
 - **Selos dependem de texto.** O pattern do selo é testado contra nome,
   título, descrição e nome do arquivo; sem a tag 🇧🇷 do formatter e sem
   marcador no nome, o selo de idioma não aparece. A maioria das imagens

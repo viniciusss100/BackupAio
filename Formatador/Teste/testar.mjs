@@ -222,8 +222,17 @@ for (const [arquivo, nome, esperado] of casosPadrao) {
 // Perfis de ordenação do Nuvio nativo (nuvio.stream-ranking): as regras
 // BOOST somam, então as evidências de áudio PT vivem numa regra só
 // (6000, matchAny com 8 condições) e legenda/indício ficam em bandas
-// abaixo (2000/1500), com compensação quando áudio e legenda aparecem
-// juntos e negação forte para NAO/SEM DUBLADO. Limites do player
+// abaixo (1000/500). A hierarquia resolução/fonte entra no score em
+// degraus de 40 (máx. 360) e os bônus pequenos somam no máximo 28,
+// sem cruzar o degrau vizinho nem a banda de idioma: o pior dublado
+// penalizado continua acima do melhor legendado, e o melhor indício
+// abaixo do pior legendado. Compensação quando áudio e legenda
+// aparecem juntos, veto de [LEG]/Tags sem PT sobre inferência de
+// grupo (Multi ToonsHub/Varyg vence [LEG]) e negação forte para
+// NAO/SEM DUBLADO. topPerBucket=0: o limite de diversidade do motor
+// empurraria o 5º dublado do mesmo bucket para depois dos legendados.
+// Sem campo de bitrate/cache no perfil: SIZE é o desempate de
+// tamanho/bitrate aproximado e INDEXER/AGE fecham a ordem. Limites do player
 // (StreamRanking.kt dos dois apps): value até 512 caracteres, regex
 // MATCHES até 256, RE2 sem lookaround/backreference, 1–8 condições por
 // regra, até 80 regras. Simulação fiel ao motor: MATCHES é
@@ -250,11 +259,13 @@ function fatosRanking(titulo) {
   if (token("dts[ ._-]?(?:hd|x)")) audio.add("DTS_HD");
   const grupo = texto.match(/-((?:D-Z0N3)|[a-z0-9][a-z0-9._]{1,31})$/i)?.[1]
     || texto.match(/^\[([a-z][a-z0-9 _-]{1,30})\]/i)?.[1] || "";
+  const resolucao = texto.match(/(?:^|[^0-9])(2160|1440|1080|720|576|480|360)p?(?:$|[^0-9])/i);
+  const resolution = resolucao ? Number(resolucao[1]) : token("4k|uhd") ? 2160 : 0;
   const languages = new Set();
   if (token("portuguese|por|ptbr|pt")) languages.add("pt");
   if (token("dual|dual[ ._-]?audio")) languages.add("dual");
   if (token("multi|multi[ ._-]?audio")) languages.add("multi");
-  return { titulo, quality, visual, audio, group: grupo, languages };
+  return { titulo, quality, visual, audio, group: grupo, languages, resolution };
 }
 function pontuaRanking(perfil, titulo) {
   const fatos = fatosRanking(titulo);
@@ -270,6 +281,9 @@ function pontuaRanking(perfil, titulo) {
         case "QUALITY": return valores.includes(fatos.quality.toLowerCase());
         case "VISUAL": return [...fatos.visual].some((v) => valores.includes(v.toLowerCase()));
         case "AUDIO": return [...fatos.audio].some((a) => valores.includes(a.toLowerCase()));
+        case "RESOLUTION": return c.operator === "AT_LEAST" ? fatos.resolution >= Number(c.value)
+          : c.operator === "AT_MOST" ? fatos.resolution <= Number(c.value)
+          : fatos.resolution === Number(c.value);
         default: return false;
       }
     });
@@ -279,32 +293,44 @@ function pontuaRanking(perfil, titulo) {
 }
 const casosRanking = [
   // [id, titulo, scoreEsperado]
-  ["dual-bioma-2160", "Dexter.Resurrection.S02E08.2160p.ATV.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265.DUAL-BiOMA", 6040],
-  ["pmtp-dual-pia", "Dexter.Ressurreicao.S02E08.PMTP.WEB-DL.DDP5.1.DV.HDR.H.265.DUAL-PiA", 6035],
-  ["pt-br-eng-lcd", "Dexter.Resurrection.S02E08.Rule.Number.One.1080p.AMZN.WEB-DL.DDP5.1.H.264.pt-BR.ENG-LCD", 6030],
-  ["legendado-pt-br", "Filme.2026.2160p.WEB-DL.PT-BR.Legendado-GRUPO", 2000],
-  ["marcador-pt-br-so", "Filme.2026.1080p.WEB-DL.PT-BR-GRUPO", 1500],
-  ["multi-sem-pt", "Movie.2026.1080p.WEB-DL.MULTI.AUDIO-GROUP", 0],
-  ["dual-alemao", "Film.2026.1080p.WEB-DL.GERMAN.DL.DUAL-GRUPO", 0],
-  ["nao-dublado-legendado", "Filme.2026.1080p.WEB-DL.NAO.DUBLADO.Legendado-GRUPO", -2000],
-  ["sem-dublado", "Filme.2026.1080p.WEB-DL.SEM.DUBLADO-GRUPO", -2000],
-  ["dublado-e-legendado", "Filme.2026.1080p.WEB-DL.DUBLADO.Legendado-GRUPO", 6000],
-  ["brasil-dub", "Filme.2026.1080p.WEB-DL.BRASIL.DUB-GRUPO", 6000],
-  ["multi-ben-the-men", "Filme.2026.2160p.WEB-DL.MULTI-Ben.The.Men", 6000],
-  ["dual-marotinhos", "Filme.2026.2160p.WEB-DL.DUAL-Marotinhos", 6000],
-  ["falso-bluray-bludv", "2001.Uma.Odisseia.no.Espaco.1961.1080p.BluRay.5.1.x264.DUAL-WWW.BLUDV.COM", 4800],
-  ["webdl-bludv", "Filme.2026.1080p.WEB-DL.DUAL-BLUDV", 6010],
+  ["dual-bioma-2160", "Dexter.Resurrection.S02E08.2160p.ATV.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265.DUAL-BiOMA", 6216],
+  ["pmtp-dual-pia", "Dexter.Ressurreicao.S02E08.PMTP.WEB-DL.DDP5.1.DV.HDR.H.265.DUAL-PiA", 6013],
+  ["pt-br-eng-lcd", "Dexter.Resurrection.S02E08.Rule.Number.One.1080p.AMZN.WEB-DL.DDP5.1.H.264.pt-BR.ENG-LCD", 6130],
+  ["legendado-pt-br", "Filme.2026.2160p.WEB-DL.PT-BR.Legendado-GRUPO", 1200],
+  ["marcador-pt-br-so", "Filme.2026.1080p.WEB-DL.PT-BR-GRUPO", 620],
+  ["multi-sem-pt", "Movie.2026.1080p.WEB-DL.MULTI.AUDIO-GROUP", 120],
+  ["dual-alemao", "Film.2026.1080p.WEB-DL.GERMAN.DL.DUAL-GRUPO", 120],
+  ["nao-dublado-legendado", "Filme.2026.1080p.WEB-DL.NAO.DUBLADO.Legendado-GRUPO", -1880],
+  ["sem-dublado", "Filme.2026.1080p.WEB-DL.SEM.DUBLADO-GRUPO", -1880],
+  ["dublado-e-legendado", "Filme.2026.1080p.WEB-DL.DUBLADO.Legendado-GRUPO", 6120],
+  ["brasil-dub", "Filme.2026.1080p.WEB-DL.BRASIL.DUB-GRUPO", 6120],
+  ["multi-ben-the-men", "Filme.2026.2160p.WEB-DL.MULTI-Ben.The.Men", 6210],
+  ["dual-marotinhos", "Filme.2026.2160p.WEB-DL.DUAL-Marotinhos", 6200],
+  ["falso-bluray-bludv", "2001.Uma.Odisseia.no.Espaco.1961.1080p.BluRay.5.1.x264.DUAL-WWW.BLUDV.COM", 6120],
+  ["webdl-bludv", "Filme.2026.1080p.WEB-DL.DUAL-BLUDV", 6123],
   ["hdlatino-lista", "Como robar un banco (2026) [1080p] X265 [Latino-Ingles-Portugues] vip.hdlatino.us", 6000],
-  ["subs-pt-br-eng", "Filme.2026.1080p.WEB-DL.SUBS.pt-BR.ENG-GRUPO", 2000],
+  ["subs-pt-br-eng", "Filme.2026.1080p.WEB-DL.SUBS.pt-BR.ENG-GRUPO", 1120],
   // Anime nativo: Multi ToonsHub/Varyg banda de áudio; dual/multi
   // solto nada; [LEG]/Tags S=ptbr legenda; Tags A=ptbr áudio.
-  ["anime-multi-toonshub", "Anime.2026.1080p.WEB-DL.MULTI-ToonsHub", 6010],
-  ["anime-multi-varyg", "Anime.2026.1080p.WEB-DL.MULTI-VARYG", 6010],
-  ["anime-dual-solto", "Anime.2026.1080p.WEB-DL.DUAL", 0],
-  ["anime-multi-solto", "Anime.2026.1080p.WEB-DL.MULTI", 0],
-  ["anime-leg", "Anime.2026.1080p.WEB-DL.[LEG].COMANDOTORRENTS", 2000],
-  ["anime-tags-legenda", "Anime.2026.1080p.WEB-DL.DUAL-GRUPO.{Tags:A=ja,en;S=ptbr}", 2000],
-  ["anime-tags-audio-pt", "Anime.2026.1080p.WEB-DL.{Tags:A=ja,ptbr;S=en}", 6000],
+  ["anime-multi-toonshub", "Anime.2026.1080p.WEB-DL.MULTI-ToonsHub", 6123],
+  ["anime-multi-varyg", "Anime.2026.1080p.WEB-DL.MULTI-VARYG", 6123],
+  ["anime-dual-solto", "Anime.2026.1080p.WEB-DL.DUAL", 120],
+  ["anime-multi-solto", "Anime.2026.1080p.WEB-DL.MULTI", 120],
+  ["anime-leg", "Anime.2026.1080p.WEB-DL.[LEG].COMANDOTORRENTS", 1120],
+  ["anime-tags-legenda", "Anime.2026.1080p.WEB-DL.DUAL-GRUPO.{Tags:A=ja,en;S=ptbr}", 1120],
+  ["anime-tags-audio-pt", "Anime.2026.1080p.WEB-DL.{Tags:A=ja,ptbr;S=en}", 6120],
+  // Ben/BTM sem penalidade de grupo, marcadores dos formatters e
+  // vetos de legenda declarada sobre inferência de grupo.
+  ["multi-ben-colchetes", "Filme.2026.2160p.WEB-DL.MULTI[Ben The Men]", 6200],
+  ["multi-btm", "Filme.2026.2160p.WEB-DL.MULTI-BTM", 6210],
+  ["bluray-btm-sem-alerta", "Filme.2026.2160p.BluRay.MULTI-BTM", 6290],
+  ["anime-leg-multi-toonshub", "Anime.2026.1080p.WEB-DL.[LEG].MULTI-ToonsHub", 6123],
+  ["anime-leg-dual-bioma", "Anime.2026.1080p.WEB-DL.[LEG].DUAL-BiOMA", 1130],
+  ["anime-tags-veta-grupo", "Anime.2026.1080p.WEB-DL.DUAL-BiOMA.{Tags:A=ja,en;S=ptbr}", 1120],
+  ["dual-bioma-legendado", "Filme.2026.1080p.WEB-DL.DUAL-BiOMA.Legendado", 6120],
+  ["marcador-prokyo-audio", "🔊 PT Filme.2026.2160p.WEB-DL-GRUPO", 6200],
+  ["marcador-prokyo-legenda", "SUB PT Filme.2026.2160p.WEB-DL-GRUPO", 1200],
+  ["dublado-720-acima-legendado-4k", "Filme.2026.720p.WEB-DL.DUAL-BiOMA", 6050],
 ];
 for (const arquivo of ["Nuvio/ordenacao_usenet_nativo.json"]) {
   const perfil = JSON.parse(readFileSync(join(raiz, arquivo), "utf8")).profile;
@@ -314,6 +340,14 @@ for (const arquivo of ["Nuvio/ordenacao_usenet_nativo.json"]) {
     "4K WEB-DL", "4K WEBRip", "1080p WEB-DL", "1080p WEBRip", "720p and HD", "Other known HD"];
   if (JSON.stringify(tiers) !== JSON.stringify(esperadoTiers)) {
     console.error(`ERRO: tiers fora da hierarquia em ${arquivo}: ${tiers.join(" > ")}`); erros++;
+  }
+  const sortEsperado = ["SCORE", "TIER", "SIZE", "RESOLUTION", "QUALITY", "LANGUAGE", "INDEXER", "AGE"];
+  if (JSON.stringify(perfil.sort.map((x) => x.key)) !== JSON.stringify(sortEsperado) ||
+      perfil.sort.some((x) => x.descending !== true)) {
+    console.error(`ERRO: sort fora do esperado em ${arquivo}`); erros++;
+  }
+  if (perfil.topPerBucket !== 0) {
+    console.error(`ERRO: topPerBucket deveria ser 0 em ${arquivo} (diversidade empurra dublado)`); erros++;
   }
   if (JSON.stringify(perfil.preferredLanguages) !== JSON.stringify(["pt"])) {
     console.error(`ERRO: preferredLanguages deveria ser só ["pt"] em ${arquivo}`); erros++;
