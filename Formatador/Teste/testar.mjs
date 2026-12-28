@@ -175,6 +175,18 @@ const casosSeloAudio = [
   // categoria Prokyo acende; 💬 de legenda Prokyo não.
   ["⛓️‍💥 [TB] ⚡ • Torz • 🇧🇷 Game.of.Thrones.S01E01.2160p.BluRay.REMUX.mkv", true],
   ["⛓️‍💥 [TB] ⚡ • Torz • 💬 Game.of.Thrones.S01E01.2160p.BluRay.REMUX.mkv", false],
+  // Prints TV 2026-12-28 (Em Nome de Outro, usenet integrado): lista
+  // MULTI de idiomas sem PT não acende — o ramo multi-<grupo> do selo
+  // não tinha fronteira final e MULTI.CZECH casava o grupo BR "c".
+  // MULTI.PORTUGUESE é evidência de áudio PT no filename.
+  ["En.Nombre.De.Otro.2026.MULTi.CZECH.SPANiSH.2160p.DV.HDR10.x265.DDP.5.1", false],
+  ["En.Nombre.De.Otro.2026.MULTi.CZECH.SPANiSH.1080p.x264.DDP.5.1", false],
+  ["Em.Nome.De.Outro.2026.MULTi.PORTUGUESE.SPANiSH.1080p.WEB-DL.x264.AAC.5.1", true],
+  ["En.Nombre.De.Otro.2027.MULTi.SPANiSH.TURKiSH.720p.NF.WEB-DL.x264.DDP.Atmos.5.1-TURG", false],
+  ["Proxies.2026.MULTI.VF2.AD.2160p.WEBRip.NF.DV.HDR.x265.EAC3.5.1.Atmos-Amen", false],
+  ["Proxies.2026.2160p.NF.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265.DUAL-C76", true],
+  ["Proxies.2026.2160p.NF.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265.DUAL-CYPHER", true],
+  ["Proxies.2026.720p.NF.WEB-DL.DUAL.DDP5.1.Atmos.H.264-FLUX", false],
 ];
 // Fundo do selo como o Prokyo Fusion: tagColor transparente (imagem
 // sobre o card escuro), texto/borda visíveis — texto/borda também
@@ -331,6 +343,18 @@ const casosRanking = [
   ["marcador-prokyo-audio", "🔊 PT Filme.2026.2160p.WEB-DL-GRUPO", 6200],
   ["marcador-prokyo-legenda", "SUB PT Filme.2026.2160p.WEB-DL-GRUPO", 1200],
   ["dublado-720-acima-legendado-4k", "Filme.2026.720p.WEB-DL.DUAL-BiOMA", 6050],
+  // Prints TV 2026-12-28 (Em Nome de Outro): com o perfil aplicado,
+  // todo dublado (6120+) fica acima de todo MULTI sem PT (<=166); a
+  // sequência dos prints (1080p dublado antes de 4K dublado, MULTI
+  // sem PT antes de dublado) é a ordem do addon, não a do perfil.
+  ["print-dual-c76-2160", "Proxies.2026.2160p.NF.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265.DUAL-C76", 6216],
+  ["print-dual-bioma-2160", "Proxies.2026.2160p.NF.WEB-DL.DDP5.1.Atmos.H.265.DUAL-BiOMA", 6213],
+  ["print-dual-cypher-1080", "Proxies.2026.1080p.NF.WEB-DL.DDP5.1.Atmos.H.264.DUAL-CYPHER", 6133],
+  ["print-multi-portuguese-1080", "Em.Nome.De.Outro.2026.MULTi.PORTUGUESE.SPANiSH.1080p.WEB-DL.x264.AAC.5.1", 6120],
+  ["print-multi-vf2-2160", "Proxies.2026.MULTI.VF2.AD.2160p.WEBRip.NF.DV.HDR.x265.EAC3.5.1.Atmos-Amen", 166],
+  ["print-multi-czech-spanish-2160", "En.Nombre.De.Otro.2026.MULTi.CZECH.SPANiSH.2160p.DV.HDR10.x265.DDP.5.1", 3],
+  ["print-multi-czech-spanish-1080", "En.Nombre.De.Otro.2026.MULTi.CZECH.SPANiSH.1080p.x264.DDP.5.1", 0],
+  ["print-dual-flux-720", "Proxies.2026.720p.NF.WEB-DL.DUAL.DDP5.1.Atmos.H.264-FLUX", 53],
 ];
 for (const arquivo of ["Nuvio/ordenacao_usenet_nativo.json"]) {
   const perfil = JSON.parse(readFileSync(join(raiz, arquivo), "utf8")).profile;
@@ -573,6 +597,34 @@ casosNuvio.push(
       "stream.resolution": "2160p", "stream.quality": "REMUX",
       "stream.filename": "Interstellar.2014.2160p.REMUX.mkv" },
     "• 🇧🇷 🟣 4K REMUX", "💬"],
+  // Prints TV 2026-12-28: DUAL-C76/CYPHER são grupos BR conhecidos
+  // (selo/perfil), mas a lista curta do formatter não os tinha e o
+  // nome ficava sem 🇧🇷; MULTI.PORTUGUESE idem pelo filename.
+  ["usenet-dual-c76-sem-idioma",
+    { "stream.type": "usenet", "service.shortName": "Usenet", "service.cached": true,
+      "addon.name": "Built-in Usenet", "stream.languages": [],
+      "stream.resolution": "2160p", "stream.quality": "WEB-DL",
+      "stream.visualTags": ["DV", "HDR"],
+      "stream.filename": "Proxies.2026.2160p.NF.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265.DUAL-C76" },
+    "• 🇧🇷 🟣 4K WEB-DL DV HDR", "💬"],
+  ["usenet-dual-cypher-sem-idioma",
+    { "stream.type": "usenet", "service.shortName": "Usenet", "service.cached": true,
+      "addon.name": "Built-in Usenet", "stream.languages": [],
+      "stream.resolution": "2160p", "stream.quality": "WEB-DL",
+      "stream.filename": "Proxies.2026.2160p.NF.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265.DUAL-CYPHER" },
+    "• 🇧🇷 🟣 4K WEB-DL", "💬"],
+  ["usenet-multi-portuguese-sem-idioma",
+    { "stream.type": "usenet", "service.shortName": "Usenet", "service.cached": true,
+      "addon.name": "Built-in Usenet", "stream.languages": [],
+      "stream.resolution": "1080p", "stream.quality": "WEB-DL",
+      "stream.filename": "Em.Nome.De.Outro.2026.MULTi.PORTUGUESE.SPANiSH.1080p.WEB-DL.x264.AAC.5.1" },
+    "• 🇧🇷 🔵 FHD WEB-DL", "💬"],
+  ["usenet-multi-czech-sem-pt",
+    { "stream.type": "usenet", "service.shortName": "Usenet", "service.cached": true,
+      "addon.name": "Built-in Usenet", "stream.languages": [],
+      "stream.resolution": "2160p", "stream.quality": "",
+      "stream.filename": "En.Nombre.De.Otro.2026.MULTi.CZECH.SPANiSH.2160p.DV.HDR10.x265.DDP.5.1" },
+    "🟣 4K", "🇧🇷"],
 );
 for (const [id, valores, esperado, proibido] of casosNuvio) {
   const nome = renderNuvio(fmtNuvio.name, valores).replace(/\s+/g, " ").trim();
