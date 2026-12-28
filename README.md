@@ -68,7 +68,9 @@ Opcionais, conforme o uso:
 
 - **Formatter:** `Formatador/Teste/formatador-reduzido-aiosapp.json`
   (campos `name` e `description`). Mostra 🇧🇷 quando há áudio PT
-  (metadado de faixa ou categoria ranked de áudio PT) e 💬 só quando há
+  (metadado de faixa, categoria ranked de áudio PT do conjunto
+  Preferred ou tier/categoria do conjunto Prokyo — `Dublado PT` em
+  cache/sem cache, `Audio PT confirmado/indicado`) e 💬 só quando há
   legenda PT sem áudio PT. O selo do Nuvio e o filtro `[Dub]` dependem
   dessa tag quando o nome do arquivo não traz marcador de áudio.
 - **Inclusão/exclusão/obrigatórias:**
@@ -87,7 +89,7 @@ origem à mescla de `Preferred/`; não importe os dois ao mesmo tempo.
 
 ### Nuvio
 
-- **Selos/badges:** importe `Selos/nuvio.json` pela URL raw no campo de
+- **Selos/badges:** importe `Selos/selo_dublado.json` pela URL raw no campo de
   badge URLs (Fusion badge URLs). São 30 selos em 7 grupos (idioma,
   resolução, fonte, tecnologia de vídeo, codec, bit depth e áudio). O
   selo de idioma só aparece com evidência de **áudio** PT: a tag 🇧🇷 do
@@ -147,7 +149,7 @@ origem à mescla de `Preferred/`; não importe os dois ao mesmo tempo.
 | `StreamExpression/Excluded/`, `StreamExpression/Required/` | Expressões de exclusão e obrigatórias. |
 | `Formatador/Teste/` | Formatter de referência, casos de teste e script que valida a tag 🇧🇷/💬, o selo, o filtro `[Dub]` e os perfis de ordenação do Nuvio. |
 | `Formatador/Nuvio/` | Templates `name.txt`/`description.txt` para preencher manualmente no formatador de debrid/usenet integrado do Nuvio, e seu README. |
-| `Selos/nuvio.json` | Pack de selos/badges do Nuvio. |
+| `Selos/selo_dublado.json` | Pack de selos/badges do Nuvio (fundo transparente, texto/borda visíveis). |
 | `Selos/filtros.json` | Filtros rápidos. |
 | `Selos/imagens/`, `Selos/imagens2/` | Imagens de selos hospedadas neste repo. |
 | `Nuvio/ordenacao_usenet_nativo.json` | Perfil de ordenação nativa do Nuvio (usenet). |

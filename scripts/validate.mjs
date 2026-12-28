@@ -332,12 +332,24 @@ for (const { expr, where } of expressions) {
   // Formatter: categorias citadas em stream.rseMatched::in(...) precisam
   // existir no ranked vigente — renomear/dividir categoria (ex.: provavel
   // em 3, PR #14) sem atualizar o formatter apaga a tag 🇧🇷/💬 em silêncio.
+  // O formatter também cita categorias do conjunto Prokyo (Audio PT
+  // confirmado/indicado, Legenda PT indicada) e os tiers Dublado/
+  // Legendado PT: com o conjunto Prokyo importado, é essa evidência
+  // que acende 🇧🇷/💬 — sem ela o selo dublado some em release
+  // confirmado só pelo probe (2026-12-28).
+  const prokyoNames = new Set(JSON.parse(readFileSync(
+    join(root, "StreamExpression/Prokyo/ranked-stream-expressions.json"), "utf8"))
+    .map((e) => e.expression.match(/^\/\*\s*(.+?)\s*\*\//)?.[1]).filter(Boolean));
   for (const f of ["formatador-reduzido-aiosapp.json", "formatador-diagnostico.json"]) {
     const fmt = JSON.parse(readFileSync(join(root, "Formatador/Teste", f), "utf8"));
     for (const m of fmt.name.matchAll(/stream\.rseMatched::in\(((?:'[^']*',?)+)\)/g))
       for (const n of [...m[1].matchAll(/'([^']*)'/g)].map((x) => x[1]))
-        if (!prefNames.has(n))
-          fail(`Formatador/Teste/${f}`, `rseMatched::in cita categoria fora do ranked: '${n}'`);
+        if (!prefNames.has(n) && !prokyoNames.has(n))
+          fail(`Formatador/Teste/${f}`, `rseMatched::in cita categoria fora dos ranked: '${n}'`);
+    for (const tier of ["Dublado PT", "Dublado PT - em cache", "Dublado PT - sem cache",
+                        "Legendado PT", "Legendado PT - em cache", "Legendado PT - sem cache"])
+      if (!fmt.name.includes(`stream.seMatched::in(`) || !fmt.name.includes(`'${tier}'`))
+        fail(`Formatador/Teste/${f}`, `sem tier Prokyo '${tier}' no trecho de idioma`);
   }
   const rankedPref = load("ranked-stream-expressions.json");
   const prefPref = load("preferred-stream-expressions.json");
@@ -440,8 +452,15 @@ for (const { expr, where } of expressions) {
       fail("Prokyo", `trecho de formatter sem tier Preferred '${tier}'`);
   if (!trecho.includes("🔊 PT") || !trecho.includes("SUB PT"))
     fail("Prokyo", "trecho de formatter sem marcador 🔊 PT/SUB PT");
-  const selo = JSON.parse(readFileSync(join(root, "Selos/selo_dublado.json"), "utf8"))
-    .filters.find((f) => f.id === "lang-pt");
+  const seloPack = JSON.parse(readFileSync(join(root, "Selos/selo_dublado.json"), "utf8"));
+  // Fundo do selo como o Prokyo Fusion: tagColor transparente, texto
+  // e borda visíveis (pill clara lavava a arte no Nuvio).
+  for (const f of seloPack.filters)
+    if (f.tagColor !== "#00000000" || f.textColor === "#00000000" ||
+        f.borderColor === "#00000000")
+      fail("Selos/selo_dublado.json",
+        `selo '${f.name}' fora do fundo transparente/texto visível`);
+  const selo = seloPack.filters.find((f) => f.id === "lang-pt");
   const seloRe = new RegExp(selo.pattern.replace(/^\(\?i\)/, ""), "i");
   const casosSelo = [
     ["Remux probe sem marcador (print, limitação)", "4K · BluRay REMUX · DV · PACK Torz / TheRARBG → TorBox 34.25 GB · 74.1 Mbps · LOC · 101450 PTS Game.of.Thrones.S01E01.2160p.DoVi.HDR.BluRay.REMUX.HEVC.DTS-HD.MA.TrueHD.7.1.Atmos-PB69.mkv", false],

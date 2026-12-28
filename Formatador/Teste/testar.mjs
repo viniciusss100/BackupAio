@@ -31,9 +31,20 @@ const CAT_AUDIO = "'Audio PT verificado na faixa','Audio PT confirmado pela font
   "'Possivel audio PT','Audio PT provavel (Included)','Audio PT provavel (Included) 2'," +
   "'Audio PT provavel (Included) 3'";
 const CAT_LEGENDA = "'Legenda PT confirmada','Legenda PT forcada','Possivel legenda PT'";
-const condAudio = `stream.uLanguages::in(${PT})::or::stream.rseMatched::in(${CAT_AUDIO})`;
+// Conjunto Prokyo (alternativo ao Preferred): o tier Preferred de áudio
+// PT (adaptado sem cache e original em/sem cache) e as categorias
+// ranked Audio PT confirmado/indicado também acendem 🇧🇷 — sem isso,
+// release confirmado só pelo probe/categoria Prokyo (filename sem
+// DUAL) ficava sem tag e o selo dublado não aparecia (2026-12-28).
+// Legenda Prokyo idem, só no ramo sem áudio PT.
+const TIER_AUDIO_PROKYO = "'Dublado PT','Dublado PT - em cache','Dublado PT - sem cache'";
+const CAT_AUDIO_PROKYO = "'Audio PT confirmado','Audio PT indicado'";
+const TIER_LEGENDA_PROKYO = "'Legendado PT','Legendado PT - em cache','Legendado PT - sem cache'";
+const CAT_LEGENDA_PROKYO = "'Legenda PT indicada'";
+const condAudio = `stream.uLanguages::in(${PT})::or::stream.rseMatched::in(${CAT_AUDIO})` +
+  `::or::stream.seMatched::in(${TIER_AUDIO_PROKYO})::or::stream.rseMatched::in(${CAT_AUDIO_PROKYO})`;
 const trechoAudio = `{${condAudio}[" • 🇧🇷"||""]}`;
-const trechoLegenda = `{${condAudio}[""||"{stream.uSubtitles::in(${PT})::or::stream.rseMatched::in(${CAT_LEGENDA})[" • 💬"||""]}"]}`;
+const trechoLegenda = `{${condAudio}[""||"{stream.uSubtitles::in(${PT})::or::stream.rseMatched::in(${CAT_LEGENDA})::or::stream.seMatched::in(${TIER_LEGENDA_PROKYO})::or::stream.rseMatched::in(${CAT_LEGENDA_PROKYO})[" • 💬"||""]}"]}`;
 const diagnostico = JSON.parse(readFileSync(join(aqui, "formatador-diagnostico.json"), "utf8"));
 let erros = 0;
 for (const [fmt, nome] of [[formatter, "reduzido"], [diagnostico, "diagnóstico"]])
@@ -48,6 +59,15 @@ const nomesRanked = new Set(ranked.map((e) => e.expression.match(/^\/\*\s*(.+?)\
 for (const cat of [...CAT_AUDIO.split(","), ...CAT_LEGENDA.split(",")]) {
   const nome = cat.replace(/^'|'$/g, "");
   if (!nomesRanked.has(nome)) { console.error(`ERRO: categoria do formatter fora do ranked: '${nome}'`); erros++; }
+}
+// Categorias Prokyo citadas precisam existir no ranked do conjunto
+// Prokyo (Audio PT confirmado/indicado, Legenda PT indicada).
+const rankedProkyo = JSON.parse(readFileSync(join(raiz, "StreamExpression", "Prokyo",
+  "ranked-stream-expressions.json"), "utf8"));
+const nomesProkyo = new Set(rankedProkyo.map((e) => e.expression.match(/^\/\*\s*(.+?)\s*\*\//)?.[1]));
+for (const cat of [...CAT_AUDIO_PROKYO.split(","), ...CAT_LEGENDA_PROKYO.split(",")]) {
+  const nome = cat.replace(/^'|'$/g, "");
+  if (!nomesProkyo.has(nome)) { console.error(`ERRO: categoria do formatter fora do ranked Prokyo: '${nome}'`); erros++; }
 }
 // Regressões da revisão do formatter (dez/2026):
 // - seeders de P2P: service.cached ausente faz isfalse ser falso, então a
@@ -78,10 +98,16 @@ const regexDub = new RegExp(mDub[1], mDub[2].includes("i") ? mDub[2] : mDub[2] +
 for (const caso of casos) {
   // Mesma decisão do formatter: áudio PT (metadado ou categoria ranked)
   // manda; legenda só aparece sem áudio PT por nenhuma via.
-  const catsAudio = new Set(CAT_AUDIO.split(",").map((c) => c.replace(/^'|'$/g, "")));
-  const catsLegenda = new Set(CAT_LEGENDA.split(",").map((c) => c.replace(/^'|'$/g, "")));
-  const temAudioPT = caso.audioPT || (caso.rseMatched || []).some((c) => catsAudio.has(c));
-  const temLegendaPT = caso.legendaPT || (caso.rseMatched || []).some((c) => catsLegenda.has(c));
+  const catsAudio = new Set([...CAT_AUDIO.split(","), ...CAT_AUDIO_PROKYO.split(",")]
+    .map((c) => c.replace(/^'|'$/g, "")));
+  const catsLegenda = new Set([...CAT_LEGENDA.split(","), ...CAT_LEGENDA_PROKYO.split(",")]
+    .map((c) => c.replace(/^'|'$/g, "")));
+  const tiersAudio = new Set(TIER_AUDIO_PROKYO.split(",").map((c) => c.replace(/^'|'$/g, "")));
+  const tiersLegenda = new Set(TIER_LEGENDA_PROKYO.split(",").map((c) => c.replace(/^'|'$/g, "")));
+  const temAudioPT = caso.audioPT || (caso.rseMatched || []).some((c) => catsAudio.has(c)) ||
+    (caso.seMatched || []).some((c) => tiersAudio.has(c));
+  const temLegendaPT = caso.legendaPT || (caso.rseMatched || []).some((c) => catsLegenda.has(c)) ||
+    (caso.seMatched || []).some((c) => tiersLegenda.has(c));
   const marcador = temAudioPT ? "🇧🇷" : temLegendaPT ? "💬" : "";
   // O Nuvio testa o pattern contra nome/título/descrição/filename (juntos).
   const texto = `${caso.nome}${marcador ? ` • ${marcador}` : ""} ${caso.arquivo}`;
@@ -145,7 +171,21 @@ const casosSeloAudio = [
   ["Anime.2026.1080p.DUAL-GRUPO.{Tags:A=ja,en;S=ptbr} 🇧🇷", true],
   ["🔊 PT · Anime.2026.1080p.[LEG].mkv", true],
   ["🔊 PT · Anime.2026.1080p.DUAL-GRUPO.{Tags:A=ja,en;S=ptbr}.mkv", true],
+  // Formatter do Ethan com conjunto Prokyo: 🇧🇷 emitido pelo tier/
+  // categoria Prokyo acende; 💬 de legenda Prokyo não.
+  ["⛓️‍💥 [TB] ⚡ • Torz • 🇧🇷 Game.of.Thrones.S01E01.2160p.BluRay.REMUX.mkv", true],
+  ["⛓️‍💥 [TB] ⚡ • Torz • 💬 Game.of.Thrones.S01E01.2160p.BluRay.REMUX.mkv", false],
 ];
+// Fundo do selo como o Prokyo Fusion: tagColor transparente (imagem
+// sobre o card escuro), texto/borda visíveis — texto/borda também
+// transparentes deixavam a pill clara/lavada no Nuvio.
+for (const f of selos.filters) {
+  if (f.tagColor !== "#00000000" || f.textColor === "#00000000" ||
+      f.borderColor === "#00000000") {
+    console.error(`ERRO: selo '${f.name}' fora do fundo transparente/texto visível`);
+    erros++;
+  }
+}
 for (const [texto, esperado] of casosSeloAudio) {
   const seloOk = regexSelo.test(texto) === esperado;
   const dubOk = regexDub.test(texto) === esperado;
