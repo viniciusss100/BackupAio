@@ -187,9 +187,11 @@ pela penalidade LQ (-12.500) e os grupos premium US pelos padrões
   10.000; HD sem fonte 6.000; SD 4.000; desconhecida 2.000): bônus
   reais desempatam sem promover acima do degrau seguinte. Penalidades
   seguem rebaixando de verdade: LQ -12.500 sem bitrate alto medido
-  (com bitrate alto para a resolução, -2.400 — print Tenzing
-  2026-12-28: o 2160p DV MULTI[Ben The Men] de 30,4 Mbps levava
-  -12.500 plenos e caía abaixo de 1080p DUAL de 3,2-3,6 Mbps) e
+  (com bitrate alto para a resolução, só -250 de desempate — prints
+  Tenzing/Clayface 2026-12-28: grupo suspeito perde para release
+  equivalente, mas qualidade medida decide; com -2.400 o 2160p
+  DV/HDR [Ben The Men] de 29 Mbps ainda perdia para UHD WEB-DL
+  menores) e
   upscale/AI -11.250 (ajustado de -8.750 para o
   UHD Remux upscale continuar caindo abaixo do UHD WEB-DL). Amplitude
   da qualidade ≈ -36.150..+33.975 (~70.125, já com as penalidades

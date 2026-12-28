@@ -393,17 +393,17 @@ for (const { expr, where } of expressions) {
 // preferredLanguages só ["pt"] (multi/dual genéricos não promovem).
 {
   const loadJson = (rel) => JSON.parse(readFileSync(join(root, rel), "utf8"));
-  const selos = loadJson("Selos/nuvio.json");
+  const selos = loadJson("Selos/selo_dublado.json");
   const groupIds = new Set((selos.groups || []).map((g) => g.id));
   const seloIds = new Set();
   for (const f of selos.filters || []) {
-    if (!f.name || !f.pattern) fail("Selos/nuvio.json", `selo sem name/pattern: ${f.id}`);
+    if (!f.name || !f.pattern) fail("Selos/selo_dublado.json", `selo sem name/pattern: ${f.id}`);
     if (f.groupId && !groupIds.has(f.groupId))
-      fail("Selos/nuvio.json", `selo ${f.id} cita grupo inexistente: ${f.groupId}`);
-    if (seloIds.has(f.id)) fail("Selos/nuvio.json", `id de selo duplicado: ${f.id}`);
+      fail("Selos/selo_dublado.json", `selo ${f.id} cita grupo inexistente: ${f.groupId}`);
+    if (seloIds.has(f.id)) fail("Selos/selo_dublado.json", `id de selo duplicado: ${f.id}`);
     seloIds.add(f.id);
     if (/\(\?<[=!]/.test(f.pattern || ""))
-      fail("Selos/nuvio.json", `selo ${f.id} usa lookbehind (doc do Nuvio pede evitar)`);
+      fail("Selos/selo_dublado.json", `selo ${f.id} usa lookbehind (doc do Nuvio pede evitar)`);
   }
   const filtros = loadJson("Selos/filtros.json");
   const nomesFiltro = new Set();
@@ -420,7 +420,7 @@ for (const { expr, where } of expressions) {
   // 80 regras, 1–8 condições por regra, score -10000..10000, value até
   // 512 caracteres, regex MATCHES até 256 em RE2 (sem lookaround nem
   // backreference), preferredLanguages com códigos [a-z]{2,8}.
-  for (const rel of ["Nuvio/ordenacao_usenet_nativo.json", "nuvio-sorting-Sterzeck-prioridade.json"]) {
+  for (const rel of ["Nuvio/ordenacao_usenet_nativo.json"]) {
     const data = loadJson(rel);
     if (data.format !== "nuvio.stream-ranking" || !data.profile)
       { fail(rel, "formato esperado: {format: 'nuvio.stream-ranking', profile: {...}}"); continue; }

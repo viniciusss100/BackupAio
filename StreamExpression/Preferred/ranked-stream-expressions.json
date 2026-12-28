@@ -161,7 +161,7 @@
   },
   {
     "expression": "/* LQ com bitrate alto */ negate(negate(merge(bitrate(resolution(streams, '2160p'), '25Mbps', '10000Mbps'), bitrate(resolution(streams, '1080p'), '14Mbps', '10000Mbps'), bitrate(resolution(streams, '720p'), '8Mbps', '10000Mbps')), streams), merge(merge(regexMatched(streams, 'TRaSH LQ origem antes de DUAL/MULTI', 'Curupira grupos com alerta', 'TRASH grupos com alerta', 'TRASH LQ Release Title (Radarr)', 'TRASH LQ Release Title (Sonarr)'), isAnime ? regexMatched(streams, 'TRASH Anime LQ') : [] )))",
-    "score": -2400,
+    "score": -250,
     "enabled": true
   },
   {
