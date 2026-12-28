@@ -442,6 +442,42 @@ for (const { expr, where } of expressions) {
   for (const [nome, texto, esperado] of casosSelo)
     if (seloRe.test(texto) !== esperado)
       fail("Prokyo", `selo dublado caso '${nome}': esperado ${esperado}`);
+  // Formatter reduzido: mesmo trecho, colado na description.
+  const trechoReduzido = readFileSync(
+    join(root, "Formatador/Prokyo/description-reduzido-selo.txt"), "utf8");
+  if (trechoReduzido !== trecho)
+    fail("Prokyo", "trecho do formatter reduzido diverge do name-selo.txt");
+  // Badges Prokyo modificados (Selos/Prokyo/badges.json): os badges de
+  // português leem seMatched/rseMatched/name/description e precisam
+  // acender com tier adaptado, categoria ranked (Ben/BTM/anime entram
+  // por Audio PT indicado) e marcadores dos formatters, nunca com
+  // só-legenda, SUB PT ou probe sem marcador (formatter reduzido).
+  const badges = JSON.parse(readFileSync(
+    join(root, "Selos/Prokyo/badges.json"), "utf8")).badges;
+  if (!Array.isArray(badges) || badges.length !== 249)
+    fail("Prokyo", `badges modificados com ${badges?.length} itens (esperados 249)`);
+  for (const b of badges) {
+    if (!b.label || !b.match) fail("Prokyo", `badge sem label/match: ${b.label}`);
+    try { new RegExp(b.match, "i"); }
+    catch { fail("Prokyo", `badge '${b.label}' com regex inválida`); }
+  }
+  const badgePt = badges.find((b) => b.label === "Áudio em português");
+  const badgeLeg = badges.find((b) => b.label === "Legendas em português");
+  const hit = (b, valores) => valores.some((v) => new RegExp(b.match, "i").test(v));
+  const casosBadge = [
+    [badgePt, ["Dublado PT"], true], [badgePt, ["Dublado PT - em cache"], true],
+    [badgePt, ["Audio PT confirmado"], true], [badgePt, ["Audio PT indicado"], true],
+    [badgePt, ["🔊 PT · 4K · BluRay REMUX"], true], [badgePt, ["♪ PT · PT"], true],
+    [badgePt, ["🇧🇷 34.25 GB · LOC"], true],
+    [badgePt, ["34.25 GB · 74.1 Mbps · LOC · 101450 PTS"], false],
+    [badgePt, ["Legendado PT"], false], [badgePt, ["SUB PT · 4K"], false],
+    [badgePt, ["Dublado EN - em cache", "Legendado PT - em cache"], false],
+    [badgeLeg, ["Legendado PT"], true], [badgeLeg, ["SUB PT · 4K"], true],
+    [badgeLeg, ["Legenda PT confirmada"], true], [badgeLeg, ["Dublado PT"], false],
+  ];
+  for (const [b, valores, esperado] of casosBadge)
+    if (!b || hit(b, valores) !== esperado)
+      fail("Prokyo", `badge '${b?.label}' caso '${valores.join(" | ")}': esperado ${esperado}`);
 }
 
 // --- Nuvio nativo: selos, quick filters e perfis de ordenação ---

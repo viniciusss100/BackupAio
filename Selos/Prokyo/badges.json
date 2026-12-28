@@ -1,0 +1,2456 @@
+{
+  "badges": [
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched",
+        "rseMatched",
+        "name",
+        "description"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/pt/audio-pt.png",
+      "label": "Áudio em português",
+      "match": "^(?:Dublado PT(?: - (?:em|sem) cache)?|Audio PT|Audio PT confirmado|Audio PT indicado|Audio PT verificado na faixa|Audio PT confirmado pela fonte|Possivel audio PT|Audio PT provavel(?: \\(Included\\))?(?: \\d)?)$|(?:🔊|♪)\\s*PT(?:-BR)?\\b|🇧🇷"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched",
+        "rseMatched",
+        "name",
+        "description"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/pt/legendas-pt.png",
+      "label": "Legendas em português",
+      "match": "^(?:Legendado PT(?: - (?:em|sem) cache)?|Legenda PT(?: ou indicio)?|Legenda PT confirmada|Legenda PT indicada|Possivel legenda PT)$|\\bSUB PT(?:-BR)?\\b|💬"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-en.png",
+      "label": "Audio · English",
+      "match": "^Dublado EN - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-en.png",
+      "label": "Subtitles · English",
+      "match": "^Legendado EN - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-ja.png",
+      "label": "Audio · Japanese",
+      "match": "^Dublado JA - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-ja.png",
+      "label": "Subtitles · Japanese",
+      "match": "^Legendado JA - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-zh.png",
+      "label": "Audio · Chinese",
+      "match": "^Dublado ZH - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-zh.png",
+      "label": "Subtitles · Chinese",
+      "match": "^Legendado ZH - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-ru.png",
+      "label": "Audio · Russian",
+      "match": "^Dublado RU - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-ru.png",
+      "label": "Subtitles · Russian",
+      "match": "^Legendado RU - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-ar.png",
+      "label": "Audio · Arabic",
+      "match": "^Dublado AR - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-ar.png",
+      "label": "Subtitles · Arabic",
+      "match": "^Legendado AR - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-es.png",
+      "label": "Audio · Spanish",
+      "match": "^Dublado ES - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-es.png",
+      "label": "Subtitles · Spanish",
+      "match": "^Legendado ES - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-fr.png",
+      "label": "Audio · French",
+      "match": "^Dublado FR - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-fr.png",
+      "label": "Subtitles · French",
+      "match": "^Legendado FR - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-de.png",
+      "label": "Audio · German",
+      "match": "^Dublado DE - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-de.png",
+      "label": "Subtitles · German",
+      "match": "^Legendado DE - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-it.png",
+      "label": "Audio · Italian",
+      "match": "^Dublado IT - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-it.png",
+      "label": "Subtitles · Italian",
+      "match": "^Legendado IT - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-ko.png",
+      "label": "Audio · Korean",
+      "match": "^Dublado KO - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-ko.png",
+      "label": "Subtitles · Korean",
+      "match": "^Legendado KO - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-hi.png",
+      "label": "Audio · Hindi",
+      "match": "^Dublado HI - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-hi.png",
+      "label": "Subtitles · Hindi",
+      "match": "^Legendado HI - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-bn.png",
+      "label": "Audio · Bengali",
+      "match": "^Dublado BN - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-bn.png",
+      "label": "Subtitles · Bengali",
+      "match": "^Legendado BN - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-pa.png",
+      "label": "Audio · Punjabi",
+      "match": "^Dublado PA - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-pa.png",
+      "label": "Subtitles · Punjabi",
+      "match": "^Legendado PA - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-mr.png",
+      "label": "Audio · Marathi",
+      "match": "^Dublado MR - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-mr.png",
+      "label": "Subtitles · Marathi",
+      "match": "^Legendado MR - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-gu.png",
+      "label": "Audio · Gujarati",
+      "match": "^Dublado GU - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-gu.png",
+      "label": "Subtitles · Gujarati",
+      "match": "^Legendado GU - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-ta.png",
+      "label": "Audio · Tamil",
+      "match": "^Dublado TA - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-ta.png",
+      "label": "Subtitles · Tamil",
+      "match": "^Legendado TA - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-te.png",
+      "label": "Audio · Telugu",
+      "match": "^Dublado TE - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-te.png",
+      "label": "Subtitles · Telugu",
+      "match": "^Legendado TE - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-kn.png",
+      "label": "Audio · Kannada",
+      "match": "^Dublado KN - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-kn.png",
+      "label": "Subtitles · Kannada",
+      "match": "^Legendado KN - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-ml.png",
+      "label": "Audio · Malayalam",
+      "match": "^Dublado ML - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-ml.png",
+      "label": "Subtitles · Malayalam",
+      "match": "^Legendado ML - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-th.png",
+      "label": "Audio · Thai",
+      "match": "^Dublado TH - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-th.png",
+      "label": "Subtitles · Thai",
+      "match": "^Legendado TH - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-vi.png",
+      "label": "Audio · Vietnamese",
+      "match": "^Dublado VI - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-vi.png",
+      "label": "Subtitles · Vietnamese",
+      "match": "^Legendado VI - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-id.png",
+      "label": "Audio · Indonesian",
+      "match": "^Dublado ID - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-id.png",
+      "label": "Subtitles · Indonesian",
+      "match": "^Legendado ID - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-tr.png",
+      "label": "Audio · Turkish",
+      "match": "^Dublado TR - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-tr.png",
+      "label": "Subtitles · Turkish",
+      "match": "^Legendado TR - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-he.png",
+      "label": "Audio · Hebrew",
+      "match": "^Dublado HE - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-he.png",
+      "label": "Subtitles · Hebrew",
+      "match": "^Legendado HE - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-fa.png",
+      "label": "Audio · Persian",
+      "match": "^Dublado FA - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-fa.png",
+      "label": "Subtitles · Persian",
+      "match": "^Legendado FA - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-uk.png",
+      "label": "Audio · Ukrainian",
+      "match": "^Dublado UK - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-uk.png",
+      "label": "Subtitles · Ukrainian",
+      "match": "^Legendado UK - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-el.png",
+      "label": "Audio · Greek",
+      "match": "^Dublado EL - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-el.png",
+      "label": "Subtitles · Greek",
+      "match": "^Legendado EL - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-lt.png",
+      "label": "Audio · Lithuanian",
+      "match": "^Dublado LT - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-lt.png",
+      "label": "Subtitles · Lithuanian",
+      "match": "^Legendado LT - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-lv.png",
+      "label": "Audio · Latvian",
+      "match": "^Dublado LV - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-lv.png",
+      "label": "Subtitles · Latvian",
+      "match": "^Legendado LV - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-et.png",
+      "label": "Audio · Estonian",
+      "match": "^Dublado ET - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-et.png",
+      "label": "Subtitles · Estonian",
+      "match": "^Legendado ET - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-pl.png",
+      "label": "Audio · Polish",
+      "match": "^Dublado PL - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-pl.png",
+      "label": "Subtitles · Polish",
+      "match": "^Legendado PL - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-cs.png",
+      "label": "Audio · Czech",
+      "match": "^Dublado CS - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-cs.png",
+      "label": "Subtitles · Czech",
+      "match": "^Legendado CS - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-sk.png",
+      "label": "Audio · Slovak",
+      "match": "^Dublado SK - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-sk.png",
+      "label": "Subtitles · Slovak",
+      "match": "^Legendado SK - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-hu.png",
+      "label": "Audio · Hungarian",
+      "match": "^Dublado HU - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-hu.png",
+      "label": "Subtitles · Hungarian",
+      "match": "^Legendado HU - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-ro.png",
+      "label": "Audio · Romanian",
+      "match": "^Dublado RO - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-ro.png",
+      "label": "Subtitles · Romanian",
+      "match": "^Legendado RO - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-bg.png",
+      "label": "Audio · Bulgarian",
+      "match": "^Dublado BG - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-bg.png",
+      "label": "Subtitles · Bulgarian",
+      "match": "^Legendado BG - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-sr.png",
+      "label": "Audio · Serbian",
+      "match": "^Dublado SR - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-sr.png",
+      "label": "Subtitles · Serbian",
+      "match": "^Legendado SR - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-hr.png",
+      "label": "Audio · Croatian",
+      "match": "^Dublado HR - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-hr.png",
+      "label": "Subtitles · Croatian",
+      "match": "^Legendado HR - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-sl.png",
+      "label": "Audio · Slovenian",
+      "match": "^Dublado SL - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-sl.png",
+      "label": "Subtitles · Slovenian",
+      "match": "^Legendado SL - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-nl.png",
+      "label": "Audio · Dutch",
+      "match": "^Dublado NL - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-nl.png",
+      "label": "Subtitles · Dutch",
+      "match": "^Legendado NL - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-da.png",
+      "label": "Audio · Danish",
+      "match": "^Dublado DA - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-da.png",
+      "label": "Subtitles · Danish",
+      "match": "^Legendado DA - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-fi.png",
+      "label": "Audio · Finnish",
+      "match": "^Dublado FI - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-fi.png",
+      "label": "Subtitles · Finnish",
+      "match": "^Legendado FI - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-sv.png",
+      "label": "Audio · Swedish",
+      "match": "^Dublado SV - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-sv.png",
+      "label": "Subtitles · Swedish",
+      "match": "^Legendado SV - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-no.png",
+      "label": "Audio · Norwegian",
+      "match": "^Dublado NO - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-no.png",
+      "label": "Subtitles · Norwegian",
+      "match": "^Legendado NO - (?:em|sem) cache$"
+    },
+    {
+      "color": "#E1FFEF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/audio-ms.png",
+      "label": "Audio · Malay",
+      "match": "^Dublado MS - (?:em|sem) cache$"
+    },
+    {
+      "color": "#EAF8FF",
+      "fields": [
+        "seMatched"
+      ],
+      "group": "aiostreams-selos-pt",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/languages/subs-ms.png",
+      "label": "Subtitles · Malay",
+      "match": "^Legendado MS - (?:em|sem) cache$"
+    },
+    {
+      "color": "#FFE8AB",
+      "fields": [
+        "resolution"
+      ],
+      "group": "res",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/uhd.png?v=5",
+      "label": "4K Ultra HD",
+      "match": "^(2160p|4k)$"
+    },
+    {
+      "color": "#F4F7FF",
+      "fields": [
+        "resolution"
+      ],
+      "group": "res",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/1440.svg?v=5",
+      "label": "1440",
+      "match": "^1440p$"
+    },
+    {
+      "color": "#F4F7FF",
+      "fields": [
+        "resolution"
+      ],
+      "group": "res",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/full-hd-sony.svg",
+      "label": "1080",
+      "match": "^1080p$"
+    },
+    {
+      "color": "#F4F7FF",
+      "fields": [
+        "resolution"
+      ],
+      "group": "res",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/720.svg?v=5",
+      "label": "720",
+      "match": "^720p$"
+    },
+    {
+      "color": "#F4F7FF",
+      "fields": [
+        "resolution"
+      ],
+      "group": "res",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/576.svg?v=5",
+      "label": "576",
+      "match": "^576p$"
+    },
+    {
+      "color": "#F4F7FF",
+      "fields": [
+        "resolution"
+      ],
+      "group": "res",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/480.svg?v=5",
+      "label": "480",
+      "match": "^480p$"
+    },
+    {
+      "color": "#FFE4C9",
+      "fields": [
+        "quality"
+      ],
+      "group": "src",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/remux.svg?v=5",
+      "label": "REMUX",
+      "match": "remux"
+    },
+    {
+      "color": "#FFE4C9",
+      "fields": [
+        "quality"
+      ],
+      "group": "src",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/bluray.png?v=5",
+      "label": "Blu-ray Disc",
+      "match": "^blu-?ray$"
+    },
+    {
+      "color": "#FFE4C9",
+      "fields": [
+        "quality"
+      ],
+      "group": "src",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/web-dl.svg?v=5",
+      "label": "WEB-DL",
+      "match": "^web-?dl$"
+    },
+    {
+      "color": "#FFE4C9",
+      "fields": [
+        "quality"
+      ],
+      "group": "src",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/webrip.svg?v=5",
+      "label": "WEBRIP",
+      "match": "^web-?rip$"
+    },
+    {
+      "color": "#FFE4C9",
+      "fields": [
+        "quality"
+      ],
+      "group": "src",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/hdtv.svg?v=5",
+      "label": "HDTV",
+      "match": "^HDTV$"
+    },
+    {
+      "color": "#FFE4C9",
+      "fields": [
+        "quality"
+      ],
+      "group": "src",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/dvdrip.svg?v=5",
+      "label": "DVDRIP",
+      "match": "^DVD-?Rip$"
+    },
+    {
+      "color": "#FFE4C9",
+      "fields": [
+        "quality"
+      ],
+      "group": "src",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/hdrip.svg?v=5",
+      "label": "HDRIP",
+      "match": "^(?:HC )?HD-?Rip$"
+    },
+    {
+      "color": "#FFFFFF",
+      "fields": [
+        "quality"
+      ],
+      "group": "src",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/cam.svg?v=5",
+      "label": "CAM",
+      "match": "^CAM$"
+    },
+    {
+      "color": "#FFFFFF",
+      "fields": [
+        "quality"
+      ],
+      "group": "src",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/ts.svg?v=5",
+      "label": "TS",
+      "match": "^TS$"
+    },
+    {
+      "color": "#FFFFFF",
+      "fields": [
+        "quality"
+      ],
+      "group": "src",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/tc.svg?v=5",
+      "label": "TC",
+      "match": "^TC$"
+    },
+    {
+      "color": "#FFFFFF",
+      "fields": [
+        "quality"
+      ],
+      "group": "src",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/scr.svg?v=5",
+      "label": "SCR",
+      "match": "^SCR$"
+    },
+    {
+      "color": "#FFE8AB",
+      "fields": [
+        "visualTags"
+      ],
+      "group": "hdr",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/vision.png?v=5",
+      "label": "Dolby Vision",
+      "match": "\\b(?:DV|DoVi|Dolby[ ._-]*Vision)\\b"
+    },
+    {
+      "color": "#FFE8AB",
+      "fields": [
+        "visualTags"
+      ],
+      "group": "hdr",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/hdr10plus-white.png?v=4",
+      "label": "HDR10+",
+      "match": "\\bHDR10\\+(?!\\w)|\\bHDR10[ ._-]*PLUS\\b|\\bHDR10P\\b"
+    },
+    {
+      "color": "#FFE8AB",
+      "fields": [
+        "visualTags"
+      ],
+      "group": "hdr",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/hdr10.svg?v=5",
+      "label": "HDR10",
+      "match": "\\bHDR[ ._-]?10\\b(?!\\+|[ ._-]*PLUS|P\\b)"
+    },
+    {
+      "color": "#FFE8AB",
+      "fields": [
+        "visualTags"
+      ],
+      "group": "hdr",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/hlg.svg?v=5",
+      "label": "HLG",
+      "match": "^HLG$"
+    },
+    {
+      "color": "#FFE8AB",
+      "fields": [
+        "visualTags"
+      ],
+      "group": "hdr",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/hdr.png?v=5",
+      "label": "HDR",
+      "match": "\\bHDR\\b(?![ ._-]?10\\b)"
+    },
+    {
+      "color": "#FFE8AB",
+      "fields": [
+        "visualTags"
+      ],
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/sdr.svg?v=5",
+      "label": "SDR",
+      "match": "^SDR$"
+    },
+    {
+      "color": "#FFE8AB",
+      "fields": [
+        "visualTags"
+      ],
+      "group": "hdr",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/10bit.svg?v=5",
+      "label": "10BIT",
+      "match": "^10bit$"
+    },
+    {
+      "color": "#FFFFFF",
+      "fields": [
+        "filename"
+      ],
+      "group": "ai",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/ai.svg?v=5",
+      "label": "AI",
+      "match": "(?:^|[^a-z0-9])ai[ ._-]?(?:enhanc(?:e|ed|ement|ing)|upscal(?:e|ed|ing)|uprez(?:zed)?|remaster(?:ed|ing)?|re[ ._-]?grad(?:e|ed|ing))(?![a-z0-9])"
+    },
+    {
+      "color": "#FFFFFF",
+      "fields": [
+        "visualTags"
+      ],
+      "group": "ai",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/upscaled.svg?v=5",
+      "label": "UPSCALED",
+      "match": "^Upscaled$"
+    },
+    {
+      "color": "#FFE8AB",
+      "fields": [
+        "visualTags",
+        "editions",
+        "filename"
+      ],
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/imax.png?v=5",
+      "label": "IMAX",
+      "match": "\\bimax\\b"
+    },
+    {
+      "color": "#EEE9FA",
+      "fields": [
+        "filename"
+      ],
+      "group": "ed",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/final-cut.svg?v=5",
+      "label": "FINAL CUT",
+      "match": "^(?!(The[ ._-])?Final[ ._-]Cut[ ._-](19|20)\\d\\d).*\\bfinal[ ._-]?cut\\b"
+    },
+    {
+      "color": "#EEE9FA",
+      "fields": [
+        "editions",
+        "filename"
+      ],
+      "group": "ed",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/dir-cut.svg?v=5",
+      "label": "DIR CUT",
+      "match": "^Director's Cut$|\\bdirector'?s?[ ._-]?cut\\b"
+    },
+    {
+      "color": "#EEE9FA",
+      "fields": [
+        "filename"
+      ],
+      "group": "ed",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/redux.svg?v=5",
+      "label": "REDUX",
+      "match": "\\bredux\\b"
+    },
+    {
+      "color": "#EEE9FA",
+      "fields": [
+        "filename"
+      ],
+      "group": "ed",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/rogue-cut.svg?v=5",
+      "label": "ROGUE CUT",
+      "match": "\\brogue[ ._-]?cut\\b"
+    },
+    {
+      "color": "#EEE9FA",
+      "fields": [
+        "editions",
+        "filename"
+      ],
+      "group": "ed",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/ultimate.svg?v=5",
+      "label": "ULTIMATE",
+      "match": "^Ultimate Edition$|\\bultimate[ ._-]?(cut|edition)\\b"
+    },
+    {
+      "color": "#EEE9FA",
+      "fields": [
+        "editions",
+        "filename"
+      ],
+      "group": "ed",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/extended.svg?v=5",
+      "label": "EXTENDED",
+      "match": "^Extended(?: Edition)?$|\\bextended[ ._-]?(?:cut|edition|version)\\b|(?:^|[._-])extended(?=[._-]|$)(?!.*[^a-z0-9](?:(?:19|20)\\d\\d(?![a-z0-9])|S\\d{1,2}[ ._-]?E\\d))|version[ ._-]?longue"
+    },
+    {
+      "color": "#EEE9FA",
+      "fields": [
+        "filename"
+      ],
+      "group": "ed",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/roadshow.svg?v=5",
+      "label": "ROADSHOW",
+      "match": "\\broadshow\\b"
+    },
+    {
+      "color": "#EEE9FA",
+      "fields": [
+        "filename"
+      ],
+      "group": "ed",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/unrated.svg?v=5",
+      "label": "UNRATED",
+      "match": "^.*\\bunrated\\b(?:[ ._-]?(?:cut|edition|version)\\b|(?!.*[^a-z0-9](?:(?:19|20)\\d\\d(?![a-z0-9])|S\\d{1,2}[ ._-]?E\\d)))"
+    },
+    {
+      "color": "#EEE9FA",
+      "fields": [
+        "editions",
+        "filename"
+      ],
+      "group": "ed",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/uncut.svg?v=5",
+      "label": "UNCUT",
+      "match": "^Uncut$|version[ ._-]?integrale"
+    },
+    {
+      "color": "#EEE9FA",
+      "fields": [
+        "filename"
+      ],
+      "group": "ed",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/uncensored.svg?v=5",
+      "label": "UNCENSORED",
+      "match": "^.*\\buncensored\\b(?:[ ._-]?(?:cut|edition|version)\\b|(?!.*[^a-z0-9](?:(?:19|20)\\d\\d(?![a-z0-9])|S\\d{1,2}[ ._-]?E\\d)))"
+    },
+    {
+      "color": "#EEE9FA",
+      "fields": [
+        "filename"
+      ],
+      "group": "ed",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/definitive.svg?v=5",
+      "label": "DEFINITIVE",
+      "match": "\\bdefinitive[ ._-]?(cut|edition)\\b"
+    },
+    {
+      "color": "#EEE9FA",
+      "fields": [
+        "filename"
+      ],
+      "group": "ed",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/special-ed.svg?v=5",
+      "label": "SPECIAL ED",
+      "match": "\\bspecial[ ._-]?edition\\b"
+    },
+    {
+      "color": "#EEE9FA",
+      "fields": [
+        "filename"
+      ],
+      "group": "ed",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/intl-cut.svg?v=5",
+      "label": "INTL CUT",
+      "match": "\\binternational[ ._-]?(cut|version)\\b"
+    },
+    {
+      "color": "#EEE9FA",
+      "fields": [
+        "filename"
+      ],
+      "group": "ed",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/alt-cut.svg?v=5",
+      "label": "ALT CUT",
+      "match": "\\balternat(e|ive)[ ._-]?(cut|version)\\b"
+    },
+    {
+      "color": "#EEE9FA",
+      "fields": [
+        "filename"
+      ],
+      "group": "ed",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/assembly.svg?v=5",
+      "label": "ASSEMBLY",
+      "match": "\\bassembly[ ._-]?cut\\b"
+    },
+    {
+      "color": "#EEE9FA",
+      "fields": [
+        "filename"
+      ],
+      "group": "ed",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/producer-cut.svg?v=5",
+      "label": "PRODUCER CUT",
+      "match": "\\bproducers?'?[ ._-]?cut\\b"
+    },
+    {
+      "color": "#EEE9FA",
+      "fields": [
+        "filename"
+      ],
+      "group": "ed",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/workprint.svg?v=5",
+      "label": "WORKPRINT",
+      "match": "\\bworkprint\\b"
+    },
+    {
+      "color": "#EEE9FA",
+      "fields": [
+        "filename"
+      ],
+      "group": "ed",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/tv-cut.svg?v=5",
+      "label": "TV CUT",
+      "match": "\\b(tv|television)[ ._-]?(cut|version)\\b"
+    },
+    {
+      "color": "#EEE9FA",
+      "fields": [
+        "filename"
+      ],
+      "group": "ed",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/b-and-w.svg?v=5",
+      "label": "B&W",
+      "match": "black[ ._-]?(and|&)[ ._-]?(chrome|white)|\\bnoir[ ._-]?(edition|version)\\b"
+    },
+    {
+      "color": "#EEE9FA",
+      "fields": [
+        "filename"
+      ],
+      "group": "ed",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/despecialized.svg?v=5",
+      "label": "DESPECIALIZED",
+      "match": "\\bdespeciali[sz]ed\\b"
+    },
+    {
+      "color": "#EEE9FA",
+      "fields": [
+        "editions"
+      ],
+      "group": "ed",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/anniversary.svg?v=5",
+      "label": "ANNIVERSARY",
+      "match": "^Anniversary Edition$"
+    },
+    {
+      "color": "#EEE9FA",
+      "fields": [
+        "editions"
+      ],
+      "group": "ed",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/collector.svg?v=5",
+      "label": "COLLECTOR",
+      "match": "^Collector's Edition$"
+    },
+    {
+      "color": "#EEE9FA",
+      "fields": [
+        "editions"
+      ],
+      "group": "ed",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/diamond.svg?v=5",
+      "label": "DIAMOND",
+      "match": "^Diamond Edition$"
+    },
+    {
+      "color": "#EEE9FA",
+      "fields": [
+        "filename"
+      ],
+      "group": "ed",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/platinum.svg?v=5",
+      "label": "PLATINUM",
+      "match": "\\bplatinum[ ._-]?edition\\b"
+    },
+    {
+      "color": "#EEE9FA",
+      "fields": [
+        "editions"
+      ],
+      "group": "ed",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/theatrical.svg?v=5",
+      "label": "THEATRICAL",
+      "match": "^Theatrical$"
+    },
+    {
+      "color": "#EEE9FA",
+      "fields": [
+        "editions",
+        "filename"
+      ],
+      "group": "rem",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/remastered.svg?v=5",
+      "label": "REMASTERED",
+      "match": "\\bremaster(?:ed)?\\b|^.*\\brestor(?:ed|ation)\\b(?!.*[^a-z0-9](?:(?:19|20)\\d\\d(?![a-z0-9])|S\\d{1,2}[ ._-]?E\\d))"
+    },
+    {
+      "color": "#FFE8AB",
+      "fields": [
+        "editions",
+        "filename",
+        "folderName"
+      ],
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/criterion-wordmark.png?v=5",
+      "label": "The Criterion Collection",
+      "match": "^Criterion Collection$|\\bcriterion[ ._-]?(?:collection|edition)\\b|\\bcriterion\\b(?!.*[^a-z0-9](?:(?:19|20)\\d\\d(?![a-z0-9])|S\\d{1,2}[ ._-]?E\\d))"
+    },
+    {
+      "color": "#EEE9FA",
+      "fields": [
+        "filename",
+        "folderName"
+      ],
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/open-matte.svg?v=5",
+      "label": "OPEN MATTE",
+      "match": "open[ ._-]?matte"
+    },
+    {
+      "color": "#EEE9FA",
+      "fields": [
+        "filename"
+      ],
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/proper.svg?v=5",
+      "label": "PROPER",
+      "match": "\\b(?:repack|rerip)\\d?\\b|\\bproper\\d?\\b(?!.*[^a-z0-9](?:(?:19|20)\\d\\d(?![a-z0-9])|S\\d{1,2}[ ._-]?E\\d))"
+    },
+    {
+      "color": "#EEE9FA",
+      "fields": [
+        "filename",
+        "folderName"
+      ],
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/pack.svg?v=5",
+      "label": "PACK",
+      "match": "\\bS\\d{1,2}\\b(?![ ._-]*(?:E|EP|Episode)[ ._-]?\\d|[ ._]+-[ ._]+\\d{1,3}\\b)|\\bcomplete[ ._-]+(?:series|seasons?|collection|saga|trilogy)\\b|\\b(?:series|seasons?|collection|saga|trilogy)[ ._-]+complete\\b|^.*\\bcomplete\\b(?![ ._-]*(?:(?:4k|2160p|uhd|pal|ntsc)[ ._-]*)*(?:blu[ ._-]?ray|bd(?:25|50|66|100)?|dvd[r59]?)(?![a-z0-9]))(?!.*[^a-z0-9](?:(?:19|20)\\d\\d(?![a-z0-9])|S\\d{1,2}[ ._-]*(?:EP?|Episode)[ ._-]?\\d))|^.*\\bintegrale?\\b(?!.*[^a-z0-9](?:(?:19|20)\\d\\d(?![a-z0-9])|S\\d{1,2}[ ._-]*(?:EP?|Episode)[ ._-]?\\d))"
+    },
+    {
+      "color": "#DFFAF4",
+      "fields": [
+        "rseMatched"
+      ],
+      "group": "audio",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/atmos.png?v=5",
+      "label": "Dolby Atmos",
+      "match": "^(?:Faixa (?:EN|JA|ZH|RU|AR|PT|ES|FR|DE|IT|KO|HI|BN|PA|MR|GU|TA|TE|KN|ML|TH|VI|ID|TR|HE|FA|UK|EL|LT|LV|ET|PL|CS|SK|HU|RO|BG|SR|HR|SL|NL|DA|FI|SV|NO|MS) Atmos|Áudio geral Atmos)$"
+    },
+    {
+      "color": "#DFFAF4",
+      "fields": [
+        "rseMatched"
+      ],
+      "group": "audio",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/dtsx.png?v=5",
+      "label": "DTS:X",
+      "match": "^(?:Faixa (?:EN|JA|ZH|RU|AR|PT|ES|FR|DE|IT|KO|HI|BN|PA|MR|GU|TA|TE|KN|ML|TH|VI|ID|TR|HE|FA|UK|EL|LT|LV|ET|PL|CS|SK|HU|RO|BG|SR|HR|SL|NL|DA|FI|SV|NO|MS) DTS:X|Áudio geral DTS:X)$"
+    },
+    {
+      "color": "#DFFAF4",
+      "fields": [
+        "rseMatched"
+      ],
+      "group": "audio",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/truehd.png?v=5",
+      "label": "Dolby TrueHD",
+      "match": "^(?:Faixa (?:EN|JA|ZH|RU|AR|PT|ES|FR|DE|IT|KO|HI|BN|PA|MR|GU|TA|TE|KN|ML|TH|VI|ID|TR|HE|FA|UK|EL|LT|LV|ET|PL|CS|SK|HU|RO|BG|SR|HR|SL|NL|DA|FI|SV|NO|MS) TrueHD|Áudio geral TrueHD)$"
+    },
+    {
+      "color": "#DFFAF4",
+      "fields": [
+        "rseMatched"
+      ],
+      "group": "audio",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/dtshd.png?v=5",
+      "label": "DTS-HD Master Audio",
+      "match": "^(?:Faixa (?:EN|JA|ZH|RU|AR|PT|ES|FR|DE|IT|KO|HI|BN|PA|MR|GU|TA|TE|KN|ML|TH|VI|ID|TR|HE|FA|UK|EL|LT|LV|ET|PL|CS|SK|HU|RO|BG|SR|HR|SL|NL|DA|FI|SV|NO|MS) DTS-HD MA|Áudio geral DTS-HD MA)$"
+    },
+    {
+      "color": "#DFFAF4",
+      "fields": [
+        "rseMatched"
+      ],
+      "group": "audio",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/ddplus.png?v=5",
+      "label": "Dolby Digital Plus",
+      "match": "^(?:Faixa (?:EN|JA|ZH|RU|AR|PT|ES|FR|DE|IT|KO|HI|BN|PA|MR|GU|TA|TE|KN|ML|TH|VI|ID|TR|HE|FA|UK|EL|LT|LV|ET|PL|CS|SK|HU|RO|BG|SR|HR|SL|NL|DA|FI|SV|NO|MS) DD\\+|Áudio geral DD\\+)$"
+    },
+    {
+      "color": "#DFFAF4",
+      "fields": [
+        "rseMatched"
+      ],
+      "group": "ch",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/7-1.svg?v=5",
+      "label": "7.1",
+      "match": "^(?:Canais (?:EN|JA|ZH|RU|AR|PT|ES|FR|DE|IT|KO|HI|BN|PA|MR|GU|TA|TE|KN|ML|TH|VI|ID|TR|HE|FA|UK|EL|LT|LV|ET|PL|CS|SK|HU|RO|BG|SR|HR|SL|NL|DA|FI|SV|NO|MS) 7\\.1|Canais gerais 7\\.1)$"
+    },
+    {
+      "color": "#DFFAF4",
+      "fields": [
+        "rseMatched"
+      ],
+      "group": "ch",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/5-1.svg?v=5",
+      "label": "5.1",
+      "match": "^(?:Canais (?:EN|JA|ZH|RU|AR|PT|ES|FR|DE|IT|KO|HI|BN|PA|MR|GU|TA|TE|KN|ML|TH|VI|ID|TR|HE|FA|UK|EL|LT|LV|ET|PL|CS|SK|HU|RO|BG|SR|HR|SL|NL|DA|FI|SV|NO|MS) 5\\.1|Canais gerais 5\\.1)$"
+    },
+    {
+      "color": "#E9F2FF",
+      "fields": [
+        "encode"
+      ],
+      "group": "enc",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/hevc.svg?v=5",
+      "label": "HEVC",
+      "match": "^(HEVC|H\\.?265|x265)$"
+    },
+    {
+      "color": "#E9F2FF",
+      "fields": [
+        "encode"
+      ],
+      "group": "enc",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/av1.png?v=4",
+      "label": "AV1",
+      "match": "^AV1$"
+    },
+    {
+      "color": "#E9F2FF",
+      "fields": [
+        "encode"
+      ],
+      "group": "enc",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/avc.svg?v=5",
+      "label": "H.264",
+      "match": "^(AVC|H\\.?264|x264)$"
+    },
+    {
+      "color": "#E9F2FF",
+      "fields": [
+        "encode"
+      ],
+      "group": "enc",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/vp9.svg?v=5",
+      "label": "VP9",
+      "match": "^VP9$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/fenixflix.png",
+      "label": "FenixFlix",
+      "match": "^Fenix[ -]?Flix$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/telegram.svg",
+      "label": "Telegram",
+      "match": "^Telegram(?:[ _-]?V[ií]deos?)?$"
+    },
+    {
+      "fields": [
+        "addon",
+        "indexer"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/crawler.png",
+      "label": "Crawler",
+      "match": "^(?:Usenet[ -]?)?Crawler$"
+    },
+    {
+      "fields": [
+        "addon",
+        "indexer"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/althub.png",
+      "label": "altHUB",
+      "match": "^altHUB$"
+    },
+    {
+      "fields": [
+        "addon",
+        "indexer"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/nzbgeek.png",
+      "label": "NZBgeek",
+      "match": "^NZB[ _-]?geek$"
+    },
+    {
+      "fields": [
+        "addon",
+        "indexer"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/nzbfinder.png",
+      "label": "NZBFinder",
+      "match": "^NZB[ _-]?Finder$"
+    },
+    {
+      "fields": [
+        "addon",
+        "indexer"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/ninjacentral.png",
+      "label": "NinjaCentral",
+      "match": "^Ninja[ _-]?Central$"
+    },
+    {
+      "fields": [
+        "addon",
+        "indexer"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/nzbnest.svg",
+      "label": "NzbNest",
+      "match": "^NzbNest$"
+    },
+    {
+      "fields": [
+        "addon",
+        "indexer"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/amenzb.png",
+      "label": "AmeNZB",
+      "match": "^AmeNZB$"
+    },
+    {
+      "fields": [
+        "addon",
+        "indexer"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/drunkenslug.png",
+      "label": "DrunkenSlug",
+      "match": "^DrunkenSlug$"
+    },
+    {
+      "fields": [
+        "indexer"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/drunkenslug.png",
+      "label": "DrunkenSlug",
+      "match": "^DS$"
+    },
+    {
+      "fields": [
+        "addon",
+        "indexer"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/tabularasa.svg",
+      "label": "TabulaRasa",
+      "match": "^Tabula[ -]?Rasa$"
+    },
+    {
+      "fields": [
+        "addon",
+        "indexer"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/amigosshare.png?v=107",
+      "label": "AmigosShare",
+      "match": "^Amigos[ -]?Share(?:[ -]?Club)?$"
+    },
+    {
+      "fields": [
+        "addon",
+        "indexer"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/animez.svg",
+      "label": "AnimeZ",
+      "match": "^AnimeZ$"
+    },
+    {
+      "fields": [
+        "addon",
+        "indexer"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/turktorrent.png",
+      "label": "TurkTorrent",
+      "match": "^TurkTorrent$"
+    },
+    {
+      "fields": [
+        "addon",
+        "indexer"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/malayabits.png",
+      "label": "Malayabits",
+      "match": "^Malayabits$"
+    },
+    {
+      "fields": [
+        "addon",
+        "indexer"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/darkpeers.png",
+      "label": "Darkpeers",
+      "match": "^Dark[ -]?Peers$"
+    },
+    {
+      "fields": [
+        "addon",
+        "indexer"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/oldtoons.svg",
+      "label": "Oldtoons",
+      "match": "^Old[ -]?Toons(?:[ -]?World)?$"
+    },
+    {
+      "fields": [
+        "addon",
+        "indexer"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/exoticaz.png",
+      "label": "ExoticaZ",
+      "match": "^ExoticaZ$"
+    },
+    {
+      "fields": [
+        "addon",
+        "indexer"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/52pt.png",
+      "label": "52PT",
+      "match": "^52PT$"
+    },
+    {
+      "fields": [
+        "addon",
+        "indexer"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/curupira.png",
+      "label": "Curupira",
+      "match": "^Curupira(?: Share)?$"
+    },
+    {
+      "fields": [
+        "addon",
+        "indexer"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/capybarabr.png",
+      "label": "CapybaraBR",
+      "match": "^Capybara[ -]?BR$"
+    },
+    {
+      "fields": [
+        "addon",
+        "indexer"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/samaritano.png",
+      "label": "Samaritano",
+      "match": "^Samaritano$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/easynews-search.png",
+      "label": "Easynews Search",
+      "match": "^Easynews[ -]?Search$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/stremthru-torz.png",
+      "label": "StremThru Torz",
+      "match": "^(?:STorz|StremThru[ -]?Torz)$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/torrentio.png",
+      "label": "Torrentio",
+      "match": "^Torrentio$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/comet.png",
+      "label": "Comet",
+      "match": "^Comet$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/meteor.png",
+      "label": "Meteor",
+      "match": "^Meteor$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/penguplay.png",
+      "label": "PenguPlay",
+      "match": "^PenguPlay$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/mediafusion.png",
+      "label": "MediaFusion",
+      "match": "^MediaFusion$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/zilean.png",
+      "label": "Zilean",
+      "match": "^Zilean$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/knaben.png",
+      "label": "Knaben",
+      "match": "^Knaben$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/eztv.png",
+      "label": "EZTV",
+      "match": "^EZTV$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/therarbg.png",
+      "label": "TheRARBG",
+      "match": "^TheRARBG$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/the-pirate-bay.png",
+      "label": "The Pirate Bay",
+      "match": "^The[ -]?Pirate[ -]?Bay$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/tsukihime.svg",
+      "label": "TsukiHime",
+      "match": "^TsukiHime$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/bitmagnet.png",
+      "label": "Bitmagnet",
+      "match": "^Bitmagnet$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/seadex.png",
+      "label": "SeaDex",
+      "match": "^SeaDex$"
+    },
+    {
+      "fields": [
+        "addon",
+        "indexer"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/anime-tosho.png",
+      "label": "Anime Tosho",
+      "match": "^Anime[ -]?Tosho(?:[ -]?(?:\\(?(?:Archived|New)\\)?))?$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/nekobt.png",
+      "label": "nekoBT",
+      "match": "^nekoBT$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/prowlarr.png",
+      "label": "Prowlarr",
+      "match": "^Prowlarr$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/jackett.png",
+      "label": "Jackett",
+      "match": "^Jackett$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/nzbhydra.png",
+      "label": "NZBHydra",
+      "match": "^NZBHydra2?$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/jackett.png",
+      "label": "Jackettio",
+      "match": "^Jackettio$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/stremio-gdrive.png",
+      "label": "Stremio GDrive",
+      "match": "^Stremio[ -]?GDrive$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/orion.png",
+      "label": "Orion",
+      "match": "^Orion$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/torrentsdb.svg",
+      "label": "TorrentsDB",
+      "match": "^Torrents[ -]?DB$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/fkstream.png",
+      "label": "FKStream",
+      "match": "^FKStream$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/debridio-scraper.png",
+      "label": "Debridio Scraper",
+      "match": "^Debridio(?: Scraper)?$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/easynews.png",
+      "label": "Addon Easynews",
+      "match": "^Easynews(?:\\+{1,2}|Plus(?:Plus)?)?$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/usenet-streamer.png",
+      "label": "Usenet Streamer",
+      "match": "^Usenet[ -]?Streamer$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/streamnzb.png",
+      "label": "StreamNZB",
+      "match": "^StreamNZB$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/davex.png",
+      "label": "davex",
+      "match": "^davex$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/dmm-cast.png",
+      "label": "DMM Cast",
+      "match": "^DMM[ -]?Cast$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/hdhub.png",
+      "label": "HdHub",
+      "match": "^HdHub$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/flix-streams.png",
+      "label": "Flix-Streams",
+      "match": "^Flix\\-Streams$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/brazuca-torrents.png",
+      "label": "Brazuca Torrents",
+      "match": "^Brazuca[ -]?Torrents$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/yastream.png",
+      "label": "yastream",
+      "match": "^yastream$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/usa-tv-next.png",
+      "label": "USA TV Next",
+      "match": "^USA[ -]?TV[ -]?Next$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/doctor-who-universe.png",
+      "label": "Doctor Who Universe",
+      "match": "^Doctor[ -]?Who[ -]?Universe$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/stremthru-torz.png",
+      "label": "StremThru Store",
+      "match": "^StremThru[ -]?Store$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/sootio.svg",
+      "label": "Sootio",
+      "match": "^Sootio$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/peerflix.png",
+      "label": "Peerflix",
+      "match": "^Peerflix$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/scrapist.png",
+      "label": "Scrapist",
+      "match": "^Scrapist$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/library.svg",
+      "label": "Library",
+      "match": "^Library$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/xtream.svg",
+      "label": "Xtream",
+      "match": "^Xtream$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/webstreamr.svg",
+      "label": "WebStreamr",
+      "match": "^WebStreamr$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/torrentgalaxy.svg",
+      "label": "TorrentGalaxy",
+      "match": "^Torrent[ -]?Galaxy$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/newznab.png",
+      "label": "Newznab",
+      "match": "^Newznab$"
+    },
+    {
+      "fields": [
+        "addon"
+      ],
+      "group": "aiostreams-selos-addon",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/addons/torznab.svg",
+      "label": "Torznab",
+      "match": "^Torznab$"
+    },
+    {
+      "color": "#F0F4F9",
+      "fields": [
+        "service"
+      ],
+      "group": "aiostreams-selos-services",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/qbittorrent.png",
+      "label": "qBittorrent",
+      "match": "^qbittorrent$"
+    },
+    {
+      "color": "#F0F4F9",
+      "fields": [
+        "rseMatched"
+      ],
+      "group": "aiostreams-selos-services",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/realdebrid.png?v=4",
+      "label": "Real-Debrid",
+      "match": "^Ready RD$"
+    },
+    {
+      "color": "#F0F4F9",
+      "fields": [
+        "rseMatched"
+      ],
+      "group": "aiostreams-selos-services",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/torbox.png?v=4",
+      "label": "TorBox",
+      "match": "^Ready TB$"
+    },
+    {
+      "color": "#F0F4F9",
+      "fields": [
+        "rseMatched"
+      ],
+      "group": "aiostreams-selos-services",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/alldebrid.png?v=4",
+      "label": "AllDebrid",
+      "match": "^Ready AD$"
+    },
+    {
+      "color": "#F0F4F9",
+      "fields": [
+        "rseMatched"
+      ],
+      "group": "aiostreams-selos-services",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/easynews.png?v=4",
+      "label": "Easynews",
+      "match": "^Ready EN$"
+    },
+    {
+      "color": "#F0F4F9",
+      "fields": [
+        "rseMatched"
+      ],
+      "group": "aiostreams-selos-services",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/premiumize.png?v=4",
+      "label": "Premiumize",
+      "match": "^Ready PM$"
+    },
+    {
+      "color": "#F0F4F9",
+      "fields": [
+        "rseMatched"
+      ],
+      "group": "aiostreams-selos-services",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/debridlink.png?v=4",
+      "label": "Debrid-Link",
+      "match": "^Ready DL$"
+    },
+    {
+      "color": "#F0F4F9",
+      "fields": [
+        "rseMatched"
+      ],
+      "group": "aiostreams-selos-services",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/stremio-nntp.png?v=5",
+      "label": "NNTP",
+      "match": "^SNNTP$"
+    },
+    {
+      "color": "#F0F4F9",
+      "fields": [
+        "rseMatched"
+      ],
+      "group": "aiostreams-selos-services",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/nzbdav.png?v=4",
+      "label": "NzbDAV",
+      "match": "^NZD$"
+    },
+    {
+      "color": "#F0F4F9",
+      "fields": [
+        "rseMatched"
+      ],
+      "group": "aiostreams-selos-services",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/altmount.png?v=4",
+      "label": "AltMount",
+      "match": "^ALT$"
+    },
+    {
+      "color": "#F0F4F9",
+      "fields": [
+        "rseMatched"
+      ],
+      "group": "aiostreams-selos-services",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/offcloud.png?v=4",
+      "label": "Offcloud",
+      "match": "^Ready OC$"
+    },
+    {
+      "color": "#F0F4F9",
+      "fields": [
+        "rseMatched"
+      ],
+      "group": "aiostreams-selos-services",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/putio.png?v=4",
+      "label": "put.io",
+      "match": "^Ready PUT$"
+    },
+    {
+      "color": "#F0F4F9",
+      "fields": [
+        "rseMatched"
+      ],
+      "group": "aiostreams-selos-services",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/easydebrid.png?v=4",
+      "label": "EasyDebrid",
+      "match": "^Ready ED$"
+    },
+    {
+      "color": "#F0F4F9",
+      "fields": [
+        "rseMatched"
+      ],
+      "group": "aiostreams-selos-services",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/debrider.png?v=4",
+      "label": "Debrider",
+      "match": "^Ready DBR$"
+    },
+    {
+      "color": "#F0F4F9",
+      "fields": [
+        "rseMatched"
+      ],
+      "group": "aiostreams-selos-services",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/pikpak.png?v=4",
+      "label": "PikPak",
+      "match": "^Ready PK$"
+    },
+    {
+      "color": "#F0F4F9",
+      "fields": [
+        "rseMatched"
+      ],
+      "group": "aiostreams-selos-services",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/seedr.png?v=4",
+      "label": "Seedr",
+      "match": "^Ready SEEDR$"
+    },
+    {
+      "color": "#F0F4F9",
+      "fields": [
+        "rseMatched"
+      ],
+      "group": "aiostreams-selos-services",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/stremthru-newz.png?v=4",
+      "label": "StremThru Newz",
+      "match": "^STNEWZ$"
+    },
+    {
+      "color": "#F0F4F9",
+      "fields": [
+        "rseMatched"
+      ],
+      "group": "aiostreams-selos-services",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/aiostreams.png?v=4",
+      "label": "AIOStreams",
+      "match": "^AIO$"
+    },
+    {
+      "color": "#F0F4F9",
+      "fields": [
+        "rseMatched"
+      ],
+      "group": "aiostreams-selos-services",
+      "image": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/torrin.png?v=4",
+      "label": "Torrin",
+      "match": "^Ready TORRIN$"
+    }
+  ]
+}

@@ -62,4 +62,9 @@ Substituindo os conjuntos equivalentes, nesta ordem:
 5. Opcional, só para formatter sem marcador de áudio no name:
    `Formatador/Prokyo/name-selo.txt` no fim do campo name. Com o
    formatter original do Prokyo (`🔊 PT ·`) ou o deste backup
-   (`♪ PT`/`🇧🇷`), não precisa.
+   (`♪ PT`/`🇧🇷`), não precisa. Com o formatter **reduzido** do
+   Prokyo (description sem marcador), cole
+   `Formatador/Prokyo/description-reduzido-selo.txt` na description
+   para o selo do Nuvio; os badges do AIOStreams da versão modificada
+   em `Selos/Prokyo/badges.json` leem `seMatched`/`rseMatched` e
+   acendem sem trecho nenhum (ver `Selos/Prokyo/README.md`).
