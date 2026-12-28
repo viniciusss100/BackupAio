@@ -422,14 +422,23 @@ for (const { expr, where } of expressions) {
     if (!audioNome?.expression.includes(`'${kw}'`))
       fail("Prokyo", `Audio PT pelo nome sem keyword '${kw}' (regra Ben/BTM/anime)`);
   // Selo dublado com formatter Prokyo: o selo é regex sobre texto e não
-  // enxerga rseMatched/faixas; o trecho de formatter emite 🇧🇷 pelas
-  // categorias de áudio PT (print GoT 2026-12-28: Remux LOC/RMX com
-  // áudio PT confirmado pelo probe, filename sem DUAL, sem selo).
+  // enxerga rseMatched/faixas; o trecho de formatter emite 🔊 PT pelos
+  // tiers Preferred (adaptado e original com cache) e pelas categorias
+  // ranked de áudio PT (print GoT 2026-12-28: Remux LOC/RMX com áudio
+  // PT confirmado pelo probe, filename sem DUAL, sem selo; no reduzido
+  // a tag de áudio não aparecia porque a description não traz marcador
+  // e o pattern Fusion não lia evidência do filename).
   const trecho = readFileSync(join(root, "Formatador/Prokyo/name-selo.txt"), "utf8");
   for (const cat of ["Audio PT confirmado", "Audio PT indicado",
                      "Legenda PT confirmada", "Legenda PT indicada"])
     if (!trecho.includes(`'${cat}'`) || !names.has(cat))
       fail("Prokyo", `trecho de formatter sem categoria válida '${cat}'`);
+  for (const tier of ["Dublado PT", "Dublado PT - em cache", "Dublado PT - sem cache",
+                      "Legendado PT", "Legendado PT - em cache", "Legendado PT - sem cache"])
+    if (!trecho.includes(`'${tier}'`))
+      fail("Prokyo", `trecho de formatter sem tier Preferred '${tier}'`);
+  if (!trecho.includes("🔊 PT") || !trecho.includes("SUB PT"))
+    fail("Prokyo", "trecho de formatter sem marcador 🔊 PT/SUB PT");
   const selo = JSON.parse(readFileSync(join(root, "Selos/selo_dublado.json"), "utf8"))
     .filters.find((f) => f.id === "lang-pt");
   const seloRe = new RegExp(selo.pattern.replace(/^\(\?i\)/, ""), "i");
@@ -442,11 +451,24 @@ for (const { expr, where } of expressions) {
   for (const [nome, texto, esperado] of casosSelo)
     if (seloRe.test(texto) !== esperado)
       fail("Prokyo", `selo dublado caso '${nome}': esperado ${esperado}`);
-  // Formatter reduzido: mesmo trecho, colado na description.
+  // Formatter reduzido: mesmo trecho, colado na description; e os
+  // arquivos completos prontos para colar nos campos name/description
+  // (sem emenda manual): name é só o trecho, description é o trecho
+  // seguido da description reduzida com tamanho/bitrate/probe/filename.
   const trechoReduzido = readFileSync(
     join(root, "Formatador/Prokyo/description-reduzido-selo.txt"), "utf8");
   if (trechoReduzido !== trecho)
     fail("Prokyo", "trecho do formatter reduzido diverge do name-selo.txt");
+  const reduzidoName = readFileSync(
+    join(root, "Formatador/Prokyo/reduzido-name.txt"), "utf8");
+  if (reduzidoName !== trecho)
+    fail("Prokyo", "reduzido-name.txt diverge do trecho de selo");
+  const reduzidoDescription = readFileSync(
+    join(root, "Formatador/Prokyo/reduzido-description.txt"), "utf8");
+  if (!reduzidoDescription.startsWith(trecho.trim()) ||
+      !reduzidoDescription.includes("{stream.size::bytes}") ||
+      !reduzidoDescription.includes("{stream.filename}"))
+    fail("Prokyo", "reduzido-description.txt sem trecho inicial ou sem description reduzida");
   // Badges Prokyo modificados (Selos/Prokyo/badges.json): os badges de
   // português leem seMatched/rseMatched/name/description e precisam
   // acender com tier adaptado, categoria ranked (Ben/BTM/anime entram
@@ -491,8 +513,18 @@ for (const { expr, where } of expressions) {
   const casosFusion = [
     [fusionPt, "🔊 PT · 4K · BluRay REMUX Torz → TorBox", true],
     [fusionPt, "♪ PT · 4K", true], [fusionPt, "🇧🇷 34.25 GB · LOC", true],
+    // Reduzido do print GoT: description sem marcador, tag pelo filename.
+    [fusionPt, "14.82 GB · 32 Mbps · ST · 93950 PTS Game.of.Thrones.S01E01.2160p.UHD.BluRay.TrueHD.7.1.Atmos.DV.HDR.x265-j3rico.DUAL-FRNcR.mkv", true],
+    [fusionPt, "4.47 GB · 9.6 Mbps · ST · 52400 PTS Game of Thrones - S01-E01 - Winter Is Coming - Dual Audio - BR-RMZ 1080p x264 AAC+DTS.mkv", true],
+    [fusionPt, "Filme.2026.2160p.WEB-DL.DUBLADO.mkv", true],
+    [fusionPt, "Anime.S01E01.MULTI-ToonsHub.mkv", true],
+    [fusionPt, "Filme.2026.NAO.DUBLADO.PT-BR.mkv", false],
+    [fusionPt, "Anime.S01E01.[LEG].DUAL-SiGLA.mkv", false],
     [fusionPt, "SUB PT · 4K · BluRay REMUX", false],
-    [fusionPt, "34.25 GB · 74.1 Mbps · LOC · 101450 PTS", false],
+    // Remux do topo do print: só probe, sem marcador nem filename —
+    // quem acende é o trecho 🔊 PT da description reduzida completa.
+    [fusionPt, "34.25 GB · 74.1 Mbps · LOC · 101450 PTS Game.of.Thrones.S01E01.2160p.DoVi.HDR.BluRay.REMUX.HEVC.DTS-HD.MA.TrueHD.7.1.Atmos-PB69.mkv", false],
+    [fusionPt, "🔊 PT · 34.25 GB · 74.1 Mbps · LOC · 101450 PTS Game.of.Thrones.S01E01.2160p.DoVi.HDR.BluRay.REMUX.HEVC.DTS-HD.MA.TrueHD.7.1.Atmos-PB69.mkv", true],
     [fusionLeg, "SUB PT · 4K", true], [fusionLeg, "🔊 PT · 4K", false],
   ];
   for (const [f, texto, esperado] of casosFusion)

@@ -18,9 +18,12 @@ GitHub logo após um merge, que foi o que manteve o erro
 imediata. No
 Nuvio o pattern roda sobre o texto do stream (nome, descrição,
 filename, addon e detalhes parseados), então os filtros leem os
-marcadores dos formatters (`🔊 PT` original, `♪ PT` deste backup,
-`🇧🇷` do trecho de selo, `SUB PT` só legenda) e os tokens do filename
-(resolução, fonte, HDR, codec, áudio, addon/serviço no texto).
+marcadores dos formatters (`🔊 PT` original e do trecho do reduzido,
+`♪ PT` deste backup, `🇧🇷`, `SUB PT` só legenda), a evidência de
+áudio PT do filename (`DUBLADO`, `DUAL AUDIO`, `DUAL-<grupo BR>`,
+`MULTI-ToonsHub/Varyg`, `{Tags:A=...pt...}`; `NAO/SEM DUBLADO` e
+`[LEG]` vetados) e os tokens do filename (resolução, fonte, HDR,
+codec, áudio, addon/serviço no texto).
 
 ## O que muda em relação ao original
 
@@ -48,10 +51,12 @@ Como badge do AIOStreams lê campos estruturados (`seMatched`/
 `rseMatched`), ele funciona mesmo com o **formatter reduzido** do
 Prokyo, cuja description (tamanho/bitrate/probe `LOC`/`RMX`/`ST`/
 score/filename) não traz marcador de áudio — probe sozinho não é
-evidência de idioma e nunca acende selo. Para o selo do **Nuvio**
-(regex sobre texto, `Selos/selo_dublado.json`) o reduzido continua
-precisando do trecho `Formatador/Prokyo/description-reduzido-selo.txt`
-colado na description; ver `Formatador/Prokyo/README.md`.
+evidência de idioma e nunca acende selo. No **Nuvio** (regex sobre
+texto) a tag de áudio PT acende pela evidência do filename, mas
+release confirmado só pela faixa continua precisando do marcador:
+use os arquivos completos `Formatador/Prokyo/reduzido-name.txt` e
+`reduzido-description.txt` nos campos name/description; ver
+`Formatador/Prokyo/README.md`.
 
 Os badges dos demais idiomas e os de resolução/fonte/HDR/áudio/addon/
 serviço ficam como no original. Os de idioma além do PT leem os tiers
