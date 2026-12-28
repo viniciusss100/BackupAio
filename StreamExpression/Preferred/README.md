@@ -32,7 +32,7 @@ O Prokio já é um sistema de ordenação completo em três camadas:
    esse índice que ordena: a ordem da lista é a prioridade.
 
 O que o Included tinha de útil e o Prokio não cobria por completo: a
-lista de **143 keywords `dual-<grupo BR>`** (dual de grupo brasileiro é
+lista de **147 keywords `dual/multi-<grupo BR>`** (dual de grupo brasileiro é
 áudio PT provável mesmo sem marcador PT no nome) e grupos BR soltos
 como indício fraco.
 
@@ -41,8 +41,8 @@ como indício fraco.
 | Arquivo | Conteúdo |
 | --- | --- |
 | `preferred-stream-expressions.json` | Só **3 tiers grossos**: `Audio PT` (verificado/confirmado/possível/provável) → `Legenda PT ou indicio` → outras opções. A prioridade fina mora no score (abaixo), não no tier. |
-| `ranked-stream-expressions.json` | As 61 do Prokio + 3 categorias novas: `Audio PT provavel (Included)` = keyword `dual-<grupo>` (143) ou padrão `Dublagem sem idioma explicito` (`DUBLADO` sem `NAO/SEM` antes); `Indicio PT (grupos Included)` = 22 keywords de grupo/marcador BR soltos (`brstream`, `eck`, `ptbr`, `ita-por` etc.); `Em cache - desempate` (+125). As categorias de idioma, que tinham score 0, agora carregam a prioridade de idioma em bônus escalonados (tabela abaixo). |
-| `ranked-regex-patterns.json` | Os 42 padrões do Prokio, sem alteração (as categorias dependem deles). |
+| `ranked-stream-expressions.json` | As 61 do Prokio + 3 categorias novas: `Audio PT provavel (Included)` = keyword `dual-<grupo>` (147, incl. `dual-btm`/`multi-btm` e `multi-toonshub`/`multi-varyg`) ou padrão `Dublagem sem idioma explicito` (`DUBLADO` sem `NAO/SEM` antes); `Indicio PT (grupos Included)` = 22 keywords de grupo/marcador BR soltos (`brstream`, `eck`, `ptbr`, `ita-por` etc.); `Em cache - desempate` (+125). As categorias de idioma, que tinham score 0, agora carregam a prioridade de idioma em bônus escalonados (tabela abaixo). |
+| `ranked-regex-patterns.json` | Os 42 padrões do Prokio + 2 de anime (`Anime Tags audio sem PT`, `Anime legenda declarada`); `PT Audio declarado` também lê `{Tags:A=...pt...}`. |
 | `testar.mjs` | Simulação determinística da ordenação (ver abaixo). |
 
 ## O score manda (idioma codificado no score)
@@ -187,9 +187,15 @@ pela penalidade LQ (-12.500) e os grupos premium US pelos padrões
   10.000; HD sem fonte 6.000; SD 4.000; desconhecida 2.000): bônus
   reais desempatam sem promover acima do degrau seguinte. Penalidades
   seguem rebaixando de verdade: LQ -12.500 sem bitrate alto medido
-  (com bitrate alto para a resolução, -2.400 — print Tenzing
-  2026-12-28: o 2160p DV MULTI[Ben The Men] de 30,4 Mbps levava
-  -12.500 plenos e caía abaixo de 1080p DUAL de 3,2-3,6 Mbps) e
+  (com bitrate alto para a resolução, só -250 de desempate — prints
+  Tenzing/Clayface 2026-12-28: grupo suspeito perde para release
+  equivalente, mas qualidade medida decide). Exceção (regra do Ethan,
+  2026-12-28): **Ben The Men/BTM** (mesmo grupo) com evidência de
+  áudio PT — categoria de áudio do ranked, legenda só não isenta —
+  não leva nenhuma penalidade de grupo (nem LQ, nem LQ alto, nem
+  BluRay de grupo com alerta); sem áudio PT, regra geral intacta.
+  Penalidades de qualidade medida (faixa de bitrate, falso BluRay
+  por bitrate) continuam para todos. E
   upscale/AI -11.250 (ajustado de -8.750 para o
   UHD Remux upscale continuar caindo abaixo do UHD WEB-DL). Amplitude
   da qualidade ≈ -36.150..+33.975 (~70.125, já com as penalidades
@@ -198,6 +204,20 @@ pela penalidade LQ (-12.500) e os grupos premium US pelos padrões
   máximo ≈ 635.975 < 1.000.000. As
   categorias de qualidade perderam o prefixo `V*` (a numeração antiga
   não refletia mais a ordem) — reimporte o ranked substituindo.
+
+- **Anime** (regras do prowjack, pedido do Ethan em 2026-12-28):
+  `MULTI-ToonsHub`/`MULTI-VARYG` é dublado (keywords provavel); os
+  demais só com áudio PT confirmado — faixa verificada (602 mil),
+  fonte declarada (601 mil) ou evidência explícita no nome
+  (`PT Audio declarado`, incl. `{Tags:A=...ptbr...}`). Dual/multi
+  solto em anime indica `A=ja,en`, não PT: marcador/grupo/contexto
+  não promovem (`isAnime` fecha essas rotas do `Possivel audio PT`;
+  `DUAL-<grupo BR>` e `DUBLADO` continuam provavel). `{Tags:A=...}`
+  sem PT veta a evidência de filename (metadado de faixa manda) e
+  `S=ptbr`/`[LEG]`/`LEGENDADO` é legenda declarada (300 mil, abaixo
+  de todo dublado; legenda PT confirmada 500 mil). Selo dublado2,
+  [Dub] e o perfil nativo do Nuvio seguem a mesma regra; filme/série
+  intactos. Reimportar ranked + padrões (44) substituindo.
 
 - **Anti-falso-BluRay de tracker público** (print de Ethan em
   2026-12-21 08:27, The Odyssey): um `1080p.BluRay...DUAL-WWW.BLUDV.COM`

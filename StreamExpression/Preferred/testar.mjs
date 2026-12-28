@@ -57,12 +57,19 @@ const PT = ["Portuguese", "Portuguese (Brazil)", "Portuguese (Portugal)"];
 function category(s) {
   if (s.audioLangs?.some((l) => PT.includes(l))) return "Audio PT verificado na faixa";
   if (s.indexerDeclaredAudioPT) return "Audio PT confirmado pela fonte";
+  // Anime (regras do prowjack, pedido 2026-12-28): Multi de ToonsHub/
+  // Varyg é dublado; os demais só com áudio PT confirmado (faixa/fonte
+  // acima, ou evidência explícita no nome). Dual/multi solto em anime
+  // indica A=ja,en, não PT — marcador/grupo/contexto NÃO promovem.
+  // {Tags:A=...} sem PT veta evidência de filename (S=ptbr é legenda);
+  // [LEG] é legenda declarada. Legenda PT fica abaixo de dublado.
+  const tagsSemPT = s.isAnime && pattern("Anime Tags audio sem PT").test(s.filename);
   const ptGroup = ["TRASH PT grupos 1", "TRASH PT grupos 2", "TRASH PT grupos 3",
     "TRASH PT grupos 4", "TRASH PT grupos 5", "TRASH PT grupos 6",
     "TRASH PT grupos 7", "TRASH PT grupos 8", "Sterzeck PT-BR Group"]
     .some((n) => pattern(n).test(s.filename));
-  if (pattern("PT Audio declarado").test(s.filename) ||
-      ((pattern("PT Marcador sem trilha").test(s.filename) || ptGroup) &&
+  if (!tagsSemPT && (pattern("PT Audio declarado").test(s.filename) ||
+      (!s.isAnime && (((pattern("PT Marcador sem trilha").test(s.filename) || ptGroup) &&
        pattern("TRASH contexto audio").test(s.filename) &&
        !pattern("TRASH contexto legenda").test(s.filename)) ||
       // language() da SEL lê parsedFile.languages — a MESMA fonte do
@@ -73,13 +80,15 @@ function category(s) {
       (s.parsedLangs?.some((l) => PT.includes(l)) &&
        pattern("TRASH contexto audio").test(s.filename) &&
        !pattern("TRASH contexto legenda").test(s.filename) &&
-       !pattern("PT Legenda declarada").test(s.filename)))
+       !pattern("PT Legenda declarada").test(s.filename))))))
     return "Possivel audio PT";
-  if (hasKeyword(s.filename, dualGroups) ||
-      pattern("Dublagem sem idioma explicito").test(s.filename))
+  if (!tagsSemPT && (hasKeyword(s.filename, dualGroups) ||
+      pattern("Dublagem sem idioma explicito").test(s.filename)))
     return "Audio PT provavel (Included)";
   if (s.subtitleLangs?.some((l) => PT.includes(l))) return "Legenda PT confirmada";
-  if (pattern("PT Legenda declarada").test(s.filename)) return "Possivel legenda PT";
+  if (pattern("PT Legenda declarada").test(s.filename) ||
+      (s.isAnime && pattern("Anime legenda declarada").test(s.filename)))
+    return "Possivel legenda PT";
   if (pattern("PT Marcador sem trilha").test(s.filename) ||
       pattern("TRASH plataforma GLBO").test(s.filename))
     return "Indicio PT sem trilha";
@@ -124,17 +133,29 @@ function score(s) {
   else if (/BluRay/i.test(f)) total += scoreOf(res === "2160p" ? "UHD BluRay encode" : res === "1080p" ? "FHD BluRay encode" : "HD BluRay ou Remux");
   else total += scoreOf(res === "2160p" ? "UHD fonte nao classificada" : res === "1080p" ? "FHD fonte nao classificada" : "HD fonte nao classificada");
   if (/\bDV\b|DoVi/i.test(f)) total += scoreOf("Imagem DV declarada");
+  else if (/HDR10\+/i.test(f)) total += scoreOf("Imagem HDR10+ - apenas bonus HDR10");
+  else if (/HDR10/i.test(f)) total += scoreOf("Imagem HDR10 declarada");
   else if (/\bHDR\b/i.test(f)) total += scoreOf("Imagem HDR ou HLG declarada");
   if (/DDP|DD\+|DD_5\.1|DD5\.1/i.test(f)) total += scoreOf("Audio com perdas multicanal anunciado");
   if (/Atmos/i.test(f)) total += scoreOf("Audio Atmos - desempate");
   if (s.cached) total += scoreOf("Em cache - desempate");
   // LQ (print Tenzing 2026-12-28): grupo da lista LQ com bitrate
   // ALTO medido para a resolução não é o encode fraco que a lista
-  // mira — penalidade reduzida (-2.400, uma faixa de bitrate) em vez
+  // mira — penalidade de desempate (-250, magnitude do bônus DV) em vez
   // dos -12.500 plenos, que derrubavam um 2160p DV 30,4 Mbps abaixo
   // de 1080p DUAL de 3,2-3,6 Mbps. Sem bitrate alto (baixo, médio ou
   // desconhecido), penalidade plena intacta.
-  if (["TRaSH LQ origem antes de DUAL/MULTI", "TRASH LQ Release Title (Radarr)",
+  // Ben The Men/BTM (mesmo grupo, regra Ethan 2026-12-28): com
+  // evidência de áudio PT (categoria de áudio, não legenda), nenhuma
+  // penalidade DE GRUPO (LQ, LQ alto, BluRay de grupo com alerta).
+  // Sem áudio PT, regra geral intacta. Penalidades de qualidade
+  // medida (faixa de bitrate, falso BluRay por bitrate) continuam.
+  const benBtmPt = ["Audio PT verificado na faixa", "Audio PT confirmado pela fonte",
+    "Possivel audio PT", "Audio PT provavel (Included)",
+    "Audio PT provavel (Included) 2", "Audio PT provavel (Included) 3"].includes(s.cat) &&
+    /(?:^|[^a-z0-9])(?:ben[ ._-]?the[ ._-]?(?:man|men)|benthem[ae]n|btm)(?:$|[^a-z0-9])/i.test(f);
+  if (!benBtmPt && ["TRaSH LQ origem antes de DUAL/MULTI", "Curupira grupos com alerta",
+       "TRASH grupos com alerta", "TRASH LQ Release Title (Radarr)",
        "TRASH LQ Release Title (Sonarr)"].some((n) => pattern(n).test(f)))
     total += bitrateBand(s, res) === scoreOf("Bitrate alto para a resolucao")
       ? scoreOf("LQ com bitrate alto") : scoreOf("LQ");
@@ -148,7 +169,7 @@ function score(s) {
     : res === "1080p" ? (remux ? 12 : 6) : 3.5;
   if (!s.isAnime && bluray && s.bitrate > 0 && s.bitrate <= limiar)
     total += scoreOf("Falso BluRay/Remux (bitrate incompativel)");
-  if (bluray && (/\bbludv\b/i.test(f) ||
+  if (!benBtmPt && bluray && (/\bbludv\b/i.test(f) ||
       ["TRASH grupos com alerta", "Curupira grupos com alerta"]
         .some((n) => pattern(n).test(f))))
     total += scoreOf("BluRay/Remux de grupo com alerta (tracker publico)");
@@ -254,7 +275,7 @@ const refsRse = (expr) => {
 check("nenhum rseMatched aponta para categoria abaixo na lista",
   ranked.every((e, i) => refsRse(e.expression)
     .every((r) => !posicao.has(r) || posicao.get(r) < i)));
-check(`keywords dual-grupo: ${dualGroups.length}`, dualGroups.length === 143);
+check(`keywords dual-grupo: ${dualGroups.length}`, dualGroups.length === 147);
 check(`keywords de indício: ${weakGroups.length}`, weakGroups.length === 22);
 // Limites oficiais do AIOStreams (user-limits.ts/config.ts upstream,
 // consulta 2026-12-21): expressão única ≤ MAX_SEL_LENGTH (default
@@ -334,7 +355,7 @@ check("screenshot2: DUAL-BiOMA no topo apesar do bitrate menor",
 // dual-marotinhos, MULTI como contexto (só promove com grupo/marcador PT)
 // e ben-the-men no selo/[Dub]. Por score, todos os DUAL possivel/provavel
 // ficam acima do MULTI (que levava LQ -12.500; desde o print Tenzing
-// 2026-12-28, LQ com bitrate alto medido leva só -2.400 — o Remux
+// 2026-12-28, LQ com bitrate alto medido leva só -250 — o Remux
 // MULTI de 94,6 Mbps fica atrás só do Remux DUAL-Rick).
 const screenshot3 = [
   { id: "remux-dv-dual-rick", filename: "Spider-Man.Brand.New.Day.2026.2026.2160p.UHD.BluRay.Remux.HDR.DV.TrueHD.Atmos.7.1.H265.DUAL-Rick.SD", bitrate: 77.7 },
@@ -353,10 +374,10 @@ const pos3 = (id) => s3.findIndex((s) => s.id === id);
 check("screenshot3: Remux DUAL-Rick no topo", pos3("remux-dv-dual-rick") === 0);
 check("screenshot3: DUAL-Marotinhos casa provavel (keyword nova)",
   screenshot3[3].cat === "Audio PT provavel (Included)");
-check("screenshot3: MULTI-Ben.The.Men casa possivel (MULTI + grupo PT), LQ reduzido",
-  screenshot3[6].cat === "Possivel audio PT" && screenshot3[6].score === 630250);
-check("screenshot3: Remux MULTI bitrate alto atrás só dos Remux DUAL",
-  pos3("remux-multi-ben") === 2 &&
+check("screenshot3: MULTI-Ben.The.Men casa possivel (MULTI + grupo PT), sem penalidade de grupo",
+  screenshot3[6].cat === "Possivel audio PT" && screenshot3[6].score === 632650);
+check("screenshot3: Remux MULTI bitrate alto atrás só do Remux DUAL-Rick",
+  pos3("remux-multi-ben") === 1 &&
   pos3("remux-multi-ben") < pos3("webdl-dual-domlara"));
 
 // Screenshot 4 (A Odisseia, 2026-12-21 01:28): verificados no
@@ -809,8 +830,13 @@ check("bitrate: anime isento da faixa negativa, não-anime não",
 // (UHD WEB-DL + faixa alta + DV = 22.650 contra FHD WEB-DL + faixa
 // baixa/muito baixa = 14.800/13.600). Antes: 614.925 / 613.725 /
 // 613.725 / 610.275. Correção: LQ com bitrate alto medido para a
-// resolução leva -2.400 (categoria "LQ com bitrate alto"); sem
-// bitrate alto, -12.500 intactos. Depois: 2160p 620.375 no topo.
+// resolução leva -250 (categoria "LQ com bitrate alto", desempate:
+// grupo suspeito perde para release equivalente, qualidade medida
+// decide); sem bitrate alto, -12.500 intactos. Depois: 2160p
+// 622.525 no topo. Print Clayface (2026-12-28): com -2.400 o
+// 2160p DV/HDR [Ben The Men] de 23,73 GB / 29 Mbps (622.550) ainda
+// perdia para UHD WEB-DL menores (624.700/623.625/623.425); com
+// -250 empata 624.700 com o BiOMA e vence no bitrate (29 > 26).
 const tenzing = [
   { id: "tenzing-1080-dual-starck", filename: "Tenzing.2026.WEB-DL.1080p.x264.DUAL.5.1-STARCKFILMES.mkv", bitrate: 3.58, cached: true, parsedLangs: ["Portuguese (Brazil)"] },
   { id: "tenzing-1080-dual-a", filename: "Tenzing 2026 WEB-DL 1080p x264 DUAL 5.1.mkv", bitrate: 3.46, cached: true, parsedLangs: ["Portuguese (Brazil)"] },
@@ -824,14 +850,107 @@ for (const s of stz) console.log(`score=${s.score} bitrate=${s.bitrate} ${s.id} 
 const postz = (id) => stz.findIndex((s) => s.id === id);
 check("tenzing: 2160p MULTI[Ben The Men] 30,4 Mbps no topo dos dublados",
   postz("tenzing-2160-multi-ben") === 0 &&
-  tenzing[3].score === 620375 && tenzing[0].score === 614925);
-check("tenzing: mesmo release com bitrate baixo mantém LQ pleno (-12.500)",
-  tenzing[4].score === 606675 &&
-  postz("tenzing-2160-multi-ben-baixo") === stz.length - 1);
-check("tenzing: LQ pleno -12.500, LQ bitrate alto -2.400, expressões com negate do bitrate alto",
-  scoreOf("LQ") === -12500 && scoreOf("LQ com bitrate alto") === -2400 &&
+  tenzing[3].score === 622775 && tenzing[0].score === 614925);
+check("tenzing: Ben com áudio PT sem penalidade de grupo mesmo com bitrate baixo (só faixa -1.200)",
+  tenzing[4].score === 619175);
+check("tenzing: LQ pleno -12.500, LQ bitrate alto -250, expressões com negate do bitrate alto",
+  scoreOf("LQ") === -12500 && scoreOf("LQ com bitrate alto") === -250 &&
   exprOf("LQ").expression.includes("negate(merge(bitrate(resolution(streams, '2160p'), '25Mbps'") &&
   exprOf("LQ com bitrate alto").expression.includes("negate(negate(merge(bitrate(resolution(streams, '2160p'), '25Mbps'"));
 
-console.log(`Casos: ${cases.length} + ${screenshot.length} + ${screenshot2.length} + ${screenshot3.length} + ${screenshot4.length} (screenshots) + ${trash.length} (trash) + ${hier.length} (hierarquia) + ${print0827.length} (falso BluRay) + ${print0838.length} (print 08:38) + ${print0911.length} (print 09:11) + ${print0933.length} (print 09:33) + ${print0942.length} (print 09:42) + ${tulsa.length} (Tulsa/bitrate) + ${tenzing.length} (Tenzing/LQ) | erros: ${errors}`);
+// Print Clayface (2026-12-28): todos UHD WEB-DL verificados (602.000),
+// cached. Decomposição do print: BiOMA 624.700 (faixa alta 26 Mbps +
+// DDP 100 + Atmos 75 + cache 125), C76 HDR10+ 623.625 (faixa boa
+// 21 Mbps + HDR10+ 200 + DDP 100 + cache), Meteor SDR 623.425 (faixa
+// boa 16 Mbps + DDP 100 + cache), Ben The Men DV/HDR 622.550 (faixa
+// alta 29 Mbps + DV 250 + DDP 100 + Atmos 75 + cache - LQ alto
+// 2.400), FHD 618.225. O maior/melhor perdia só pela penalidade LQ.
+const clayface = [
+  { id: "clayface-bioma", filename: "Clayface.2026.2160p.WEB-DL.DDP5.1.Atmos.DUAL-BiOMA.mkv", bitrate: 26, cached: true, audioLangs: ["Portuguese (Brazil)"] },
+  { id: "clayface-c76", filename: "Clayface.2026.2160p.WEB-DL.HDR10+.DDP5.1.DUAL-C76.mkv", bitrate: 21, cached: true, audioLangs: ["Portuguese (Brazil)"] },
+  { id: "clayface-meteor", filename: "Clayface.2026.2160p.WEB-DL.SDR.DDP5.1-Meteor.mkv", bitrate: 16, cached: true, audioLangs: ["Portuguese (Brazil)"] },
+  { id: "clayface-ben", filename: "Clayface.2026.2160p.WEB-DL.DV.HDR.DDP5.1.Atmos[Ben The Men].mkv", bitrate: 29, cached: true, audioLangs: ["Portuguese (Brazil)"] },
+  { id: "clayface-fhd", filename: "Clayface.2026.1080p.WEB-DL.DDP5.1.DUAL-BiOMA.mkv", bitrate: 8, cached: true, audioLangs: ["Portuguese (Brazil)"] },
+].map(enrich);
+const scf = byScore(clayface);
+console.log("--- print Clayface: LQ alto como desempate (só score) ---");
+for (const s of scf) console.log(`score=${s.score} bitrate=${s.bitrate} ${s.id} categoria=${s.cat}`);
+check("clayface: Ben The Men DV/HDR 29 Mbps no topo sem penalidade (624.950 > BiOMA 624.700)",
+  scf[0].id === "clayface-ben" && clayface[3].score === 624950 && clayface[0].score === 624700);
+check("clayface: ordem BiOMA > C76 > Meteor > FHD preservada",
+  scf.map((s) => s.id).join(",") === "clayface-ben,clayface-bioma,clayface-c76,clayface-meteor,clayface-fhd" &&
+  clayface[1].score === 623625 && clayface[2].score === 623425 && clayface[4].score === 618225);
+
+
+// Ben The Men/BTM sem penalidade de grupo com áudio PT (regra Ethan
+// 2026-12-28); sem áudio PT (legenda só ou nada), regra geral.
+const benBtm = [
+  { id: "btm-dual-webdl", filename: "Filme.2026.2160p.WEB-DL.DDP5.1.DUAL-BTM.mkv", bitrate: 20, cached: true },
+  { id: "btm-multi-bluray-pt", filename: "Filme.2026.2160p.BluRay.MULTI-BTM.mkv", bitrate: 30, cached: true, audioLangs: ["Portuguese (Brazil)"] },
+  { id: "ben-bluray-pt", filename: "Filme.2026.2160p.BluRay.REMUX.MULTI-Ben.The.Men.mkv", bitrate: 60, cached: true, audioLangs: ["Portuguese (Brazil)"] },
+  { id: "ben-sem-pt", filename: "Filme.2026.2160p.WEB-DL.DV.HDR10+[Ben The Men].mkv", bitrate: 20.8, cached: true, subtitleLangs: ["Portuguese (Brazil)"] },
+  { id: "btm-sem-pt", filename: "Filme.2026.2160p.BluRay-BTM.mkv", bitrate: 30, cached: true, audioLangs: ["English"] },
+].map(enrich);
+const sbb = byScore(benBtm);
+console.log("--- Ben The Men/BTM: isenção só com áudio PT (só score) ---");
+for (const s of sbb) console.log(`score=${s.score} bitrate=${s.bitrate} ${s.id} categoria=${s.cat ?? "(nenhuma)"}`);
+const byIdBb = (id) => benBtm.find((s) => s.id === id);
+check("btm: DUAL-BTM é áudio PT provavel e sem LQ (621.425)",
+  byIdBb("btm-dual-webdl").cat === "Audio PT provavel (Included)" &&
+  byIdBb("btm-dual-webdl").score === 621425);
+check("btm: MULTI-BTM BluRay com faixa PT sem LQ nem alerta (628.525)",
+  byIdBb("btm-multi-bluray-pt").score === 628525);
+check("ben: Remux MULTI-Ben.The.Men com faixa PT sem penalidade de grupo (634.525)",
+  byIdBb("ben-bluray-pt").score === 634525);
+check("ben/btm sem áudio PT mantêm penalidade (legenda só não isenta)",
+  byIdBb("ben-sem-pt").cat === "Legenda PT confirmada" &&
+  byIdBb("ben-sem-pt").score === 509075 &&
+  byIdBb("btm-sem-pt").cat === null && byIdBb("btm-sem-pt").score === 20275);
+
+// Anime (regras do prowjack, pedido Ethan 2026-12-28): Multi de
+// ToonsHub/Varyg é dublado; demais só com áudio PT confirmado
+// (faixa/fonte/explícito); dual/multi solto não promove (A=ja,en);
+// {Tags:A=} sem PT veta filename, S=ptbr é legenda; [LEG] legenda
+// declarada, exceção Multi-ToonsHub/Varyg vence; legendado PT abaixo.
+const anime = [
+  { id: "anime-multi-toonshub", filename: "Anime.2026.1080p.WEB-DL.MULTI-ToonsHub.mkv", bitrate: 8, cached: true, isAnime: true },
+  { id: "anime-multi-varyg", filename: "Anime.2026.1080p.WEB-DL.MULTI-VARYG.mkv", bitrate: 8, cached: true, isAnime: true },
+  { id: "anime-multi-outro-grupo", filename: "Anime.2026.1080p.WEB-DL.MULTI-SiGLA.mkv", bitrate: 8, cached: true, isAnime: true },
+  { id: "anime-multi-confirmado", filename: "Anime.2026.1080p.WEB-DL.MULTI-SiGLA.mkv", bitrate: 8, cached: true, isAnime: true, audioLangs: ["Portuguese (Brazil)"] },
+  { id: "anime-dual-solto-ptbr", filename: "Anime.2026.1080p.WEB-DL.DUAL.mkv", bitrate: 8, cached: true, isAnime: true, parsedLangs: ["Portuguese (Brazil)"] },
+  { id: "anime-dual-grupo-br", filename: "Anime.2026.1080p.WEB-DL.DUAL-SiGLA.mkv", bitrate: 8, cached: true, isAnime: true },
+  { id: "anime-leg", filename: "Anime.2026.1080p.WEB-DL.[LEG].[COMANDOTORRENTS.COM].mkv", bitrate: 8, cached: true, isAnime: true },
+  { id: "anime-leg-multi-toonshub", filename: "Anime.2026.1080p.WEB-DL.[LEG].MULTI-ToonsHub.mkv", bitrate: 8, cached: true, isAnime: true },
+  { id: "anime-tags-sem-pt", filename: "Anime.2026.1080p.WEB-DL.DUAL-GRUPO.{Tags:A=ja,en;S=ptbr}.mkv", bitrate: 8, cached: true, isAnime: true },
+  { id: "anime-tags-com-pt", filename: "Anime.2026.1080p.WEB-DL.{Tags:A=ja,ptbr;S=en}.mkv", bitrate: 8, cached: true, isAnime: true },
+  { id: "anime-legendado-pt", filename: "Anime.2026.1080p.WEB-DL.MULTI-SiGLA.mkv", bitrate: 8, cached: true, isAnime: true, subtitleLangs: ["Portuguese (Brazil)"] },
+  { id: "filme-multi-bioma", filename: "Filme.2026.1080p.WEB-DL.MULTI-BiOMA.mkv", bitrate: 8, cached: true },
+].map(enrich);
+const san = byScore(anime);
+console.log("--- anime: Multi ToonsHub/Varyg dublado, confirmado, legendado (só score) ---");
+for (const s of san) console.log(`score=${s.score} bitrate=${s.bitrate} ${s.id} categoria=${s.cat ?? "(nenhuma)"}`);
+const byIdAn = (id) => anime.find((s) => s.id === id);
+check("anime: Multi ToonsHub/Varyg dublado (provavel 600 mil)",
+  byIdAn("anime-multi-toonshub").cat === "Audio PT provavel (Included)" &&
+  byIdAn("anime-multi-varyg").cat === "Audio PT provavel (Included)" &&
+  byIdAn("anime-multi-toonshub").score === 616125);
+check("anime: Multi outro grupo sem confirmação não é dublado; com faixa PT é verificado",
+  byIdAn("anime-multi-outro-grupo").cat === null &&
+  byIdAn("anime-multi-confirmado").cat === "Audio PT verificado na faixa" &&
+  byIdAn("anime-multi-confirmado").score === 618125);
+check("anime: dual solto com marcador PT não promove (indício); DUAL-grupo BR promove",
+  byIdAn("anime-dual-solto-ptbr").cat === null &&
+  byIdAn("anime-dual-grupo-br").cat === "Audio PT provavel (Included)");
+check("anime: [LEG] é legenda; [LEG]+Multi-ToonsHub é dublado (exceção)",
+  byIdAn("anime-leg").cat === "Possivel legenda PT" &&
+  byIdAn("anime-leg-multi-toonshub").cat === "Audio PT provavel (Included)");
+check("anime: Tags A sem PT veta e S=ptbr é legenda; Tags A com ptbr é áudio PT",
+  byIdAn("anime-tags-sem-pt").cat === "Possivel legenda PT" &&
+  byIdAn("anime-tags-com-pt").cat === "Possivel audio PT");
+check("anime: legendado PT confirmado abaixo de todo dublado; filme Multi-BiOMA intacto",
+  byIdAn("anime-legendado-pt").cat === "Legenda PT confirmada" &&
+  byIdAn("anime-legendado-pt").score < byIdAn("anime-multi-toonshub").score &&
+  byIdAn("filme-multi-bioma").cat === "Possivel audio PT");
+
+console.log(`Casos: ${cases.length} + ${screenshot.length} + ${screenshot2.length} + ${screenshot3.length} + ${screenshot4.length} (screenshots) + ${trash.length} (trash) + ${hier.length} (hierarquia) + ${print0827.length} (falso BluRay) + ${print0838.length} (print 08:38) + ${print0911.length} (print 09:11) + ${print0933.length} (print 09:33) + ${print0942.length} (print 09:42) + ${tulsa.length} (Tulsa/bitrate) + ${tenzing.length} (Tenzing/LQ) + ${clayface.length} (Clayface/LQ) + ${benBtm.length} (Ben/BTM) + ${anime.length} (anime) | erros: ${errors}`);
 process.exit(errors ? 1 : 0);

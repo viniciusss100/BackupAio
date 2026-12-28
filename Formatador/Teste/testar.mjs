@@ -10,9 +10,9 @@ const aqui = dirname(fileURLToPath(import.meta.url));
 const raiz = join(aqui, "..", "..");
 const formatter = JSON.parse(readFileSync(join(aqui, "formatador-reduzido-aiosapp.json"), "utf8"));
 const { casos } = JSON.parse(readFileSync(join(aqui, "casos.json"), "utf8"));
-const selos = JSON.parse(readFileSync(join(raiz, "Selos", "nuvio.json"), "utf8"));
+const selos = JSON.parse(readFileSync(join(raiz, "Selos", "selo_dublado.json"), "utf8"));
 const selo = selos.filters.find((f) => f.id === "lang-pt");
-if (!selo) { console.error("ERRO: filtro lang-pt não encontrado em Selos/nuvio.json"); process.exit(1); }
+if (!selo) { console.error("ERRO: filtro lang-pt não encontrado em Selos/selo_dublado.json"); process.exit(1); }
 const filtros = JSON.parse(readFileSync(join(raiz, "Selos", "filtros.json"), "utf8"));
 const dub = filtros.quickFilters.find((f) => f.name === "[Dub]");
 if (!dub) { console.error("ERRO: quick filter [Dub] não encontrado em Selos/filtros.json"); process.exit(1); }
@@ -103,6 +103,40 @@ for (const caso of casos) {
   if (!ok) erros++;
   console.log(`${ok ? "OK  " : "FALHA"} ${caso.id}: marcador=${marcador || "(nenhum)"} selo=${mostraSelo ? "mostra" : "oculta"} filtro[Dub]=${casaFiltro ? "casa" : "não casa"}` +
     (ok ? "" : ` (esperado marcador=${caso.esperadoMarcador || "(nenhum)"} selo=${caso.esperadoSelo ? "mostra" : "oculta"} filtro[Dub]=${caso.esperadoFiltro ? "casa" : "não casa"}) texto="${texto}"`));
+}
+
+// Print Clayface (2026-12-28): selo ausente em release com áudio PT
+// verificado (score 602 mil) cujo filename não traz DUAL/MULTI+grupo
+// (Meteor, [Ben The Men] sem MULTI, STARCKFILMES) — o selo só lia
+// filename/grupo/🇧🇷, e o formatter do Ethan mostra a linha de áudio
+// "♪ PT" sem bandeira. A linha de áudio do formatter é evidência
+// estruturada (♪ = faixa de áudio; legenda usa 💬): selo e [Dub]
+// reconhecem "♪ PT/PT-BR", sem acender para legenda-only. E
+// MULTI[Ben The Men] (colchete + espaços) casa como MULTI+grupo BR.
+const casosSeloAudio = [
+  ["Clayface Meteor ♪ PT • 💬 PT", true],
+  ["Clayface Ben ♪ PT-BR • 💬 PT-BR", true],
+  ["Clayface ♪ EN • 💬 PT", false],
+  ["Filme.2026.MULTI[Ben The Men].mkv", true],
+  ["Filme.2026.MULTI[GrupoAlemao].mkv", false],
+  ["Filme.2026.NAO.DUBLADO ♪ PT", false],
+  ["Filme.2026.Legendado.PT-BR-GRUPO", false],
+  // Anime (regras prowjack 2026-12-28): Multi ToonsHub/Varyg dublado;
+  // [LEG] veta sem evidência forte, exceção vence; Tags A sem PT veta
+  // filename, mas marcador estruturado (🇧🇷/♪ PT) manda.
+  ["Anime.2026.1080p.MULTI-ToonsHub.mkv", true],
+  ["Anime.2026.1080p.MULTI-VARYG.mkv", true],
+  ["Anime.2026.1080p.[LEG].[COMANDOTORRENTS.COM].mkv", false],
+  ["Anime.2026.1080p.[LEG].MULTI-ToonsHub.mkv", true],
+  ["Anime.2026.1080p.DUAL-GRUPO.{Tags:A=ja,en;S=ptbr}.mkv", false],
+  ["Anime.2026.1080p.DUAL-GRUPO.{Tags:A=ja,ptbr;S=en}.mkv", true],
+  ["Anime.2026.1080p.DUAL-GRUPO.{Tags:A=ja,en;S=ptbr} 🇧🇷", true],
+];
+for (const [texto, esperado] of casosSeloAudio) {
+  const seloOk = regexSelo.test(texto) === esperado;
+  const dubOk = regexDub.test(texto) === esperado;
+  if (!seloOk || !dubOk) erros++;
+  console.log(`${seloOk && dubOk ? "OK  " : "FALHA"} selo-audio "${texto}": selo=${regexSelo.test(texto)} filtro[Dub]=${regexDub.test(texto)} (esperado ${esperado})`);
 }
 
 // Padrões ranqueados (Prokio): "NAO/SEM DUBLADO" não é dublagem — antes
@@ -208,8 +242,17 @@ const casosRanking = [
   ["webdl-bludv", "Filme.2026.1080p.WEB-DL.DUAL-BLUDV", 6010],
   ["hdlatino-lista", "Como robar un banco (2026) [1080p] X265 [Latino-Ingles-Portugues] vip.hdlatino.us", 6000],
   ["subs-pt-br-eng", "Filme.2026.1080p.WEB-DL.SUBS.pt-BR.ENG-GRUPO", 2000],
+  // Anime nativo: Multi ToonsHub/Varyg banda de áudio; dual/multi
+  // solto nada; [LEG]/Tags S=ptbr legenda; Tags A=ptbr áudio.
+  ["anime-multi-toonshub", "Anime.2026.1080p.WEB-DL.MULTI-ToonsHub", 6010],
+  ["anime-multi-varyg", "Anime.2026.1080p.WEB-DL.MULTI-VARYG", 6010],
+  ["anime-dual-solto", "Anime.2026.1080p.WEB-DL.DUAL", 0],
+  ["anime-multi-solto", "Anime.2026.1080p.WEB-DL.MULTI", 0],
+  ["anime-leg", "Anime.2026.1080p.WEB-DL.[LEG].COMANDOTORRENTS", 2000],
+  ["anime-tags-legenda", "Anime.2026.1080p.WEB-DL.DUAL-GRUPO.{Tags:A=ja,en;S=ptbr}", 2000],
+  ["anime-tags-audio-pt", "Anime.2026.1080p.WEB-DL.{Tags:A=ja,ptbr;S=en}", 6000],
 ];
-for (const arquivo of ["Nuvio/ordenacao_usenet_nativo.json", "nuvio-sorting-Sterzeck-prioridade.json"]) {
+for (const arquivo of ["Nuvio/ordenacao_usenet_nativo.json"]) {
   const perfil = JSON.parse(readFileSync(join(raiz, arquivo), "utf8")).profile;
   // Hierarquia de vídeo (trash-guides): FHD Remux acima de UHD BluRay/WEB.
   const tiers = perfil.tiers.map((t) => t.name);
