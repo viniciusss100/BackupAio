@@ -643,10 +643,17 @@ for (const { expr, where } of expressions) {
 // para case-insensitive; a doc oficial pede evitar lookbehind.
 // Quick filters: query /regex/ aplicada por field. Perfis
 // nuvio.stream-ranking: regras BOOST somam score; as evidências de
-// áudio PT ficam numa regra só (6000), legenda declarada (2000) e
-// marcador/indício (1500) em bandas abaixo, penalidades contidas para
-// não derrubar dublado abaixo de legendado, tiers na hierarquia de
-// vídeo trash-guides (FHD Remux acima de UHD BluRay/WEB) e
+// áudio PT ficam numa regra só (6000), legenda declarada (1000) e
+// marcador/indício (500) em bandas abaixo. Resolução/fonte entram no
+// score em degraus de 40 (máx. 360) e bônus pequenos somam ≤28, sem
+// cruzar degrau nem banda; penalidades contidas (−120/−80/−60) para
+// não derrubar dublado abaixo de legendado e sem EXCLUDE de
+// upscale/comprimido (penalizar não exclui). Ben The Men/BTM não
+// estão em nenhuma regra de penalidade de grupo. topPerBucket=0,
+// senão o limite de diversidade empurra dublado para depois de
+// legendado; sort SCORE>TIER>SIZE>RESOLUTION>QUALITY>LANGUAGE>
+// INDEXER>AGE (sem campo de bitrate/cache no perfil, SIZE é o
+// desempate aproximado). Tiers na hierarquia trash-guides e
 // preferredLanguages só ["pt"] (multi/dual genéricos não promovem).
 {
   const loadJson = (rel) => JSON.parse(readFileSync(join(root, rel), "utf8"));
@@ -701,9 +708,27 @@ for (const { expr, where } of expressions) {
         fail(rel, `regra '${r.name}' com score ${r.score} (banda esperada ${esperado})`);
     };
     banda("Audio PT (evidencia", 6000);
-    banda("Legenda PT", 2000);
-    banda("Marcador PT", 1500);
+    banda("Legenda PT", 1000);
+    banda("Marcador PT", 500);
     banda("Negacao de dublagem", -8000);
+    const sortEsperado = ["SCORE", "TIER", "SIZE", "RESOLUTION", "QUALITY", "LANGUAGE", "INDEXER", "AGE"];
+    if (JSON.stringify((p.sort || []).map((x) => x.key)) !== JSON.stringify(sortEsperado) ||
+        (p.sort || []).some((x) => x.descending !== true))
+      fail(rel, "sort fora de SCORE>TIER>SIZE>RESOLUTION>QUALITY>LANGUAGE>INDEXER>AGE");
+    if (p.topPerBucket !== 0)
+      fail(rel, "topPerBucket deveria ser 0 (diversidade empurra dublado para depois de legendado)");
+    const qualidadeEsperada = [["Qualidade 2160p Remux", 360], ["Qualidade 1080p Remux", 320],
+      ["Qualidade 2160p BluRay", 280], ["Qualidade 1080p BluRay", 240],
+      ["Qualidade 2160p WEB-DL", 200], ["Qualidade 2160p WEBRip", 160],
+      ["Qualidade 1080p WEB-DL", 120], ["Qualidade 1080p WEBRip", 80], ["Qualidade 720p", 40]];
+    for (const [nome, score] of qualidadeEsperada) banda(nome, score);
+    for (const r of p.rules || []) {
+      if (r.action === "EXCLUDE" && /upscale|compressed/i.test(r.name))
+        fail(rel, `regra '${r.name}' exclui por qualidade (penalizar não exclui)`);
+      if (r.score < 0 && !/negacao|legenda|marcador/i.test(r.name) &&
+          (r.conditions || []).some((c) => /ben|btm/i.test(c.value)))
+        fail(rel, `regra de penalidade '${r.name}' cita Ben/BTM (sem penalidade de grupo com PT)`);
+    }
     for (const r of p.rules || []) {
       if (!r.name || r.name.length > 80) fail(rel, `regra sem nome de até 80 caracteres: ${r.name}`);
       if (!["BOOST", "EXCLUDE", "REQUIRE"].includes(r.action))
