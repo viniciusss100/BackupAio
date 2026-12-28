@@ -7,10 +7,15 @@ hospedadas no repositório `Prokyro/aiostreams-selos`). Importe o arquivo
 substituindo o conjunto de badges equivalente; não some os dois, ou o
 mesmo selo aparece duplicado.
 
-O arquivo é **dual-schema**: `badges` para o AIOStreams e
-`groups`/`filters` (249 filtros com `name`/`pattern`/`imageURL`) para
-as **URLs de emblemas Fusion do Nuvio**, que rejeita pack sem filtro
-utilizável (`Badge import did not contain any usable filters`). No
+Para as **URLs de emblemas Fusion do Nuvio**, importe
+[`fusion.json`](https://raw.githubusercontent.com/viniciusss100/BackupAio/refs/heads/main/Selos/Prokyo/fusion.json)
+— só `groups`/`filters` (249 filtros com `name`/`pattern`/`imageURL`),
+o schema exato do parser do Nuvio. O `badges.json` continua dual-schema
+(`badges` para o AIOStreams + os mesmos `groups`/`filters`), mas a URL
+separada evita servir a versão anterior do arquivo pelo cache do raw do
+GitHub logo após um merge, que foi o que manteve o erro
+`Badge import did not contain any usable filters` na reimportação
+imediata. No
 Nuvio o pattern roda sobre o texto do stream (nome, descrição,
 filename, addon e detalhes parseados), então os filtros leem os
 marcadores dos formatters (`🔊 PT` original, `♪ PT` deste backup,

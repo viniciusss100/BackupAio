@@ -488,6 +488,21 @@ for (const { expr, where } of expressions) {
   for (const [f, texto, esperado] of casosFusion)
     if (fusionHit(f, texto) !== esperado)
       fail("Prokyo", `filter Fusion '${f?.name}' caso '${texto}': esperado ${esperado}`);
+  // Arquivo Fusion separado (URL própria p/ Nuvio, sem o schema
+  // AIOStreams e sem cache velho do badges.json): só groups/filters,
+  // idênticos aos do dual-schema, e o parser do Nuvio (name/pattern
+  // não vazios) precisa enxergar os 249 filtros utilizáveis.
+  const fusionPack = JSON.parse(readFileSync(
+    join(root, "Selos/Prokyo/fusion.json"), "utf8"));
+  if (Object.keys(fusionPack).sort().join(",") !== "filters,groups")
+    fail("Prokyo", "fusion.json com chaves além de groups/filters");
+  if (JSON.stringify(fusionPack.groups) !== JSON.stringify(badgesPack.groups) ||
+      JSON.stringify(fusionPack.filters) !== JSON.stringify(fusionFilters))
+    fail("Prokyo", "fusion.json diverge dos groups/filters do badges.json");
+  const utilizaveis = (fusionPack.filters || []).filter(
+    (f) => f.name?.trim() && f.pattern?.trim());
+  if (utilizaveis.length !== 249)
+    fail("Prokyo", `fusion.json com ${utilizaveis.length} filtros utilizáveis (esperados 249)`);
   if (!Array.isArray(badges) || badges.length !== 249)
     fail("Prokyo", `badges modificados com ${badges?.length} itens (esperados 249)`);
   for (const b of badges) {
