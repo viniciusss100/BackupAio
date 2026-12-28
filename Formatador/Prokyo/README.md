@@ -40,8 +40,15 @@ só acende pela evidência do filename (`DUBLADO`, `DUAL AUDIO`,
 Fusion); release com áudio PT confirmado só pela faixa (Remux do
 topo, filename sem DUAL) continua sem tag.
 
-A versão adaptada preserva esse layout e só prefixa o trecho
-`🔊 PT ·`/`SUB PT ·` no início do name. Aplique assim:
+A versão adaptada preserva esse layout, prefixa o trecho
+`🔊 PT ·`/`SUB PT ·` no início do name e acrescenta uma linha de
+fonte no fim da description — `addon / indexador → serviço`
+(`{addon.name}`, `{stream.indexer}`, `{service.name}`/`{service.id}`,
+só os campos que existirem). Sem ela os selos de addon, serviço e
+indexador não acendem no Nuvio: o pattern Fusion é regex sobre o
+texto e o reduzido original não emite nenhum dos três (o badge do
+AIOStreams lê os campos estruturados `addon`/`indexer`/`service`).
+Aplique assim:
 
 1. Importe/cole o JSON completo
    [`reduzido-selos.json`](https://raw.githubusercontent.com/viniciusss100/BackupAio/refs/heads/main/Formatador/Prokyo/reduzido-selos.json)
@@ -49,10 +56,14 @@ A versão adaptada preserva esse layout e só prefixa o trecho
 2. Campo **name**: substitua pelo conteúdo inteiro de
    `reduzido-name.txt` (trecho de selo + name original).
 3. Campo **description**: substitua pelo conteúdo de
-   `reduzido-description.txt` (`{stream.filename}`, como no original).
-4. Salve e pesquise de novo (ex.: GoT S01E01): Remux com áudio PT
-   mostra `🔊 PT · 34.25 GB · ...` no name e a tag de áudio PT;
-   só-legendado mostra `SUB PT · ...` e não ganha a tag de áudio.
+   `reduzido-description.txt` (filename + linha de fonte).
+4. Reimporte `Selos/Prokyo/fusion.json` (250 filtros; aliases de
+   serviço por nome real e selo ProwJack) e salve o formatter.
+5. Pesquise de novo (ex.: GoT S01E01): Remux com áudio PT mostra
+   `🔊 PT · 34.25 GB · ...` no name e a tag de áudio PT; só-legendado
+   mostra `SUB PT · ...` e não ganha a tag de áudio. A description
+   ganha a linha `ProwJack → TorBox` (ou addon/indexador/serviço do
+   stream) e os selos correspondentes acendem.
 
 Ben The Men/BTM e anime Multi-ToonsHub/Varyg entram pela categoria
 `Audio PT indicado` do conjunto Prokyo (e pela evidência do filename
