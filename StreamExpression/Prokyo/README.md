@@ -31,12 +31,15 @@ padrões duplicariam e o score contaria em dobro).
 - Selo dublado (`Selos/selo_dublado.json`) e quick filter [Dub]
   (`Selos/filtros.json`) reconhecem o texto `Audio PT confirmado` /
   `Audio PT indicado`, além das evidências que já reconheciam (🇧🇷,
-  linha `♪ PT`, filename). Mas o selo é regex sobre o texto: release
-  com áudio PT confirmado só pela faixa do probe (filename sem
-  DUAL/Multi) só acende se o formatter expuser a evidência. O
-  formatter do Prokyo não expõe; cole `Formatador/Prokyo/name-selo.txt`
-  no fim do campo name dele para emitir 🇧🇷/💬 pelas categorias.
-  `Legenda PT confirmada/indicada` não acende selo nem passa no [Dub].
+  linha `♪ PT` do formatter deste backup, filename). Com o formatter
+  original do Prokyo, o name já expõe a evidência como `🔊 PT ·`
+  (categoria Preferred `Dublado PT` em cache/sem cache) e a legenda
+  como `SUB PT ·`: selo e [Dub] reconhecem `🔊 PT/PT-BR`, nunca
+  `SUB PT` sozinho nem `🔊 EN`. O trecho opcional
+  `Formatador/Prokyo/name-selo.txt` continua disponível para formatter
+  que não exponha marcador de áudio no texto, emitindo 🇧🇷/💬 pelas
+  categorias. `Legenda PT confirmada/indicada` não acende selo nem
+  passa no [Dub].
 
 ## Limites
 
@@ -56,6 +59,7 @@ Substituindo os conjuntos equivalentes, nesta ordem:
    Preferred (3 tiers).
 4. `Selos/selo_dublado.json` e `Selos/filtros.json` nos selos/quick
    filters do Nuvio.
-5. `Formatador/Prokyo/name-selo.txt` no fim do campo name do
-   formatter (sem isso, dublado confirmado só pelo probe fica sem
-   selo).
+5. Opcional, só para formatter sem marcador de áudio no name:
+   `Formatador/Prokyo/name-selo.txt` no fim do campo name. Com o
+   formatter original do Prokyo (`🔊 PT ·`) ou o deste backup
+   (`♪ PT`/`🇧🇷`), não precisa.
