@@ -22,7 +22,8 @@ padrões duplicariam e o score contaria em dobro).
   Bitrate (Estimate) → Seeders** (diferente do conjunto Preferred, onde
   o idioma já está codificado no score e o critério Stream Expressions
   sai).
-- `dual/multi Ben The Men`, `dual/multi BTM` e anime
+- `dual/multi Ben The Men`, `dual/multi BTM`, `dual/multi JXF`,
+  `dual/multi LuanHarper`, `dual/multi LUP1N` e anime
   `multi ToonsHub`/`multi VARYG` entram em `Audio PT pelo nome` (logo,
   `Audio PT indicado`): dublado, sem penalidade de grupo. Os ramos que
   classificavam Ben The Men como legenda por distribuição/arquivo
@@ -43,8 +44,8 @@ padrões duplicariam e o score contaria em dobro).
 
 ## Limites
 
-Total SEL de 48.697 caracteres, perto do teto default do AIOStreams
-(50.000); maior expressão com 2.956 caracteres (teto 3.000). Instância
+Total SEL de 48.804 caracteres, perto do teto default do AIOStreams
+(50.000); maior expressão com 2.993 caracteres (teto 3.000). Instância
 com teto menor que o default rejeita o conjunto inteiro ao salvar.
 `scripts/validate.mjs` trava contagens, referências internas e tetos.
 

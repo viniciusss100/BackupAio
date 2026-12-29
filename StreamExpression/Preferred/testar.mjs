@@ -952,5 +952,32 @@ check("anime: legendado PT confirmado abaixo de todo dublado; filme Multi-BiOMA 
   byIdAn("anime-legendado-pt").score < byIdAn("anime-multi-toonshub").score &&
   byIdAn("filme-multi-bioma").cat === "Possivel audio PT");
 
-console.log(`Casos: ${cases.length} + ${screenshot.length} + ${screenshot2.length} + ${screenshot3.length} + ${screenshot4.length} (screenshots) + ${trash.length} (trash) + ${hier.length} (hierarquia) + ${print0827.length} (falso BluRay) + ${print0838.length} (print 08:38) + ${print0911.length} (print 09:11) + ${print0933.length} (print 09:33) + ${print0942.length} (print 09:42) + ${tulsa.length} (Tulsa/bitrate) + ${tenzing.length} (Tenzing/LQ) + ${clayface.length} (Clayface/LQ) + ${benBtm.length} (Ben/BTM) + ${anime.length} (anime) | erros: ${errors}`);
+// Grupos BR novos (pedido Ethan 2026-12-28): dual/multi-JXF,
+// dual/multi-LuanHarper e dual/multi-LUP1N sao audio PT provavel/
+// possivel como os demais dual-<grupo BR>; grupo sozinho nao promove
+// e em anime o dual-<grupo BR> continua provavel (multi solto nao).
+const gruposNovos = [
+  { id: "dual-jxf", filename: "Filme.2026.2160p.WEB-DL.DDP5.1.DUAL-JXF.mkv", bitrate: 20, cached: true },
+  { id: "multi-jxf", filename: "Filme.2026.2160p.WEB-DL.DDP5.1.MULTI-JXF.mkv", bitrate: 20, cached: true },
+  { id: "dual-luanharper", filename: "Filme.2026.2160p.WEB-DL.DDP5.1.DUAL-LuanHarper.mkv", bitrate: 20, cached: true },
+  { id: "multi-luanharper", filename: "Filme.2026.2160p.WEB-DL.DDP5.1.MULTI-LuanHarper.mkv", bitrate: 20, cached: true },
+  { id: "dual-lup1n", filename: "Filme.2026.2160p.WEB-DL.DDP5.1.DUAL-LUP1N.mkv", bitrate: 20, cached: true },
+  { id: "multi-lup1n", filename: "Filme.2026.2160p.WEB-DL.DDP5.1.MULTI-LUP1N.mkv", bitrate: 20, cached: true },
+  { id: "jxf-sozinho", filename: "Filme.2026.2160p.WEB-DL.DDP5.1-JXF.mkv", bitrate: 20, cached: true },
+  { id: "anime-dual-jxf", filename: "Anime.2026.1080p.WEB-DL.DUAL-JXF.mkv", bitrate: 8, cached: true, isAnime: true },
+  { id: "anime-multi-lup1n", filename: "Anime.2026.1080p.WEB-DL.MULTI-LUP1N.mkv", bitrate: 8, cached: true, isAnime: true },
+].map(enrich);
+const sgn = byScore(gruposNovos);
+console.log("--- grupos novos JXF/LuanHarper/LUP1N (so score) ---");
+for (const s of sgn) console.log(`score=${s.score} bitrate=${s.bitrate} ${s.id} categoria=${s.cat ?? "(nenhuma)"}`);
+const byIdGn = (id) => gruposNovos.find((s) => s.id === id);
+check("grupos novos: dual/multi-JXF, LuanHarper e LUP1N sao audio PT (600 mil)",
+  ["dual-jxf", "multi-jxf", "dual-luanharper", "multi-luanharper", "dual-lup1n", "multi-lup1n"]
+    .every((id) => ["Possivel audio PT", "Audio PT provavel (Included)"].includes(byIdGn(id).cat)));
+check("grupos novos: JXF sozinho nao promove; anime dual-JXF provavel, multi-LUP1N nao",
+  byIdGn("jxf-sozinho").cat === null &&
+  byIdGn("anime-dual-jxf").cat === "Audio PT provavel (Included)" &&
+  byIdGn("anime-multi-lup1n").cat === null);
+
+console.log(`Casos: ${cases.length} + ${screenshot.length} + ${screenshot2.length} + ${screenshot3.length} + ${screenshot4.length} (screenshots) + ${trash.length} (trash) + ${hier.length} (hierarquia) + ${print0827.length} (falso BluRay) + ${print0838.length} (print 08:38) + ${print0911.length} (print 09:11) + ${print0933.length} (print 09:33) + ${print0942.length} (print 09:42) + ${tulsa.length} (Tulsa/bitrate) + ${tenzing.length} (Tenzing/LQ) + ${clayface.length} (Clayface/LQ) + ${benBtm.length} (Ben/BTM) + ${anime.length} (anime) + ${gruposNovos.length} (grupos novos) | erros: ${errors}`);
 process.exit(errors ? 1 : 0);
