@@ -90,7 +90,7 @@ origem à mescla de `Preferred/`; não importe os dois ao mesmo tempo.
 ### Nuvio
 
 - **Selos/badges:** importe `Selos/selo_dublado.json` pela URL raw no campo de
-  badge URLs (Fusion badge URLs). São 30 selos em 7 grupos (idioma,
+  badge URLs (Fusion badge URLs). São 31 selos em 8 grupos (idioma, PACK,
   resolução, fonte, tecnologia de vídeo, codec, bit depth e áudio). O
   selo de idioma só aparece com evidência de **áudio** PT: a tag 🇧🇷 do
   formatter ou marcador de áudio no nome do arquivo (`DUBLADO`,

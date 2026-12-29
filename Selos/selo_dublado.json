@@ -48,6 +48,13 @@
       "color": "#00000000",
       "borderColor": "#00000000",
       "isExpanded": true
+    },
+    {
+      "id": "other",
+      "name": "Other",
+      "color": "#00000000",
+      "borderColor": "#00000000",
+      "isExpanded": true
     }
   ],
   "filters": [
@@ -434,6 +441,19 @@
       "name": "DTS",
       "pattern": "(?i)\\bdts\\b(?![\\s._:-]*(x|hd))",
       "imageURL": "https://raw.githubusercontent.com/leonevz/Elite-Badges/main/Badges/dts.png",
+      "tagColor": "#00000000",
+      "borderColor": "#66FFFFFF",
+      "textColor": "#FFFFFFFF",
+      "tagStyle": "filled",
+      "isEnabled": true,
+      "type": "filter"
+    },
+    {
+      "id": "pack",
+      "groupId": "other",
+      "name": "PACK",
+      "pattern": "(?i)(?:^|[·|•]\\s*)PACK(?=\\s*(?:[·|•]|$)|\\s+\\S+\\s*(?:/|→))|\\bS\\d{1,2}\\b(?![ ._-]*(?:E|EP|Episode)[ ._-]?\\d)|\\bS\\d{1,2}[ ._-]?E\\d{1,3}(?:[ ._-]*E\\d{1,3}|[ ._-]*-[ ._-]*E?\\d{1,3})\\b|\\bseasons?[ ._-]+\\d{1,2}[ ._-]*(?:-|~|to)[ ._-]*\\d{1,2}\\b|\\b(?:complete|completa?s?|integral)[ ._-]+(?:series|s[ée]rie|seasons?|temporadas?|collection|cole[çc][ãa]o|saga|trilogy|trilogia|pack)\\b|\\b(?:series|s[ée]rie|seasons?|temporadas?|collection|cole[çc][ãa]o|saga|trilogy|trilogia|pack)[ ._-]+(?:complete|completa?s?|integral)\\b|\\bseason[ ._-]+pack\\b|^.*\\bcomplete\\b(?![ ._-]*(?:(?:4k|2160p|uhd|pal|ntsc)[ ._-]*)*(?:blu[ ._-]?ray|bd(?:25|50|66|100)?|dvd[r59]?)(?![a-z0-9]))(?!.*[^a-z0-9](?:(?:19|20)\\d\\d(?![a-z0-9])|S\\d{1,2}[ ._-]*(?:EP?|Episode)[ ._-]?\\d))|^.*\\bintegrale?\\b(?!.*[^a-z0-9](?:(?:19|20)\\d\\d(?![a-z0-9])|S\\d{1,2}[ ._-]*(?:EP?|Episode)[ ._-]?\\d))",
+      "imageURL": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/pack.svg?v=5",
       "tagColor": "#00000000",
       "borderColor": "#66FFFFFF",
       "textColor": "#FFFFFFFF",
