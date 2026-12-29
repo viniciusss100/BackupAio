@@ -499,6 +499,7 @@ for (const { expr, where } of expressions) {
     join(root, "Formatador/Prokyo/reduzido-selos.json"), "utf8"));
   if (Object.keys(reduzido).sort().join(",") !== "description,name" ||
       !reduzido.name?.startsWith(trecho.trim()) ||
+      !reduzido.name.includes("{stream.seasonPack::istrue[\"PACK · \"||\"\"]}") ||
       !reduzido.name.includes("{stream.size::bytes}") ||
       !reduzido.name.includes("{stream.seScore}") ||
       !reduzido.description.startsWith("{stream.filename}") ||
@@ -605,6 +606,28 @@ for (const { expr, where } of expressions) {
   for (const [f, texto, esperado] of casosFusion)
     if (fusionHit(f, texto) !== esperado)
       fail("Prokyo", `filter Fusion '${f?.name}' caso '${texto}': esperado ${esperado}`);
+  const fusionPackFilter = fusionById("pack");
+  const casosPack = [
+    ["Show.S01.1080p.WEB-DL.mkv", true],
+    ["Show.[S01-08].2160p.mkv", true],
+    ["Show Seasons 1-8 1080p", true],
+    ["Show Temporada Completa 1080p", true],
+    ["Show.S01E01-E02.1080p.mkv", true],
+    ["Show.S01E01-02.1080p.mkv", true],
+    ["4K · PACK Torz / TheRARBG → TorBox Show.S01E01.mkv", true],
+    ["Show S01 Show.S01E01.mkv", true],
+    ["Show.S01E01.1080p.mkv", false],
+    ["Show.S01-E01.mkv", false],
+    ["Show Season 1 Episode 1", false],
+    ["Movie.2026.Complete.BluRay.1080p.mkv", false],
+    ["Movie.Complete.2026.1080p.mkv", false],
+    ["Movie.2026.REPACK.1080p.mkv", false],
+    ["The Pack 2026 1080p", false],
+    ["Show.S01E01-1080p.WEB-DL.mkv", false],
+  ];
+  for (const [texto, esperado] of casosPack)
+    if (fusionHit(fusionPackFilter, texto) !== esperado)
+      fail("Prokyo", `filter Fusion PACK caso '${texto}': esperado ${esperado}`);
   // Arquivo Fusion separado (URL própria p/ Nuvio, sem o schema
   // AIOStreams e sem cache velho do badges.json): só groups/filters,
   // idênticos aos do dual-schema, e o parser do Nuvio (name/pattern
@@ -629,6 +652,9 @@ for (const { expr, where } of expressions) {
   }
   const badgePt = badges.find((b) => b.label === "Áudio em português");
   const badgeLeg = badges.find((b) => b.label === "Legendas em português");
+  const badgePack = badges.find((b) => b.label === "PACK");
+  if (JSON.stringify(badgePack?.fields) !== JSON.stringify(["name", "description", "filename", "folderName"]))
+    fail("Prokyo", "badge PACK sem fields name/description/filename/folderName");
   const hit = (b, valores) => valores.some((v) => new RegExp(b.match, "i").test(v));
   const casosBadge = [
     [badgePt, ["Dublado PT"], true], [badgePt, ["Dublado PT - em cache"], true],
@@ -640,6 +666,10 @@ for (const { expr, where } of expressions) {
     [badgePt, ["Dublado EN - em cache", "Legendado PT - em cache"], false],
     [badgeLeg, ["Legendado PT"], true], [badgeLeg, ["SUB PT · 4K"], true],
     [badgeLeg, ["Legenda PT confirmada"], true], [badgeLeg, ["Dublado PT"], false],
+    [badgePack, ["Show.S01.1080p.WEB-DL.mkv"], true],
+    [badgePack, ["4K · PACK Torz / TheRARBG → TorBox"], true],
+    [badgePack, ["Show.S01E01.1080p.mkv"], false],
+    [badgePack, ["Movie.2026.REPACK.1080p.mkv"], false],
   ];
   for (const [b, valores, esperado] of casosBadge)
     if (!b || hit(b, valores) !== esperado)
@@ -698,6 +728,30 @@ for (const { expr, where } of expressions) {
           fail("Selos/selo_dublado.json", `selo lang-pt ${esperado ? "não acende" : "acende"} em "${texto}"`);
     }
   }
+  // PACK nos selos do Ethan: mesmo pattern do Prokyo (AIOStreams app lê
+  // pack Fusion como está; Nuvio lê groups/filters). Temporada/faixa/
+  // completo e marcador PACK do formatter acendem; episódio solto,
+  // Complete BluRay de filme, REPACK e título "Pack" não.
+  {
+    const pack = (selos.filters || []).find((f) => f.id === "pack");
+    if (!pack) fail("Selos/selo_dublado.json", "selo pack ausente");
+    else {
+      const rx = new RegExp(pack.pattern.replace(/^\(\?i\)/, ""), "i");
+      const casos = [
+        ["Show.S01.1080p.WEB-DL.mkv", true],
+        ["Show.[S01-08].2160p.mkv", true],
+        ["Show.S01E01-E02.1080p.mkv", true],
+        ["⛓️ [TB] ⚡ • Torz • 🇧🇷 🟣 4K REMUX • PACK", true],
+        ["Show.S01E01.1080p.mkv", false],
+        ["Movie.2026.Complete.BluRay.1080p.mkv", false],
+        ["Movie.2026.REPACK.1080p.mkv", false],
+        ["The Pack 2026 1080p", false],
+      ];
+      for (const [texto, esperado] of casos)
+        if (rx.test(texto) !== esperado)
+          fail("Selos/selo_dublado.json", `selo pack ${esperado ? "não acende" : "acende"} em "${texto}"`);
+    }
+  }
   const filtros = loadJson("Selos/filtros.json");
   const nomesFiltro = new Set();
   for (const f of filtros.quickFilters || []) {
@@ -706,6 +760,10 @@ for (const { expr, where } of expressions) {
     if (!Array.isArray(f.fields) || !f.fields.length)
       fail("Selos/filtros.json", `quick filter ${f.name} sem fields`);
   }
+  const filtroPack = (filtros.quickFilters || []).find((f) => f.name === "[Pack]");
+  if (!filtroPack || JSON.stringify(filtroPack.fields) !==
+      JSON.stringify(["name", "description", "filename", "folderName"]))
+    fail("Selos/filtros.json", "quick filter [Pack] ausente ou sem fields name/description/filename/folderName");
   const tiersEsperados = ["4K remux", "1080p remux", "4K Blu-ray encode", "1080p Blu-ray encode",
     "4K WEB-DL", "4K WEBRip", "1080p WEB-DL", "1080p WEBRip", "720p and HD", "Other known HD"];
   // Limites de importação do player (StreamRanking.kt, NuvioTV e
