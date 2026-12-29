@@ -79,7 +79,7 @@ Opcionais, conforme o uso:
   uso antes de importar (ex.: a exclusão atual remove TorBox sem cache).
 - **Regex de exclusão:** `Regex/excluded-regex.json` (extensões como
   iso, zip, rar, exe).
-- **Release groups:** `ReleaseGroups/release-groups.json` (478 grupos
+- **Release groups:** `ReleaseGroups/release-groups.json` (481 grupos
   brasileiros).
 - **CSS:** `AiostreamsApp.css`, tema da lista de versões, se a sua
   instância suportar CSS customizado. Só apresentação.

@@ -212,7 +212,7 @@
           {
             "field": "TITLE",
             "operator": "MATCHES",
-            "value": "(?:dual|multi)[._-](?:www[._-]?)?(?:freddiegellar|freedomhd|fusion|g4ris|gjumandi|gmn|gong|got|gris|gueira|inss|izards|jk|jkr|joekerr|jus|kallango|lapumia|lcd|levaculik|lmb|ltda|lucano22|lukas|madruga|marotinhos|master|mdg|mdl|mico|micoleaodublado|mlh)\\b"
+            "value": "(?:dual|multi)[._-](?:www[._-]?)?(?:freddiegellar|freedomhd|fusion|g4ris|gjumandi|gmn|gong|got|gris|gueira|inss|izards|jk|jkr|joekerr|jus|jxf|kallango|lapumia|lcd|levaculik|lmb|ltda|luanharper|lucano22|lukas|lup1n|madruga|marotinhos|master|mdg|mdl|mico)\\b"
           },
           {
             "field": "TITLE",
@@ -222,7 +222,7 @@
           {
             "field": "TITLE",
             "operator": "MATCHES",
-            "value": "(?:dual|multi)[._-](?:www[._-]?)?(?:spaghettimancer|tars|thecs|thr|tijuco|titans|tontom|tossato|treecher|troidex|tupac|unknown96|upd|vnlls|wastake|witchhunter|wtv|wyrm|xar|xiquexique|xprince00|yatogam1|zmg|znm|pia|bludv|starckfilmes)\\b"
+            "value": "(?:dual|multi)[._-](?:www[._-]?)?(?:micoleaodublado|mlh|spaghettimancer|tars|thecs|thr|tijuco|titans|tontom|tossato|treecher|troidex|tupac|unknown96|upd|vnlls|wastake|witchhunter|wtv|wyrm|xar|xiquexique|xprince00|yatogam1|zmg|znm|pia|bludv|starckfilmes)\\b"
           }
         ],
         "minimumRemaining": 0
@@ -337,7 +337,7 @@
           {
             "field": "TITLE",
             "operator": "MATCHES",
-            "value": "(?:dual|multi)[._-](?:www[._-]?)?(?:freddiegellar|freedomhd|fusion|g4ris|gjumandi|gmn|gong|got|gris|gueira|inss|izards|jk|jkr|joekerr|jus|kallango|lapumia|lcd|levaculik|lmb|ltda|lucano22|lukas|madruga|marotinhos|master|mdg|mdl|mico|micoleaodublado|mlh)\\b"
+            "value": "(?:dual|multi)[._-](?:www[._-]?)?(?:freddiegellar|freedomhd|fusion|g4ris|gjumandi|gmn|gong|got|gris|gueira|inss|izards|jk|jkr|joekerr|jus|jxf|kallango|lapumia|lcd|levaculik|lmb|ltda|luanharper|lucano22|lukas|lup1n|madruga|marotinhos|master|mdg|mdl|mico)\\b"
           },
           {
             "field": "TITLE",
@@ -377,7 +377,7 @@
           {
             "field": "TITLE",
             "operator": "MATCHES",
-            "value": "(?:dual|multi)[._-](?:www[._-]?)?(?:spaghettimancer|tars|thecs|thr|tijuco|titans|tontom|tossato|treecher|troidex|tupac|unknown96|upd|vnlls|wastake|witchhunter|wtv|wyrm|xar|xiquexique|xprince00|yatogam1|zmg|znm|pia|bludv|starckfilmes)\\b"
+            "value": "(?:dual|multi)[._-](?:www[._-]?)?(?:micoleaodublado|mlh|spaghettimancer|tars|thecs|thr|tijuco|titans|tontom|tossato|treecher|troidex|tupac|unknown96|upd|vnlls|wastake|witchhunter|wtv|wyrm|xar|xiquexique|xprince00|yatogam1|zmg|znm|pia|bludv|starckfilmes)\\b"
           },
           {
             "field": "TITLE",
@@ -477,7 +477,7 @@
           {
             "field": "TITLE",
             "operator": "MATCHES",
-            "value": "(?:dual|multi)[._-](?:www[._-]?)?(?:freddiegellar|freedomhd|fusion|g4ris|gjumandi|gmn|gong|got|gris|gueira|inss|izards|jk|jkr|joekerr|jus|kallango|lapumia|lcd|levaculik|lmb|ltda|lucano22|lukas|madruga|marotinhos|master|mdg|mdl|mico|micoleaodublado|mlh)\\b"
+            "value": "(?:dual|multi)[._-](?:www[._-]?)?(?:freddiegellar|freedomhd|fusion|g4ris|gjumandi|gmn|gong|got|gris|gueira|inss|izards|jk|jkr|joekerr|jus|jxf|kallango|lapumia|lcd|levaculik|lmb|ltda|luanharper|lucano22|lukas|lup1n|madruga|marotinhos|master|mdg|mdl|mico)\\b"
           },
           {
             "field": "TITLE",
@@ -517,7 +517,7 @@
           {
             "field": "TITLE",
             "operator": "MATCHES",
-            "value": "(?:dual|multi)[._-](?:www[._-]?)?(?:spaghettimancer|tars|thecs|thr|tijuco|titans|tontom|tossato|treecher|troidex|tupac|unknown96|upd|vnlls|wastake|witchhunter|wtv|wyrm|xar|xiquexique|xprince00|yatogam1|zmg|znm|pia|bludv|starckfilmes)\\b"
+            "value": "(?:dual|multi)[._-](?:www[._-]?)?(?:micoleaodublado|mlh|spaghettimancer|tars|thecs|thr|tijuco|titans|tontom|tossato|treecher|troidex|tupac|unknown96|upd|vnlls|wastake|witchhunter|wtv|wyrm|xar|xiquexique|xprince00|yatogam1|zmg|znm|pia|bludv|starckfilmes)\\b"
           },
           {
             "field": "TITLE",
@@ -602,7 +602,7 @@
           {
             "field": "GROUP",
             "operator": "IS",
-            "value": "Berto,xbmingame,Anitsu,Coringa,KUCHU,AndersonDJ,princeputt20,BlurayHT,SUPERSIZE,JoeKerr,NIMA4K,Vict0r,jefspfc,curvamorbach,HomeTheater,KHEZU,GHSTBNY,C.A.A,TombDoc,BRF,CartoonNOW,DMTIVD,jhonatan28,machado98,Artgenone,Vietnam,barbosa96,JK,Mersenne,LoboGhost,Jeffe,tokar86a,Unknown96,RICKSZ,SpartacusBR,Max78,BAKED,nukmasta,HDCLUB,LAZERS,ESiR,Levaculik,WARHD,yeezus,b1guuuu,Mont,TunAnuT,TELAQUENTE,SyncTeam,Highvoltage,insinuendo,PCH,G.O.A.T,JR,nLiBRA,Coys"
+            "value": "Berto,xbmingame,Anitsu,Coringa,KUCHU,AndersonDJ,princeputt20,BlurayHT,SUPERSIZE,JoeKerr,NIMA4K,Vict0r,jefspfc,curvamorbach,HomeTheater,KHEZU,GHSTBNY,C.A.A,TombDoc,BRF,CartoonNOW,DMTIVD,jhonatan28,machado98,Artgenone,Vietnam,barbosa96,JK,JXF,LuanHarper,LUP1N,Mersenne,LoboGhost,Jeffe,tokar86a,Unknown96,RICKSZ,SpartacusBR,Max78,BAKED,nukmasta,HDCLUB,LAZERS,ESiR,Levaculik,WARHD,yeezus,b1guuuu,Mont,TunAnuT,TELAQUENTE,SyncTeam,Highvoltage,insinuendo,PCH,G.O.A.T,JR,nLiBRA,Coys"
           },
           {
             "field": "GROUP",

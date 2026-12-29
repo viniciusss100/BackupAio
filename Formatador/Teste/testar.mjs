@@ -187,6 +187,19 @@ const casosSeloAudio = [
   ["Proxies.2026.2160p.NF.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265.DUAL-C76", true],
   ["Proxies.2026.2160p.NF.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265.DUAL-CYPHER", true],
   ["Proxies.2026.720p.NF.WEB-DL.DUAL.DDP5.1.Atmos.H.264-FLUX", false],
+  // Grupos BR novos (2026-12-28): dual/multi-JXF, LuanHarper e LUP1N
+  // acendem selo e passam no [Dub]; grupo sozinho, NAO DUBLADO, [LEG]
+  // e Tags A sem PT nao acendem (excecao [LEG] segue ToonsHub/Varyg).
+  ["Filme.2026.2160p.WEB-DL.DUAL-JXF.mkv", true],
+  ["Filme.2026.2160p.WEB-DL.MULTI-JXF.mkv", true],
+  ["Filme.2026.2160p.WEB-DL.DUAL-LuanHarper.mkv", true],
+  ["Filme.2026.2160p.WEB-DL.MULTI-LuanHarper.mkv", true],
+  ["Filme.2026.2160p.WEB-DL.DUAL-LUP1N.mkv", true],
+  ["Filme.2026.2160p.WEB-DL.MULTI-LUP1N.mkv", true],
+  ["Filme.2026.2160p.WEB-DL-JXF.mkv", false],
+  ["Filme.2026.2160p.WEB-DL.NAO.DUBLADO.DUAL-JXF.mkv", false],
+  ["Anime.2026.1080p.WEB-DL.[LEG].DUAL-JXF.mkv", false],
+  ["Anime.2026.1080p.WEB-DL.DUAL-LUP1N.{Tags:A=ja,en;S=ptbr}.mkv", false],
 ];
 // Fundo do selo como o Prokyo Fusion: tagColor transparente (imagem
 // sobre o card escuro), texto/borda visíveis — texto/borda também
@@ -355,6 +368,15 @@ const casosRanking = [
   ["print-multi-czech-spanish-2160", "En.Nombre.De.Otro.2026.MULTi.CZECH.SPANiSH.2160p.DV.HDR10.x265.DDP.5.1", 3],
   ["print-multi-czech-spanish-1080", "En.Nombre.De.Otro.2026.MULTi.CZECH.SPANiSH.1080p.x264.DDP.5.1", 0],
   ["print-dual-flux-720", "Proxies.2026.720p.NF.WEB-DL.DUAL.DDP5.1.Atmos.H.264-FLUX", 53],
+  // Grupos BR novos (2026-12-28): dual/multi-JXF, LuanHarper e LUP1N
+  // na banda de audio (6000) + qualidade + Tier 1 do grupo (10);
+  // grupo sozinho so Tier 1; [LEG]/NAO DUBLADO vetam como os demais.
+  ["dual-jxf-2160", "Filme.2026.2160p.WEB-DL.DUAL-JXF", 6210],
+  ["multi-luanharper-2160", "Filme.2026.2160p.WEB-DL.MULTI-LuanHarper", 6210],
+  ["dual-lup1n-2160", "Filme.2026.2160p.WEB-DL.DUAL-LUP1N", 6210],
+  ["jxf-sozinho-1080", "Filme.2026.1080p.WEB-DL-JXF", 130],
+  ["anime-leg-dual-jxf", "Anime.2026.1080p.WEB-DL.[LEG].DUAL-JXF", 1130],
+  ["nao-dublado-dual-jxf", "Filme.2026.1080p.WEB-DL.NAO.DUBLADO.DUAL-JXF", -1870],
 ];
 for (const arquivo of ["Nuvio/ordenacao_usenet_nativo.json"]) {
   const perfil = JSON.parse(readFileSync(join(raiz, arquivo), "utf8")).profile;
@@ -619,6 +641,12 @@ casosNuvio.push(
       "stream.resolution": "1080p", "stream.quality": "WEB-DL",
       "stream.filename": "Em.Nome.De.Outro.2026.MULTi.PORTUGUESE.SPANiSH.1080p.WEB-DL.x264.AAC.5.1" },
     "• 🇧🇷 🔵 FHD WEB-DL", "💬"],
+  ["usenet-dual-jxf-sem-idioma",
+    { "stream.type": "usenet", "service.shortName": "Usenet", "service.cached": true,
+      "addon.name": "Built-in Usenet", "stream.languages": [],
+      "stream.resolution": "2160p", "stream.quality": "WEB-DL",
+      "stream.filename": "Filme.2026.2160p.WEB-DL.DUAL-JXF" },
+    "• 🇧🇷 🟣 4K WEB-DL", "💬"],
   ["usenet-multi-czech-sem-pt",
     { "stream.type": "usenet", "service.shortName": "Usenet", "service.cached": true,
       "addon.name": "Built-in Usenet", "stream.languages": [],
