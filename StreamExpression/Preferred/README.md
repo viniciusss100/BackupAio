@@ -32,7 +32,7 @@ O Prokio já é um sistema de ordenação completo em três camadas:
    esse índice que ordena: a ordem da lista é a prioridade.
 
 O que o Included tinha de útil e o Prokio não cobria por completo: a
-lista de **147 keywords `dual/multi-<grupo BR>`** (dual de grupo brasileiro é
+lista de **152 keywords `dual/multi-<grupo BR>`** (dual de grupo brasileiro é
 áudio PT provável mesmo sem marcador PT no nome) e grupos BR soltos
 como indício fraco.
 
@@ -41,7 +41,7 @@ como indício fraco.
 | Arquivo | Conteúdo |
 | --- | --- |
 | `preferred-stream-expressions.json` | Só **3 tiers grossos**: `Audio PT` (verificado/confirmado/possível/provável) → `Legenda PT ou indicio` → outras opções. A prioridade fina mora no score (abaixo), não no tier. |
-| `ranked-stream-expressions.json` | As 61 do Prokio + 3 categorias novas: `Audio PT provavel (Included)` = keyword `dual-<grupo>` (147, incl. `dual-btm`/`multi-btm` e `multi-toonshub`/`multi-varyg`) ou padrão `Dublagem sem idioma explicito` (`DUBLADO` sem `NAO/SEM` antes); `Indicio PT (grupos Included)` = 22 keywords de grupo/marcador BR soltos (`brstream`, `eck`, `ptbr`, `ita-por` etc.); `Em cache - desempate` (+125). As categorias de idioma, que tinham score 0, agora carregam a prioridade de idioma em bônus escalonados (tabela abaixo). |
+| `ranked-stream-expressions.json` | As 61 do Prokio + 3 categorias novas: `Audio PT provavel (Included)` = keyword `dual-<grupo>` (152, incl. `dual-btm`/`multi-btm`, `multi-toonshub`/`multi-varyg` e `dual/multi-jxf`, `dual/multi-luanharper`, `dual/multi-lup1n`) ou padrão `Dublagem sem idioma explicito` (`DUBLADO` sem `NAO/SEM` antes); `Indicio PT (grupos Included)` = 22 keywords de grupo/marcador BR soltos (`brstream`, `eck`, `ptbr`, `ita-por` etc.); `Em cache - desempate` (+125). As categorias de idioma, que tinham score 0, agora carregam a prioridade de idioma em bônus escalonados (tabela abaixo). |
 | `ranked-regex-patterns.json` | Os 42 padrões do Prokio + 2 de anime (`Anime Tags audio sem PT`, `Anime legenda declarada`); `PT Audio declarado` também lê `{Tags:A=...pt...}`. |
 | `testar.mjs` | Simulação determinística da ordenação (ver abaixo). |
 

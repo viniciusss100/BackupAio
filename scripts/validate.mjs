@@ -438,7 +438,8 @@ for (const { expr, where } of expressions) {
     fail("Prokyo", `total SEL ${total} caracteres (> 50.000, teto default do AIOStreams)`);
   const audioNome = ranked.find((e) => e.expression.startsWith("/* Audio PT pelo nome */"));
   for (const kw of ["dual ben the men", "multi ben the men", "dual btm", "multi btm",
-                    "multi toonshub", "multi varyg"])
+                    "multi toonshub", "multi varyg", "dual jxf", "multi jxf",
+                    "dual luanharper", "multi luanharper", "dual lup1n", "multi lup1n"])
     if (!audioNome?.expression.includes(`'${kw}'`))
       fail("Prokyo", `Audio PT pelo nome sem keyword '${kw}' (regra Ben/BTM/anime)`);
   // Selo dublado com formatter Prokyo: o selo é regex sobre texto e não
@@ -475,6 +476,10 @@ for (const { expr, where } of expressions) {
     ["Remux probe com bandeira do trecho", "4K · BluRay REMUX · DV · PACK 🇧🇷 Torz / TheRARBG → TorBox 34.25 GB · LOC · 101450 PTS Game.of.Thrones.S01E01.2160p.DoVi.HDR.BluRay.REMUX.HEVC.DTS-HD.MA.TrueHD.7.1.Atmos-PB69.mkv", true],
     ["DUAL do print", "4K · BluRay · DV · PACK DD+ · Zilean → TorBox 14.82 GB · ST · 93950 PTS Game.of.Thrones.S01E01.2160p.UHD.BluRay.TrueHD.7.1.Atmos.DV.HDR.x265-j3rico.DUAL-FRNcR.mkv", true],
     ["só-legendado com balão", "4K · BluRay REMUX · PACK 💬 Torz → TorBox Game.of.Thrones.S01E01.2160p.BluRay.REMUX.mkv Legenda PT confirmada", false],
+    ["DUAL-JXF (grupo novo)", "Filme.2026.2160p.WEB-DL.DUAL-JXF.mkv", true],
+    ["MULTI-LuanHarper (grupo novo)", "Filme.2026.2160p.WEB-DL.MULTI-LuanHarper.mkv", true],
+    ["DUAL-LUP1N (grupo novo)", "Filme.2026.2160p.WEB-DL.DUAL-LUP1N.mkv", true],
+    ["JXF sozinho não acende", "Filme.2026.2160p.WEB-DL-JXF.mkv", false],
   ];
   for (const [nome, texto, esperado] of casosSelo)
     if (seloRe.test(texto) !== esperado)
@@ -561,6 +566,10 @@ for (const { expr, where } of expressions) {
     [fusionPt, "Anime.S01E01.MULTI-ToonsHub.mkv", true],
     [fusionPt, "Anime.S01E01.MULTI-Varyg.mkv", true],
     [fusionPt, "Filme.2026.MULTI-BTM.mkv", true],
+    [fusionPt, "Filme.2026.DUAL-JXF.mkv", true],
+    [fusionPt, "Filme.2026.MULTI-LuanHarper.mkv", true],
+    [fusionPt, "Filme.2026.DUAL-LUP1N.mkv", true],
+    [fusionPt, "Anime.2026.[LEG].DUAL-JXF.mkv", false],
     [fusionPt, "Filme.2026.DUAL-Ben.The.Men.mkv", true],
     [fusionPt, "🔊 PT · 23.73 GB · LOC · Filme.2026.MULTI[Ben The Men].mkv", true],
     [fusionPt, "Filme.2026.NAO.DUBLADO.PT-BR.mkv", false],

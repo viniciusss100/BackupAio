@@ -83,7 +83,7 @@
       "id": "audio-em-portugues",
       "groupId": "language",
       "name": "Áudio em português",
-      "pattern": "(?i)^(?:Dublado PT(?: - (?:em|sem) cache)?|Audio PT|Audio PT confirmado|Audio PT indicado|Audio PT verificado na faixa|Audio PT confirmado pela fonte|Possivel audio PT|Audio PT provavel(?: \\(Included\\))?(?: \\d)?)$|(?:🔊|♪)\\s*PT(?:-BR)?\\b|🇧🇷|^(?!.*\\b(?:n[aã]o|sem)[-_. ]+(?:dublad[oa]s?|dublagem)\\b)(?!.*(?:\\[LEG\\]|\\.LEG\\.)).*(?:\\b(?:dublad[oa]s?|dublagem)\\b|\\bdual[-_. ]audio\\b|(?:dual|multi)[._ \\[\\]-]+(?:ben[-_. ]?the[-_. ]?(?:man|men)|btm|toonshub|varyg|frncr|bioma|sigla|starckfilmes|bludv)\\b|\\{Tags:[^}]*\\bA=[^;}]*\\b(?:pt|ptbr|por)\\b)",
+      "pattern": "(?i)^(?:Dublado PT(?: - (?:em|sem) cache)?|Audio PT|Audio PT confirmado|Audio PT indicado|Audio PT verificado na faixa|Audio PT confirmado pela fonte|Possivel audio PT|Audio PT provavel(?: \\(Included\\))?(?: \\d)?)$|(?:🔊|♪)\\s*PT(?:-BR)?\\b|🇧🇷|^(?!.*\\b(?:n[aã]o|sem)[-_. ]+(?:dublad[oa]s?|dublagem)\\b)(?!.*(?:\\[LEG\\]|\\.LEG\\.)).*(?:\\b(?:dublad[oa]s?|dublagem)\\b|\\bdual[-_. ]audio\\b|(?:dual|multi)[._ \\[\\]-]+(?:ben[-_. ]?the[-_. ]?(?:man|men)|btm|toonshub|varyg|frncr|bioma|sigla|starckfilmes|bludv|jxf|luanharper|lup1n)\\b|\\{Tags:[^}]*\\bA=[^;}]*\\b(?:pt|ptbr|por)\\b)",
       "imageURL": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/pt/audio-pt.png",
       "isEnabled": true,
       "type": "filter",
