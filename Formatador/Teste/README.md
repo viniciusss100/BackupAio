@@ -84,3 +84,27 @@ No AIOStreams/Nuvio:
    **🇧🇷** no nome e o selo dublado2; a só legendada mostra **💬** e
    **não** mostra o selo. Importando `Selos/filtros.json`, o quick filter
    **[Dub]** deve deixar passar a dublada e esconder a só legendada.
+
+## Variáveis recentes do AIOStreams
+
+Revisão contra os commits upstream de 2026-12-31
+(`75441d0` dimensões/aspecto e `0b3d70e` duplicatas; ainda fora da
+estável 2.39.4, presentes nas nightlies de 2026-12-31):
+
+- description do reduzido e do diagnóstico: `🖼️ 1920×800 (2.4:1)`
+  via `stream.videoWidth`/`stream.videoHeight`/`stream.aspectRatio`,
+  só quando o media info traz o frame codificado (barras pretas dentro
+  de um frame 1920×1080 continuam reportando 1.78);
+- name: `⧉ +N` via `stream.duplicates::length`, cópias que o
+  deduplicator removeu em favor deste resultado (vazio com
+  deduplicação desligada). Só a contagem no reduzido: nome de
+  addon/serviço das cópias na description acenderia selo de fonte que
+  não é a do stream. O diagnóstico mostra a lista completa
+  (`dup=Addon (TB), ...`) e `dv=perfil/compatibilidade/nível`
+  (`stream.dvProfile`/`stream.dvCompatibilityId`/`stream.dvLevel`).
+
+Em instância sem esses commits (estável 2.39.4), variável desconhecida
+degrada para texto literal — aplique esta versão do formatter só após
+atualizar para uma build que contenha os commits. O formatter
+integrado do Nuvio não ganha essas variáveis: o template nativo não
+as fornece e o validador reprova variável fora da lista dele.

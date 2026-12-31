@@ -70,3 +70,11 @@ Ben The Men/BTM e anime Multi-ToonsHub/Varyg entram pela categoria
 no pattern Fusion); legenda PT nunca acende a tag de áudio. Quem já
 aplicou os arquivos do PR #33 (name só com o trecho e métricas na
 description) deve trocar por estes, que voltam ao layout original.
+
+O name do reduzido também emite, quando o media info/deduplicator
+fornece, dimensões/aspecto do frame codificado
+(`3840×2160 (1.78:1)`, variáveis upstream de 2026-12-31 ainda fora da
+estável 2.39.4) e `⧉ +N` com a contagem de cópias removidas pelo
+deduplicator — só a contagem, sem nome de addon/serviço das cópias,
+para não acender selo de fonte alheia. Em instância sem esses commits
+o trecho degrada para texto literal; reaplique após atualizar.
