@@ -143,7 +143,7 @@ function checkExpression(v, where) {
 const FMT_VARS = new Set(("config.addonName stream.type stream.proxied stream.library stream.idMatched " +
   "stream.failovers stream.indexer stream.message stream.infoHash stream.filename stream.folderName " +
   "stream.size stream.folderSize stream.bitrate stream.duration stream.container stream.extension " +
-  "stream.quality stream.resolution stream.visualTags stream.dvProfile stream.dvCompatibilityId " +
+  "stream.quality stream.resolution stream.videoWidth stream.videoHeight stream.aspectRatio stream.visualTags stream.dvProfile stream.dvCompatibilityId " +
   "stream.dvLevel stream.encode stream.network stream.hasChapters stream.audioTags stream.audioChannels " +
   "stream.audioTracks stream.languages stream.languageEmojis stream.languageCodes stream.smallLanguageCodes " +
   "stream.uLanguages stream.uLanguageEmojis stream.uLanguageCodes stream.uSmallLanguageCodes stream.dubbed " +
@@ -156,7 +156,7 @@ const FMT_VARS = new Set(("config.addonName stream.type stream.proxied stream.li
   "stream.folderEpisodes stream.formattedFolderEpisodes stream.seasonEpisode stream.episodeTitle " +
   "stream.seeders stream.private stream.freeleech stream.age stream.ageHours stream.seadex stream.seadexBest " +
   "stream.regexMatched stream.rankedRegexMatched stream.regexScore stream.nRegexScore stream.seScore " +
-  "stream.nSeScore stream.seMatched stream.rseMatched service.id service.shortName service.name service.cached " +
+  "stream.nSeScore stream.seMatched stream.rseMatched stream.duplicates service.id service.shortName service.name service.cached " +
   "addon.presetId addon.name addon.manifestUrl metadata.queryType metadata.type metadata.isAnime " +
   "metadata.title metadata.titles metadata.year metadata.yearEnd metadata.runtime metadata.episodeRuntime " +
   "metadata.genres metadata.originalLanguage metadata.country metadata.season metadata.episode " +
@@ -176,7 +176,7 @@ const FMT_ARRAY_VARS = new Set(("stream.visualTags stream.audioTags stream.audio
   "stream.uLanguageCodes stream.uSmallLanguageCodes stream.subtitles stream.subtitleEmojis stream.subtitleCodes " +
   "stream.smallSubtitleCodes stream.uSubtitles stream.uSubtitleEmojis stream.uSubtitleCodes " +
   "stream.uSmallSubtitleCodes stream.editions stream.seasons stream.episodes stream.seasonEpisode " +
-  "stream.rankedRegexMatched stream.rseMatched metadata.titles metadata.genres").split(" ").map((s) => s.toLowerCase()));
+  "stream.rankedRegexMatched stream.rseMatched stream.duplicates metadata.titles metadata.genres").split(" ").map((s) => s.toLowerCase()));
 function checkFormatter(text, where) {
   for (const m of text.matchAll(/\{([a-zA-Z]+\.[a-zA-Z]+)/g))
     if (!FMT_VARS.has(m[1].toLowerCase())) fail(where, `variável de formatter desconhecida: {${m[1]}}`);
@@ -502,6 +502,9 @@ for (const { expr, where } of expressions) {
       !reduzido.name.includes("{stream.seasonPack::istrue[\"PACK · \"||\"\"]}") ||
       !reduzido.name.includes("{stream.size::bytes}") ||
       !reduzido.name.includes("{stream.seScore}") ||
+      !reduzido.name.includes("{stream.videoWidth}") ||
+      !reduzido.name.includes("{stream.aspectRatio}") ||
+      !reduzido.name.includes("{stream.duplicates::length}") ||
       !reduzido.description.startsWith("{stream.filename}") ||
       !reduzido.description.includes("{addon.name}") ||
       !reduzido.description.includes("{stream.indexer}") ||

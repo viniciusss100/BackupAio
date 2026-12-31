@@ -84,6 +84,26 @@ for (const trecho of trechosDesc) {
   if (!formatter.description.includes(trecho)) { console.error(`ERRO: description sem o trecho ${trecho}`); erros++; }
 }
 
+// Variáveis recentes do AIOStreams (commits de 2026-12-31, ainda fora
+// da estável 2.39.4): dimensões/aspecto do frame codificado na
+// description e contagem de cópias removidas pelo deduplicator no
+// name. No reduzido vai só a contagem — nome de addon/serviço das
+// cópias na description acenderia selo de fonte que não é a do stream;
+// o detalhe completo fica no diagnóstico.
+for (const [fmt, nome] of [[formatter, "reduzido"], [diagnostico, "diagnóstico"]]) {
+  if (!fmt.name.includes('{stream.duplicates::exists[" ⧉ +{stream.duplicates::length}"'))
+    { console.error(`ERRO: formatter ${nome} sem contagem de duplicatas`); erros++; }
+  if (!fmt.description.includes('{stream.videoWidth}×{stream.videoHeight} ({stream.aspectRatio}:1)'))
+    { console.error(`ERRO: formatter ${nome} sem dimensões/aspecto`); erros++; }
+}
+if (formatter.description.includes("stream.duplicates::each") ||
+    formatter.description.includes("stream.duplicates::pluck"))
+  { console.error("ERRO: reduzido expõe addon/serviço das duplicatas"); erros++; }
+if (!diagnostico.description.includes("stream.duplicates::each") ||
+    !diagnostico.description.includes("{stream.dvCompatibilityId}") ||
+    !diagnostico.description.includes("{stream.dvLevel}"))
+  { console.error("ERRO: diagnóstico sem duplicatas/DV detalhado"); erros++; }
+
 // (?i) é sintaxe do dialeto Nuvio; no JS vira a flag i.
 let src = selo.pattern, flags = "";
 if (src.startsWith("(?i)")) { src = src.slice(4); flags = "i"; }
