@@ -81,8 +81,12 @@ Opcionais, conforme o uso:
   iso, zip, rar, exe).
 - **Release groups:** `ReleaseGroups/release-groups.json` (481 grupos
   brasileiros).
-- **CSS:** `AiostreamsApp.css`, tema da lista de versões, se a sua
-  instância suportar CSS customizado. Só apresentação.
+- **CSS:** `AiostreamsApp.css`, tema Notflix da comunidade (TV/desktop/
+  mobile) sem as seções Player e Versions, com o tema Cinema Lite da
+  lista de versões/streams ao final, se a sua instância suportar CSS
+  customizado. Só apresentação. Ajustes recomendados: Accent `#e50914`,
+  Home > Hero em "Rotates through featured titles" e navegação em
+  Top tabs nas telas largas.
 
 `StreamExpression/Prokio/` guarda os conjuntos originais que deram
 origem à mescla de `Preferred/`; não importe os dois ao mesmo tempo.
@@ -179,7 +183,7 @@ origem à mescla de `Preferred/`; não importe os dois ao mesmo tempo.
 | `StreamNZB/` | Defines e perfil do StreamNZB. |
 | `ReleaseGroups/release-groups.json` | Lista de release groups brasileiros. |
 | `Regex/excluded-regex.json` | Regex de exclusão por extensão. |
-| `AiostreamsApp.css` | Tema da lista de versões do AIOStreams. |
+| `AiostreamsApp.css` | Tema Notflix (sem Player/Versions) + Cinema Lite da lista de versões do AIOStreams. |
 | `scripts/validate.mjs` | Validador das configurações (ver abaixo). |
 
 Não renomeie nem mova arquivos existentes sem atualizar quem importa:
