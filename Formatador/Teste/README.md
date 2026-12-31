@@ -87,24 +87,15 @@ No AIOStreams/Nuvio:
 
 ## Variáveis recentes do AIOStreams
 
-Revisão contra os commits upstream de 2026-12-31
-(`75441d0` dimensões/aspecto e `0b3d70e` duplicatas; ainda fora da
-estável 2.39.4, presentes nas nightlies de 2026-12-31):
+Revisão contra os commits upstream de 2026-12-31: dimensões/aspecto
+(`75441d0`) entram na description do reduzido e do diagnóstico como
+`🖼️ 1920×800 (2.4:1)` via
+`stream.videoWidth`/`stream.videoHeight`/`stream.aspectRatio`, só
+quando o media info traz o frame codificado.
 
-- description do reduzido e do diagnóstico: `🖼️ 1920×800 (2.4:1)`
-  via `stream.videoWidth`/`stream.videoHeight`/`stream.aspectRatio`,
-  só quando o media info traz o frame codificado (barras pretas dentro
-  de um frame 1920×1080 continuam reportando 1.78);
-- name: `⧉ +N` via `stream.duplicates::length`, cópias que o
-  deduplicator removeu em favor deste resultado (vazio com
-  deduplicação desligada). Só a contagem no reduzido: nome de
-  addon/serviço das cópias na description acenderia selo de fonte que
-  não é a do stream. O diagnóstico mostra a lista completa
-  (`dup=Addon (TB), ...`) e `dv=perfil/compatibilidade/nível`
-  (`stream.dvProfile`/`stream.dvCompatibilityId`/`stream.dvLevel`).
+`stream.duplicates` (`0b3d70e`, posterior) foi removido dos
+formatters: em build sem esse commit, a variável desconhecida vaza
+como texto literal/`invalid_expression` no name. A contagem
+compatível de cópias continua sendo `stream.failovers` (`+N`). O
+diagnóstico mantém `dv=perfil/compatibilidade/nível`.
 
-Em instância sem esses commits (estável 2.39.4), variável desconhecida
-degrada para texto literal — aplique esta versão do formatter só após
-atualizar para uma build que contenha os commits. O formatter
-integrado do Nuvio não ganha essas variáveis: o template nativo não
-as fornece e o validador reprova variável fora da lista dele.
