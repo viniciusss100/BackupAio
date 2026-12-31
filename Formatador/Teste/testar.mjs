@@ -84,25 +84,20 @@ for (const trecho of trechosDesc) {
   if (!formatter.description.includes(trecho)) { console.error(`ERRO: description sem o trecho ${trecho}`); erros++; }
 }
 
-// Variáveis recentes do AIOStreams (commits de 2026-12-31, ainda fora
-// da estável 2.39.4): dimensões/aspecto do frame codificado na
-// description e contagem de cópias removidas pelo deduplicator no
-// name. No reduzido vai só a contagem — nome de addon/serviço das
-// cópias na description acenderia selo de fonte que não é a do stream;
-// o detalhe completo fica no diagnóstico.
+// Dimensões/aspecto (commit upstream 75441d0) funcionam na build do
+// Ethan. stream.duplicates (0b3d70e, posterior) NÃO entra nos
+// formatters: em build sem esse commit a variável desconhecida vaza
+// como texto literal/invalid_expression no name (print 2026-12-31).
+// A contagem compatível continua sendo stream.failovers (+N).
 for (const [fmt, nome] of [[formatter, "reduzido"], [diagnostico, "diagnóstico"]]) {
-  if (!fmt.name.includes('{stream.duplicates::exists[" ⧉ +{stream.duplicates::length}"'))
-    { console.error(`ERRO: formatter ${nome} sem contagem de duplicatas`); erros++; }
+  if ((fmt.name + fmt.description).includes("stream.duplicates"))
+    { console.error(`ERRO: formatter ${nome} usa stream.duplicates incompatível`); erros++; }
   if (!fmt.description.includes('{stream.videoWidth}×{stream.videoHeight} ({stream.aspectRatio}:1)'))
     { console.error(`ERRO: formatter ${nome} sem dimensões/aspecto`); erros++; }
 }
-if (formatter.description.includes("stream.duplicates::each") ||
-    formatter.description.includes("stream.duplicates::pluck"))
-  { console.error("ERRO: reduzido expõe addon/serviço das duplicatas"); erros++; }
-if (!diagnostico.description.includes("stream.duplicates::each") ||
-    !diagnostico.description.includes("{stream.dvCompatibilityId}") ||
+if (!diagnostico.description.includes("{stream.dvCompatibilityId}") ||
     !diagnostico.description.includes("{stream.dvLevel}"))
-  { console.error("ERRO: diagnóstico sem duplicatas/DV detalhado"); erros++; }
+  { console.error("ERRO: diagnóstico sem DV detalhado"); erros++; }
 
 // (?i) é sintaxe do dialeto Nuvio; no JS vira a flag i.
 let src = selo.pattern, flags = "";

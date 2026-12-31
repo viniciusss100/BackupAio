@@ -504,7 +504,7 @@ for (const { expr, where } of expressions) {
       !reduzido.name.includes("{stream.seScore}") ||
       !reduzido.name.includes("{stream.videoWidth}") ||
       !reduzido.name.includes("{stream.aspectRatio}") ||
-      !reduzido.name.includes("{stream.duplicates::length}") ||
+      reduzido.name.includes("stream.duplicates") ||
       !reduzido.description.startsWith("{stream.filename}") ||
       !reduzido.description.includes("{addon.name}") ||
       !reduzido.description.includes("{stream.indexer}") ||
