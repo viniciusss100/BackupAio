@@ -84,7 +84,9 @@ for (const trecho of trechosDesc) {
   if (!formatter.description.includes(trecho)) { console.error(`ERRO: description sem o trecho ${trecho}`); erros++; }
 }
 
-// Dimensões/aspecto (commit upstream 75441d0) funcionam na build do
+// Dimensões compactas 🖼️3840×2160 no reduzido (sem aspecto, que
+// duplicava o selo de resolução); diagnóstico mantém aspecto.
+// Variáveis do commit upstream 75441d0 funcionam na build do
 // Ethan. stream.duplicates (0b3d70e, posterior) NÃO entra nos
 // formatters: em build sem esse commit a variável desconhecida vaza
 // como texto literal/invalid_expression no name (print 2026-12-31).
@@ -92,8 +94,12 @@ for (const trecho of trechosDesc) {
 for (const [fmt, nome] of [[formatter, "reduzido"], [diagnostico, "diagnóstico"]]) {
   if ((fmt.name + fmt.description).includes("stream.duplicates"))
     { console.error(`ERRO: formatter ${nome} usa stream.duplicates incompatível`); erros++; }
-  if (!fmt.description.includes('{stream.videoWidth}×{stream.videoHeight} ({stream.aspectRatio}:1)'))
-    { console.error(`ERRO: formatter ${nome} sem dimensões/aspecto`); erros++; }
+  const dimensoes = nome === "reduzido"
+    ? '🖼️{stream.videoWidth}×{stream.videoHeight}'
+    : '{stream.videoWidth}×{stream.videoHeight} ({stream.aspectRatio}:1)';
+  if (!fmt.description.includes(dimensoes) ||
+      (nome === "reduzido" && fmt.description.includes("stream.aspectRatio")))
+    { console.error(`ERRO: formatter ${nome} sem dimensões no formato esperado`); erros++; }
 }
 if (!diagnostico.description.includes("{stream.dvCompatibilityId}") ||
     !diagnostico.description.includes("{stream.dvLevel}"))

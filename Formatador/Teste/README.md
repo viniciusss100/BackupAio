@@ -87,11 +87,13 @@ No AIOStreams/Nuvio:
 
 ## Variáveis recentes do AIOStreams
 
-Revisão contra os commits upstream de 2026-12-31: dimensões/aspecto
-(`75441d0`) entram na description do reduzido e do diagnóstico como
-`🖼️ 1920×800 (2.4:1)` via
-`stream.videoWidth`/`stream.videoHeight`/`stream.aspectRatio`, só
-quando o media info traz o frame codificado.
+Revisão contra os commits upstream de 2026-12-31: no reduzido as
+dimensões entram compactas na description como `🖼️3840×2160`, sem
+aspecto — o selo de resolução já diz 4K/FHD e o frame exato mostra
+crop (ex.: `🖼️3840×1600`). O diagnóstico mantém
+`🖼️ 3840×2160 (1.78:1)`. Variáveis:
+`stream.videoWidth`/`stream.videoHeight` (e `stream.aspectRatio` só
+no diagnóstico), só quando o media info traz o frame codificado.
 
 `stream.duplicates` (`0b3d70e`, posterior) foi removido dos
 formatters: em build sem esse commit, a variável desconhecida vaza
