@@ -293,6 +293,14 @@ for (const file of walk(root)) {
         fail(rel, "Reproduzir do banner sem crescer a partir da esquerda");
       if (!css.includes("--nf-radius: 0.75rem"))
         fail(rel, "cantos arredondados fora do raio do tema");
+      // Contorno único do card: o card focado desenha na cor de seleção
+      // e o frame interno da arte não pode desenhar um segundo contorno.
+      if (!/\[data-ui="wide-card"\]:focus-within \{[^}]*outline: 3px solid var\(--nf-focus\)/.test(css))
+        fail(rel, "card focado sem contorno único na cor de seleção");
+      if (/\[data-focus-frame\][^{}]*\{[^}]*outline: 3px solid/.test(css))
+        fail(rel, "frame interno da arte duplicando o contorno do card");
+      if (!/:is\(\[data-ui="poster-card"\], \[data-ui="wide-card"\]\) \[data-focus-frame\][\s\S]*?outline: none !important/.test(css))
+        fail(rel, "frame interno do card sem neutralização do contorno extra");
       for (const [, sel, body] of selected) {
         const bg = body.match(/background:\s*([^;]+);/);
         const alpha = bg && bg[1].match(/rgba\([^)]*,\s*([\d.]+)\s*\)/);
