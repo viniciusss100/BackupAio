@@ -346,19 +346,24 @@ html[data-tv] [data-ui="item-actions"]
   transform: scale(1.04);
   box-shadow: var(--nf-shadow);
   z-index: 5;
-  outline: none;
+  /* Contorno único: só o do card inteiro (arte + legenda), na cor de
+     seleção das configurações e acompanhando os cantos arredondados. */
+  outline: 3px solid var(--nf-focus);
+  outline-offset: 2px;
+  border-radius: var(--nf-radius) !important;
 }
 
-/* Anel de foco do controle: cor de seleção das configurações, por
-   dentro da arte e acompanhando os cantos arredondados do card. */
-html[data-tv] [data-ui="media-row-item"]:focus-within [data-focus-frame],
-html[data-tv] [data-ui="poster-card"]:focus-visible [data-focus-frame],
-html[data-tv] [data-ui="wide-card"]:focus-visible [data-focus-frame],
-html[data-tv] [data-ui="focus-ring"] {
-  outline: 3px solid var(--nf-focus) !important;
-  outline-offset: -3px;
-  border-color: var(--nf-focus) !important;
-  border-radius: var(--nf-radius) !important;
+/* Sem contorno extra dentro do card: o frame/anel interno da arte e o
+   foco genérico de descendentes/wrapper duplicavam o contorno do card
+   (dois retângulos no Android TV). Só o card acima desenha. */
+:is([data-ui="poster-card"], [data-ui="wide-card"]) [data-focus-frame],
+:is([data-ui="poster-card"], [data-ui="wide-card"]) [data-ui="focus-ring"],
+:is([data-ui="poster-card"], [data-ui="wide-card"]) :focus-visible,
+[data-ui="media-row-item"]:has(
+    :is([data-ui="poster-card"], [data-ui="wide-card"])
+  ):focus-visible {
+  outline: none !important;
+  border-color: transparent !important;
   box-shadow: none !important;
 }
 
