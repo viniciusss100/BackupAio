@@ -1,482 +1,3 @@
-/* ==========================================================================
-   AIOStreams · Tema Maré + Cinema Lite (streams) · Android TV Fast Edition
-   Tema novo, feito do zero: azul-petróleo profundo, superfícies sólidas,
-   cantos arredondados e foco desenhado POR DENTRO do elemento.
-   Sem liquid glass (nada de backdrop-filter/blur) e sem relação com o
-   tema anterior.
-
-   Regras de layout (o motivo do recomeço):
-   - nenhuma regra altera largura, padding ou margem da barra lateral
-     (rail), das fileiras ou do banner — o layout é o nativo do app;
-   - na TV o foco não amplia o card (sem transform/scale), então nada
-     é empurrado para trás da rail nem cortado pela borda da fileira;
-   - o contorno de foco é um anel interno (box-shadow inset) na cor de
-     seleção das configurações (Accent): por ser interno, ele nunca é
-     removido pela rail, pelo overflow da fileira ou pela borda da tela;
-   - contorno único: só o card inteiro desenha; frame/anel internos da
-     arte são neutralizados.
-   A lista de streams/versões e a reprodução continuam com o CSS Cinema
-   Lite, na íntegra, ao final do arquivo — incluindo a placa/contorno de
-   destaque dos selos. Nenhuma regra deste tema mira a lista de versões
-   nem o player.
-   ========================================================================== */
-
-:root {
-  --holiday-theme: off;
-  --mare-bg: #0c1518;
-  --mare-panel: #132126;
-  --mare-panel-2: #1a2c33;
-  --mare-line: #263d46;
-  --mare-text: #eef6f5;
-  --mare-muted: #a7bcbe;
-  --mare-faint: #71898d;
-  --mare-teal: #2dd4bf;
-  --mare-amber: #f5b84c;
-  --mare-radius: 1rem;
-  /* Cor de seleção das configurações (Accent): contornos de foco. */
-  --mare-focus: rgb(var(--color-brand-400, 45 212 191));
-  --mare-focus-soft: color-mix(in srgb, var(--mare-focus) 20%, transparent);
-}
-
-/* ── Base ───────────────────────────────────────────────────────────────── */
-
-html body {
-  background: var(--mare-bg);
-  color: var(--mare-text);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-
-/* Superfícies sólidas: o vidro líquido não volta. */
-[data-ui="top-tabs"],
-[data-ui="dialog"]:not([data-name="versions"]),
-[data-ui="top-menu"],
-[data-ui="card-preview"],
-[data-ui="open-card"] {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-::selection {
-  background: var(--mare-teal);
-  color: #06231f;
-}
-
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--mare-line) transparent;
-}
-*::-webkit-scrollbar {
-  width: 0.55rem;
-  height: 0.55rem;
-}
-*::-webkit-scrollbar-thumb {
-  background: var(--mare-line);
-  border-radius: 9999px;
-}
-*::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-/* Foco genérico por dentro do elemento: nunca cortado por rail/overflow.
-   A lista de versões tem o foco dela, definido no Cinema Lite. */
-[data-page] :focus-visible {
-  outline: 3px solid var(--mare-focus);
-  outline-offset: -3px;
-}
-
-/* ── Navegação (só cor/peso; nenhuma dimensão da rail ou da barra) ─────── */
-
-[data-ui="top-tabs"] [data-ui="nav-item"],
-[data-ui="top-menu"] [data-ui="nav-item"] {
-  color: var(--mare-muted);
-  font-weight: 500;
-  border-radius: 0.75rem;
-}
-[data-ui="top-tabs"] [data-ui="nav-item"]:hover,
-[data-ui="top-menu"] [data-ui="nav-item"]:hover {
-  color: var(--mare-text);
-  background: rgb(255 255 255 / 0.04);
-}
-[data-ui="top-tabs"] [data-ui="nav-item"]:focus-visible,
-[data-ui="top-menu"] [data-ui="nav-item"]:focus-visible {
-  outline: none;
-  color: var(--mare-text);
-  background: var(--mare-panel-2);
-  box-shadow: inset 0 0 0 2.5px var(--mare-focus);
-}
-[data-ui="top-tabs"] [data-ui="nav-item"][aria-current="page"],
-[data-ui="top-tabs"] [data-ui="nav-item"][data-active],
-[data-ui="top-menu"] [data-ui="nav-item"][aria-current="page"],
-[data-ui="top-menu"] [data-ui="nav-item"][data-active] {
-  color: var(--mare-text);
-  font-weight: 700;
-  background: linear-gradient(90deg, var(--mare-focus-soft), transparent 85%);
-  box-shadow: inset 0 -3px 0 var(--mare-teal);
-}
-[data-ui="top-menu"] {
-  background: var(--mare-panel) !important;
-  border: 1px solid var(--mare-line);
-  border-radius: var(--mare-radius) !important;
-  color: var(--mare-text);
-}
-
-/* Busca e campos: painel sólido, foco na cor de seleção. */
-[data-page] input:not([type="checkbox"]):not([type="radio"]),
-[data-page] select,
-[data-page] textarea {
-  background: var(--mare-panel);
-  border: 1px solid var(--mare-line);
-  border-radius: 0.75rem;
-  color: var(--mare-text);
-}
-[data-page] input:focus,
-[data-page] select:focus,
-[data-page] textarea:focus {
-  border-color: var(--mare-focus);
-  box-shadow: inset 0 0 0 1px var(--mare-focus);
-  outline: none;
-}
-
-/* ── Banner (hero) ──────────────────────────────────────────────────────── */
-
-[data-ui="hero"] [data-ui="hero-shade"] {
-  background:
-    linear-gradient(to top, var(--mare-bg) 0%, transparent 40%),
-    linear-gradient(
-      to right,
-      rgb(6 18 21 / 0.9) 0%,
-      rgb(6 18 21 / 0.48) 46%,
-      transparent 78%
-    ) !important;
-}
-[data-ui="hero-content"] {
-  text-shadow: 0 2px 14px rgb(0 0 0 / 0.8);
-}
-[data-ui="hero-title"] {
-  font-weight: 800;
-  letter-spacing: -0.015em;
-}
-[data-ui="hero-overview"] {
-  color: #dbe9e8;
-  line-height: 1.5;
-}
-[data-ui="hero-meta"] {
-  color: var(--mare-muted);
-  font-weight: 600;
-}
-[data-ui="hero-dots"] > * {
-  background: var(--mare-faint) !important;
-  border-radius: 9999px;
-}
-[data-ui="hero-dots"] > [data-active],
-[data-ui="hero-dots"] > [aria-current="true"] {
-  background: var(--mare-teal) !important;
-}
-
-/* ── Botões de ação ─────────────────────────────────────────────────────── */
-
-:is([data-ui="hero-action"], [data-ui="item-action"][data-name="play"],
-    [data-ui="item-action"][data-name="restart"]) {
-  background: var(--mare-teal) !important;
-  color: #04211d !important;
-  border: none !important;
-  border-radius: 9999px !important;
-  font-weight: 700;
-  box-shadow: none !important;
-}
-[data-ui="hero-action"][data-name="info"],
-[data-ui="item-action"][data-name="trailer"] {
-  background: var(--mare-panel-2) !important;
-  color: var(--mare-text) !important;
-  border: 1px solid var(--mare-line) !important;
-  border-radius: 9999px !important;
-  font-weight: 600;
-  box-shadow: none !important;
-}
-[data-ui="item-actions"]
-  :is([data-ui="item-action"]:not([data-name="play"], [data-name="trailer"],
-      [data-name="restart"]), [data-ui="download-button"]) {
-  background: var(--mare-panel) !important;
-  color: var(--mare-text) !important;
-  border: 1px solid var(--mare-line) !important;
-  border-radius: 9999px !important;
-  box-shadow: none !important;
-}
-[data-ui="item-actions"] [data-ui="item-action"][data-active] {
-  border-color: var(--mare-amber) !important;
-  color: var(--mare-amber) !important;
-}
-:is([data-ui="hero-action"], [data-ui="item-action"],
-    [data-ui="download-button"]):focus-visible {
-  outline: none;
-  box-shadow:
-    inset 0 0 0 3px var(--mare-focus),
-    inset 0 0 0 5px #06181b !important;
-}
-
-/* ── Fileiras ───────────────────────────────────────────────────────────── */
-
-[data-ui="media-row-title"],
-[data-ui="section-title"] {
-  color: var(--mare-text);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-[data-ui="media-row"] :is([data-nav-self-scroll], .UI-Carousel__content) {
-  scroll-padding-inline: 1.5rem;
-}
-[data-ui="media-row-nav"] {
-  background: var(--mare-panel-2) !important;
-  color: var(--mare-text) !important;
-  border: 1px solid var(--mare-line);
-  border-radius: 9999px !important;
-  box-shadow: none !important;
-}
-
-/* ── Cards ──────────────────────────────────────────────────────────────── */
-
-[data-ui="poster-card"],
-[data-ui="wide-card"],
-[data-ui="poster-card-image"],
-[data-ui="wide-card-image"],
-[data-ui="artwork"] {
-  border-radius: var(--mare-radius) !important;
-}
-[data-ui="poster-card"],
-[data-ui="wide-card"] {
-  background: var(--mare-panel);
-  scroll-margin-inline: 1.25rem;
-}
-
-/* Foco/hover: anel interno duplo (contraste + cor de seleção) sem crescer. */
-[data-ui="poster-card"]:focus-visible,
-[data-ui="poster-card"]:focus-within,
-[data-ui="wide-card"]:focus-visible,
-[data-ui="wide-card"]:focus-within {
-  outline: none;
-  background: var(--mare-panel-2);
-  box-shadow:
-    inset 0 0 0 3px var(--mare-focus),
-    inset 0 0 0 5px rgb(8 20 24 / 0.72);
-  border-radius: var(--mare-radius) !important;
-}
-@media (hover: hover) {
-  [data-ui="poster-card"]:hover,
-  [data-ui="wide-card"]:hover {
-    box-shadow: inset 0 0 0 2px var(--mare-line);
-  }
-}
-
-/* Sem contorno extra: frame/anel internos da arte, foco de descendentes
-   e wrapper da fileira não desenham — só o card acima. */
-:is([data-ui="poster-card"], [data-ui="wide-card"]) [data-focus-frame],
-:is([data-ui="poster-card"], [data-ui="wide-card"]) [data-focus-ring],
-:is([data-ui="poster-card"], [data-ui="wide-card"]) :focus-visible,
-[data-ui="media-row-item"]:has(
-    :is([data-ui="poster-card"], [data-ui="wide-card"])
-  ):focus-visible {
-  outline: none !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-}
-
-[data-ui="poster-card-text"],
-[data-ui="wide-card-text"] {
-  color: var(--mare-muted);
-}
-[data-ui="poster-card"]:focus-within [data-ui="poster-card-text"],
-[data-ui="wide-card"]:focus-within [data-ui="wide-card-text"],
-[data-ui="wide-card-title"] {
-  color: var(--mare-text);
-  font-weight: 600;
-}
-:is([data-ui="poster-card"], [data-ui="wide-card"])[data-watched]
-  [data-ui="artwork"] {
-  opacity: 0.5;
-}
-
-/* Continuar assistindo: barra verde-azulada sobre trilho do painel. */
-[data-ui="progress-bar"] {
-  height: 4px;
-  background: var(--mare-panel-2);
-  border-radius: 9999px;
-  overflow: hidden;
-}
-[data-ui="progress-bar-fill"] {
-  background: var(--mare-teal) !important;
-}
-
-/* ── Preview do card ────────────────────────────────────────────────────── */
-
-[data-ui="card-preview"],
-[data-ui="open-card"] {
-  background: var(--mare-panel) !important;
-  border: 1px solid var(--mare-line);
-  border-radius: var(--mare-radius) !important;
-  color: var(--mare-text);
-}
-[data-ui="card-preview-overview"] {
-  color: #cfdfdd;
-  line-height: 1.5;
-}
-[data-ui="card-preview-meta"],
-[data-ui="card-preview-genres"],
-[data-ui="card-preview-episode"] {
-  color: var(--mare-muted);
-}
-[data-ui="card-preview-title"] {
-  color: var(--mare-text);
-  font-weight: 700;
-}
-
-/* ── Página do título ───────────────────────────────────────────────────── */
-
-[data-ui="item-backdrop-shade"],
-[data-ui="item-page"] [data-ui="item-backdrop"]::after {
-  background:
-    linear-gradient(to top, var(--mare-bg) 0%, transparent 45%),
-    linear-gradient(
-      to right,
-      rgb(6 18 21 / 0.85) 0%,
-      rgb(6 18 21 / 0.4) 45%,
-      transparent 78%
-    ) !important;
-}
-[data-ui="item-title"] {
-  font-weight: 800;
-  letter-spacing: -0.015em;
-  text-shadow: 0 2px 14px rgb(0 0 0 / 0.8);
-}
-[data-ui="item-tagline"] {
-  color: #cfdfdd;
-  font-style: italic;
-}
-[data-ui="item-meta"],
-[data-ui="item-genres"],
-[data-ui="item-next-airing"] {
-  color: var(--mare-muted);
-  font-weight: 600;
-}
-[data-ui="item-page"] [data-ui="overview"],
-[data-ui="item-page"] [data-ui="overview-text"] {
-  color: #dbe9e8;
-  line-height: 1.55;
-}
-
-/* Episódios: divisórias finas; focado com anel interno + filete; atual em âmbar. */
-[data-ui="episode-list-item"] {
-  border-bottom: 1px solid var(--mare-line);
-  border-radius: var(--mare-radius);
-}
-[data-ui="episode-list-item"]:hover {
-  background: var(--mare-panel);
-}
-[data-ui="episode-list-item"]:focus-within {
-  background: var(--mare-panel-2);
-  box-shadow:
-    inset 4px 0 0 var(--mare-focus),
-    inset 0 0 0 2.5px var(--mare-focus);
-}
-[data-ui="episode-list-item"][data-active],
-[data-ui="episode-list-item"][aria-current="true"] {
-  background: var(--mare-panel-2);
-  box-shadow: inset 4px 0 0 var(--mare-amber);
-}
-[data-ui="episode-image"] {
-  border-radius: 0.75rem !important;
-}
-[data-ui="episode-synopsis"] {
-  color: var(--mare-muted);
-  line-height: 1.5;
-}
-[data-ui="external-links"] a {
-  color: var(--mare-faint);
-}
-[data-ui="external-links"] a:hover,
-[data-ui="external-links"] a:focus-visible {
-  color: var(--mare-teal);
-}
-
-/* ── Páginas e diálogos ─────────────────────────────────────────────────── */
-
-[data-ui="page-title"] {
-  color: var(--mare-text);
-  font-weight: 800;
-  letter-spacing: -0.015em;
-}
-[data-ui="discover-count"] {
-  background: var(--mare-panel-2) !important;
-  color: var(--mare-muted) !important;
-  border-radius: 9999px !important;
-  font-variant-numeric: tabular-nums;
-}
-[data-ui="page-message"] {
-  color: var(--mare-muted);
-}
-/* Diálogos (exceto a lista de versões, que é do Cinema Lite): sólidos. */
-[data-ui="dialog"]:not([data-name="versions"]) {
-  background: var(--mare-panel) !important;
-  border: 1px solid var(--mare-line);
-  border-radius: var(--mare-radius) !important;
-  color: var(--mare-text);
-}
-
-/* ── TV: tipografia maior + respiro de foco ─────────────────────────────── */
-
-html[data-tv] [data-ui="media-row-title"],
-html[data-tv] [data-ui="section-title"] {
-  font-size: 1.35rem;
-}
-html[data-tv] [data-ui="hero-overview"] {
-  font-size: 1.1rem;
-  max-width: 42rem;
-}
-
-/* Navegação instantânea no menu e na interface inteira em TVs */
-html[data-tv],
-html[data-tv] body {
-  scroll-behavior: auto !important;
-}
-html[data-tv] :is(
-  [data-ui="top-tabs"],
-  [data-ui="top-menu"],
-  [data-ui="nav-item"],
-  [data-ui="dialog"],
-  [data-ui="card-preview"],
-  [data-ui="open-card"],
-  [data-ui="poster-card"],
-  [data-ui="wide-card"],
-  [data-ui="episode-list-item"],
-  [data-ui="hero-action"],
-  [data-ui="item-action"],
-  [data-ui="download-button"]
-),
-html[data-tv] :is(
-  [data-ui="top-tabs"],
-  [data-ui="top-menu"],
-  [data-ui="nav-item"],
-  [data-ui="dialog"],
-  [data-ui="poster-card"],
-  [data-ui="wide-card"]
-) * {
-  transition-duration: 0ms !important;
-  animation-duration: 0ms !important;
-  scroll-behavior: auto !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-ui="poster-card"],
-  [data-ui="wide-card"] {
-    transition: none;
-  }
-}
-
-/* ==========================================================================
-   Cinema Lite do Ethan — streams/versões e reprodução
-   ========================================================================== */
-
 [data-ui="dialog"][data-name="versions"] {
   --cinema-bg: #0b1014;
   --cinema-card: #111a20;
@@ -487,21 +8,21 @@ html[data-tv] :is(
   --cinema-accent: #86e3cf;
   --ring: var(--cinema-accent);
 
-  --ease: 0ms;
-  --clamp: 2;
+  --ease: 0ms;            /* transição: 0 por padrão (TVs fracas) */
+  --clamp: 2;             /* linhas da descrição, FIXO (não muda no foco) */
 
   --v-pad: .85rem 1.1rem;
   --v-gap: 1rem;
   --v-radius: .85rem;
-  --n-size: .94rem;
+  --n-size: .94rem;       /* nome */
   --n-lh: 1.5;
-  --d-size: .77rem;
+  --d-size: .77rem;       /* descrição */
   --d-lh: 1.48;
 
-  --b-gap: .3rem .4rem;
+  --b-gap: .3rem .4rem;  /* selos */
   --b-h: 1.5rem;
-  --b-img: 1.2rem;
-  --b-plate-img: .95rem;
+  --b-img: 1.2rem;       /* imagem de selo "solta" */
+  --b-plate-img: .95rem; /* imagem dentro da placa */
   --b-plate-pad: .12rem .35rem;
   --b-max: 7.5rem;
 
@@ -513,7 +34,9 @@ html[data-tv] :is(
   overflow: hidden;
 }
 
-/* Cabeçalho */
+/* ==========================================================================
+   Cabeçalho
+   ========================================================================== */
 [data-ui="dialog"][data-name="versions"] .UI-Modal__header {
   padding: 1rem 4rem .45rem 1.6rem;
 }
@@ -523,6 +46,7 @@ html[data-tv] :is(
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -.025em;
+  /* sem text-shadow com blur nem text-wrap:balance (caros e quase invisíveis) */
 }
 
 [data-ui="dialog"][data-name="versions"] .UI-Modal__description {
@@ -544,6 +68,8 @@ html[data-tv] :is(
   opacity: .7;
 }
 
+/* Única máscara que sobrou: é estática, fica fora da lista rolável.
+   Se ainda houver lag ao ABRIR o diálogo, apague a linha "mask-image". */
 [data-ui="versions-banner"] img {
   opacity: .28;
 }
@@ -597,9 +123,9 @@ html[data-tv] :is(
 }
 
 [data-ui="versions-quick-filter"][aria-selected="true"] {
-  border-color: rgba(164, 234, 220, .72);
-  background: rgba(134, 227, 207, .2);
-  color: #e2fff6;
+  border-color: rgba(164, 234, 220, .65);
+  background: rgba(134, 227, 207, .18);
+  color: #d9fff4;
 }
 
 [data-ui="versions-quick-filter"][data-empty]:not([aria-selected="true"]) {
@@ -614,18 +140,20 @@ html[data-tv] :is(
 [data-ui="versions-quick-filter"]:focus-visible,
 [data-ui="versions-action"]:focus-visible {
   outline: 2px solid #c7fff1;
-  outline-offset: -2px;
+  outline-offset: 3px;
 }
 
-/* Lista e cards */
+/* ==========================================================================
+   Lista e cards
+   ========================================================================== */
 [data-ui="versions-list"] {
   padding: 1rem 1.6rem 1.5rem;
   border-top: 1px solid rgba(164, 202, 211, .13);
-  background: #090f14;
+  background: #090f14;               /* sólido em vez de gradiente */
   scrollbar-width: thin;
   scrollbar-color: #44666b transparent;
-  scroll-padding-block: 1.25rem;
-  overscroll-behavior: contain;
+  scroll-padding-block: 1rem;
+  overscroll-behavior: contain;      /* rolagem não "vaza" para a página */
 }
 
 [data-ui="versions-list"] > [data-ui="version"] + [data-ui="version"] {
@@ -635,15 +163,15 @@ html[data-tv] :is(
 [data-ui="version"] {
   border: 1px solid rgba(161, 193, 205, .14);
   border-radius: var(--v-radius);
-  background: var(--cinema-card);
+  background: var(--cinema-card);    /* sólido; sem box-shadow externo */
+  /* Só desenha cards perto da tela. Reserva altura para a barra de rolagem não pular. */
   content-visibility: auto;
   contain-intrinsic-size: auto 10.5rem;
-  scroll-margin-block: 1.25rem;
   transition: none;
 }
 
 [data-ui="version"][data-playing] {
-  border-color: rgba(235, 198, 112, .65);
+  border-color: rgba(235, 198, 112, .6);
 }
 
 [data-ui="version-play"] {
@@ -694,6 +222,7 @@ html[data-tv] :is(
   overflow-wrap: anywhere;
 }
 
+/* Descrição: altura FIXA. O \n do formatador vira quebra de linha (pre-line). */
 [data-ui="version-description"] {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -720,13 +249,11 @@ html[data-tv] :is(
   color: #9fb5bf;
 }
 
-/* Foco (controle remoto / teclado): anel interno + filete de direção */
+/* ---- Foco (controle remoto / teclado): só cor + anel INTERNO, sem blur ---- */
 [data-ui="version"]:focus-within {
   border-color: #86e3cf;
   background: var(--cinema-card-focus);
-  box-shadow:
-    inset 4px 0 0 #86e3cf,
-    inset 0 0 0 2px rgba(134, 227, 207, .75);
+  box-shadow: inset 0 0 0 2px rgba(134, 227, 207, .75);
 }
 
 [data-ui="version-play"]:focus-visible {
@@ -750,11 +277,11 @@ html[data-tv] :is(
 
 [data-ui="version-action"]:focus-visible {
   outline: 2px solid #d5fff3;
-  outline-offset: -2px;
+  outline-offset: 2px;
   background: rgba(134, 227, 207, .16);
 }
 
-/* Mouse (desktop) */
+/* ---- Mouse (desktop): cor mudando, sem mexer no tamanho ---- */
 @media (hover: hover) and (pointer: fine) {
   [data-ui="dialog"][data-name="versions"] {
     --ease: 120ms;
@@ -769,11 +296,14 @@ html[data-tv] :is(
   }
 }
 
+/* TV nunca anima, mesmo que o navegador diga que tem mouse */
 [data-tv] [data-ui="dialog"][data-name="versions"] {
   --ease: 0ms;
 }
 
-/* Selos */
+/* ==========================================================================
+   Selos
+   ========================================================================== */
 [data-ui="version-badges"] {
   order: -1;
   align-items: center;
@@ -797,6 +327,8 @@ html[data-tv] :is(
   border-radius: .32rem;
 }
 
+/* Selo com imagem: o quadro do app some (a "placa" é desenhada na <img> abaixo).
+   Navegadores sem :has() (TVs antigas) ignoram esta regra e só mantêm o quadro padrão. */
 [data-ui="version-badges"] > [data-ui="version-badge"]:has(> img) {
   border-color: transparent;
   background: transparent;
@@ -810,8 +342,8 @@ html[data-tv] :is(
   object-fit: contain;
 }
 
+/* Placa: desenhada direto na imagem (não precisa de :has com busca em src) */
 [data-ui="version-badges"] [data-ui="version-badge"] img[src*="Elite-Badges"],
-[data-ui="version-badges"] [data-ui="version-badge"] img[src*="aiostreams-selos"],
 [data-ui="version-badges"] [data-ui="version-badge"] img[src*="Selos/imagens"] {
   box-sizing: content-box;
   height: var(--b-plate-img);
@@ -821,17 +353,13 @@ html[data-tv] :is(
   background: #1a3038;
 }
 
-[data-ui="version-badges"] > [data-ui="version-badge"]:not(:has(> img)) {
-  padding: var(--b-plate-pad);
-  border: 1px solid rgba(134, 227, 207, .5);
-  background: #1a3038;
-}
-
+/* Verde: selos customizados (dublado etc.) */
 [data-ui="version-badges"] [data-ui="version-badge"] img[src*="Selos/imagens"] {
   border-color: rgba(74, 222, 128, .48);
   background: #153323;
 }
 
+/* Âmbar: áudio (Atmos, TrueHD, DTS, DD, DD+) */
 [data-ui="version-badges"] [data-ui="version-badge"] img[src*="dolby_atmos"],
 [data-ui="version-badges"] [data-ui="version-badge"] img[src*="truehd"],
 [data-ui="version-badges"] [data-ui="version-badge"] img[src*="dts"],
@@ -841,9 +369,12 @@ html[data-tv] :is(
   background: #302719;
 }
 
-/* MODO TV (>= 1025px com [data-tv]) */
+/* ==========================================================================
+   MODO TV (>= 1025px com [data-tv]): tudo um pouco maior
+   ========================================================================== */
 @media (min-width: 1025px) {
   [data-tv] [data-ui="dialog"][data-name="versions"] {
+    /* Fundo em azul-petróleo: combina com os selos verdes e âmbar. */
     --cinema-bg: #0d171a;
     --cinema-card: #142328;
     --cinema-card-hover: #1a2e31;
@@ -855,6 +386,7 @@ html[data-tv] :is(
     --n-size: .9rem;
     --d-size: .74rem;
     --d-lh: 1.42;
+    /* Selos um pouco maiores somente em TVs. */
     --b-gap: .3rem .4rem;
     --b-h: 1.6rem;
     --b-img: 1.28rem;
@@ -892,6 +424,8 @@ html[data-tv] :is(
     min-height: 2.25rem;
     font-size: .85rem;
   }
+  /* Selecionado na TV: translúcido, vencendo o fundo base do bloco TV.
+     O foco continua no outline de :focus-visible. */
   [data-tv] [data-ui="versions-quick-filter"][aria-selected="true"] {
     border-color: rgba(164, 234, 220, .8);
     background: rgba(134, 227, 207, .24);
@@ -899,7 +433,11 @@ html[data-tv] :is(
   }
 }
 
-/* Painel lateral nativo (data-side="right") */
+
+
+/* ==========================================================================
+   Painel lateral nativo (data-side="right")
+   ========================================================================== */
 [data-ui="dialog"][data-name="versions"][data-side="right"] {
   --v-pad: .8rem;
   --n-size: .875rem;
@@ -935,7 +473,9 @@ html[data-tv] :is(
   padding-inline-end: 1.6rem;
 }
 
-/* MOBILE / TABLET */
+/* ==========================================================================
+   MOBILE / TABLET (até 1024px, com ou sem [data-tv])
+   ========================================================================== */
 @media (max-width: 1024px) {
   [data-ui="dialog"][data-name="versions"] {
     --cinema-muted: #a5b7c0;
@@ -1065,6 +605,7 @@ html[data-tv] :is(
   }
 }
 
+/* O painel lateral vence o mobile também (mesma ordem de prioridade do original) */
 @media (max-width: 1024px) {
   [data-ui="dialog"][data-name="versions"][data-side="right"] {
     --v-pad: .8rem;
@@ -1088,12 +629,14 @@ html[data-tv] :is(
   }
 }
 
+
 /* ==========================================================================
-   ANDROID TV — navegação e renderização mais rápidas (sem corte de foco)
+   ANDROID TV — navegação e renderização mais rápidas
+   Prioriza resposta imediata ao controle remoto em aparelhos modestos.
    ========================================================================== */
 @media (min-width: 1025px) {
   [data-tv] [data-ui="dialog"][data-name="versions"],
-  [data-tv] [data-ui="dialog"][data-name="versions"] *,
+  [data-tv] [data-ui="dialog"][data-name="versions"] * ,
   [data-tv] [data-ui="dialog"][data-name="versions"] *::before,
   [data-tv] [data-ui="dialog"][data-name="versions"] *::after {
     animation: none !important;
@@ -1108,22 +651,20 @@ html[data-tv] :is(
     overscroll-behavior: contain;
   }
 
-  /* Mantém content-visibility sem contain: paint/layout rígido que apara bordas. */
+  /* Renderiza prioritariamente os cards visíveis e os próximos da lista. */
   [data-tv] [data-ui="version"] {
     content-visibility: auto;
     contain-intrinsic-size: auto 9.5rem;
-    contain: style;
+    contain: layout paint style;
     transition: none !important;
     box-shadow: none !important;
   }
 
-  /* Foco interno nítido e sem corte no modal de versões da TV. */
+  /* Foco sem sombra interna: só altera cores e borda. */
   [data-tv] [data-ui="version"]:focus-within {
     border-color: #91e6d2;
     background: #1b3532;
-    box-shadow:
-      inset 4px 0 0 #91e6d2,
-      inset 0 0 0 2px rgba(145, 230, 210, .85) !important;
+    box-shadow: none !important;
     outline: none;
   }
 
@@ -1132,6 +673,7 @@ html[data-tv] :is(
     box-shadow: none !important;
   }
 
+  /* Evita filtros e sombras custosos em controles e elementos da lista. */
   [data-tv] [data-ui="version-badges"],
   [data-tv] [data-ui="version-badge"],
   [data-tv] [data-ui="version-badge"] img,
@@ -1142,6 +684,7 @@ html[data-tv] :is(
     box-shadow: none !important;
   }
 
+  /* Não anima nem amplia o card ao receber foco/hover. */
   [data-tv] [data-ui="version"]:hover,
   [data-tv] [data-ui="version"]:focus-within {
     transform: none !important;
