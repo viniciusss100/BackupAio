@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AIOStreams · Tema Maré + Cinema Lite (streams)
+   AIOStreams · Tema Maré + Cinema Lite (streams) · Android TV Fast Edition
    Tema novo, feito do zero: azul-petróleo profundo, superfícies sólidas,
    cantos arredondados e foco desenhado POR DENTRO do elemento.
    Sem liquid glass (nada de backdrop-filter/blur) e sem relação com o
@@ -35,6 +35,7 @@
   --mare-radius: 1rem;
   /* Cor de seleção das configurações (Accent): contornos de foco. */
   --mare-focus: rgb(var(--color-brand-400, 45 212 191));
+  --mare-focus-soft: color-mix(in srgb, var(--mare-focus) 20%, transparent);
 }
 
 /* ── Base ───────────────────────────────────────────────────────────────── */
@@ -91,15 +92,27 @@ html body {
 [data-ui="top-menu"] [data-ui="nav-item"] {
   color: var(--mare-muted);
   font-weight: 500;
+  border-radius: 0.75rem;
 }
 [data-ui="top-tabs"] [data-ui="nav-item"]:hover,
 [data-ui="top-menu"] [data-ui="nav-item"]:hover {
   color: var(--mare-text);
+  background: rgb(255 255 255 / 0.04);
+}
+[data-ui="top-tabs"] [data-ui="nav-item"]:focus-visible,
+[data-ui="top-menu"] [data-ui="nav-item"]:focus-visible {
+  outline: none;
+  color: var(--mare-text);
+  background: var(--mare-panel-2);
+  box-shadow: inset 0 0 0 2.5px var(--mare-focus);
 }
 [data-ui="top-tabs"] [data-ui="nav-item"][aria-current="page"],
-[data-ui="top-tabs"] [data-ui="nav-item"][data-active] {
+[data-ui="top-tabs"] [data-ui="nav-item"][data-active],
+[data-ui="top-menu"] [data-ui="nav-item"][aria-current="page"],
+[data-ui="top-menu"] [data-ui="nav-item"][data-active] {
   color: var(--mare-text);
   font-weight: 700;
+  background: linear-gradient(90deg, var(--mare-focus-soft), transparent 85%);
   box-shadow: inset 0 -3px 0 var(--mare-teal);
 }
 [data-ui="top-menu"] {
@@ -122,20 +135,19 @@ html body {
 [data-page] select:focus,
 [data-page] textarea:focus {
   border-color: var(--mare-focus);
+  box-shadow: inset 0 0 0 1px var(--mare-focus);
   outline: none;
 }
 
 /* ── Banner (hero) ──────────────────────────────────────────────────────── */
-/* Só a sombra sobre a arte e a tipografia; posição e respiros são os
-   nativos do app — nada é deslocado em direção à rail. */
 
 [data-ui="hero"] [data-ui="hero-shade"] {
   background:
-    linear-gradient(to top, var(--mare-bg) 0%, transparent 38%),
+    linear-gradient(to top, var(--mare-bg) 0%, transparent 40%),
     linear-gradient(
       to right,
-      rgb(6 18 21 / 0.88) 0%,
-      rgb(6 18 21 / 0.45) 45%,
+      rgb(6 18 21 / 0.9) 0%,
+      rgb(6 18 21 / 0.48) 46%,
       transparent 78%
     ) !important;
 }
@@ -164,8 +176,6 @@ html body {
 }
 
 /* ── Botões de ação ─────────────────────────────────────────────────────── */
-/* Reproduzir em verde-azulado sólido; secundários em painel. Foco com
-   anel interno, sem crescer — o canto esquerdo nunca some. */
 
 :is([data-ui="hero-action"], [data-ui="item-action"][data-name="play"],
     [data-ui="item-action"][data-name="restart"]) {
@@ -201,13 +211,12 @@ html body {
 :is([data-ui="hero-action"], [data-ui="item-action"],
     [data-ui="download-button"]):focus-visible {
   outline: none;
-  box-shadow: inset 0 0 0 3px var(--mare-focus) !important;
+  box-shadow:
+    inset 0 0 0 3px var(--mare-focus),
+    inset 0 0 0 5px #06181b !important;
 }
 
 /* ── Fileiras ───────────────────────────────────────────────────────────── */
-/* Título limpo, sem barra lateral. O único respiro é o scroll-padding do
-   carrossel: ele não muda o layout, só garante que o card focado pare
-   afastado da borda ao rolar a fileira. */
 
 [data-ui="media-row-title"],
 [data-ui="section-title"] {
@@ -216,7 +225,7 @@ html body {
   letter-spacing: -0.01em;
 }
 [data-ui="media-row"] :is([data-nav-self-scroll], .UI-Carousel__content) {
-  scroll-padding-inline: 1rem;
+  scroll-padding-inline: 1.5rem;
 }
 [data-ui="media-row-nav"] {
   background: var(--mare-panel-2) !important;
@@ -238,18 +247,19 @@ html body {
 [data-ui="poster-card"],
 [data-ui="wide-card"] {
   background: var(--mare-panel);
+  scroll-margin-inline: 1.25rem;
 }
 
-/* Foco/hover: anel interno único ao redor do card inteiro (arte +
-   legenda), na cor de seleção, acompanhando os cantos arredondados.
-   Sem transform: o card não cresce, não encosta na rail e o contorno
-   não é cortado por nenhuma borda. */
+/* Foco/hover: anel interno duplo (contraste + cor de seleção) sem crescer. */
 [data-ui="poster-card"]:focus-visible,
 [data-ui="poster-card"]:focus-within,
 [data-ui="wide-card"]:focus-visible,
 [data-ui="wide-card"]:focus-within {
   outline: none;
-  box-shadow: inset 0 0 0 3px var(--mare-focus);
+  background: var(--mare-panel-2);
+  box-shadow:
+    inset 0 0 0 3px var(--mare-focus),
+    inset 0 0 0 5px rgb(8 20 24 / 0.72);
   border-radius: var(--mare-radius) !important;
 }
 @media (hover: hover) {
@@ -262,7 +272,7 @@ html body {
 /* Sem contorno extra: frame/anel internos da arte, foco de descendentes
    e wrapper da fileira não desenham — só o card acima. */
 :is([data-ui="poster-card"], [data-ui="wide-card"]) [data-focus-frame],
-:is([data-ui="poster-card"], [data-ui="wide-card"]) [data-ui="focus-ring"],
+:is([data-ui="poster-card"], [data-ui="wide-card"]) [data-focus-ring],
 :is([data-ui="poster-card"], [data-ui="wide-card"]) :focus-visible,
 [data-ui="media-row-item"]:has(
     :is([data-ui="poster-card"], [data-ui="wide-card"])
@@ -276,6 +286,8 @@ html body {
 [data-ui="wide-card-text"] {
   color: var(--mare-muted);
 }
+[data-ui="poster-card"]:focus-within [data-ui="poster-card-text"],
+[data-ui="wide-card"]:focus-within [data-ui="wide-card-text"],
 [data-ui="wide-card-title"] {
   color: var(--mare-text);
   font-weight: 600;
@@ -353,7 +365,7 @@ html body {
   line-height: 1.55;
 }
 
-/* Episódios: divisórias finas; focado com anel interno; atual em âmbar. */
+/* Episódios: divisórias finas; focado com anel interno + filete; atual em âmbar. */
 [data-ui="episode-list-item"] {
   border-bottom: 1px solid var(--mare-line);
   border-radius: var(--mare-radius);
@@ -362,8 +374,10 @@ html body {
   background: var(--mare-panel);
 }
 [data-ui="episode-list-item"]:focus-within {
-  background: var(--mare-panel);
-  box-shadow: inset 0 0 0 3px var(--mare-focus);
+  background: var(--mare-panel-2);
+  box-shadow:
+    inset 4px 0 0 var(--mare-focus),
+    inset 0 0 0 2.5px var(--mare-focus);
 }
 [data-ui="episode-list-item"][data-active],
 [data-ui="episode-list-item"][aria-current="true"] {
@@ -409,9 +423,7 @@ html body {
   color: var(--mare-text);
 }
 
-/* ── TV: só tipografia maior ────────────────────────────────────────────── */
-/* Nenhuma dimensão, padding ou escala muda na TV: a rail e as fileiras
-   ficam exatamente como o app as desenha. */
+/* ── TV: tipografia maior + respiro de foco ─────────────────────────────── */
 
 html[data-tv] [data-ui="media-row-title"],
 html[data-tv] [data-ui="section-title"] {
@@ -420,6 +432,38 @@ html[data-tv] [data-ui="section-title"] {
 html[data-tv] [data-ui="hero-overview"] {
   font-size: 1.1rem;
   max-width: 42rem;
+}
+
+/* Navegação instantânea no menu e na interface inteira em TVs */
+html[data-tv],
+html[data-tv] body {
+  scroll-behavior: auto !important;
+}
+html[data-tv] :is(
+  [data-ui="top-tabs"],
+  [data-ui="top-menu"],
+  [data-ui="nav-item"],
+  [data-ui="dialog"],
+  [data-ui="card-preview"],
+  [data-ui="open-card"],
+  [data-ui="poster-card"],
+  [data-ui="wide-card"],
+  [data-ui="episode-list-item"],
+  [data-ui="hero-action"],
+  [data-ui="item-action"],
+  [data-ui="download-button"]
+),
+html[data-tv] :is(
+  [data-ui="top-tabs"],
+  [data-ui="top-menu"],
+  [data-ui="nav-item"],
+  [data-ui="dialog"],
+  [data-ui="poster-card"],
+  [data-ui="wide-card"]
+) * {
+  transition-duration: 0ms !important;
+  animation-duration: 0ms !important;
+  scroll-behavior: auto !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -433,20 +477,6 @@ html[data-tv] [data-ui="hero-overview"] {
    Cinema Lite do Ethan — streams/versões e reprodução
    ========================================================================== */
 
-/* AIOStreams · Cinema Lite — lista de versões (TV, desktop e mobile)
-   Mesma paleta e mesma estrutura do original, só que mais leve de desenhar.
-   Somente apresentação. Mantém fontes, ordem e regras dos streams.
-
-   O que mudou (resumo):
-   - sem gradientes nem sombras com blur nos cards (cores sólidas)
-   - sem transição de box-shadow; foco é instantâneo na TV
-   - a descrição NÃO muda de tamanho ao focar (antes 2→3 linhas fazia a lista inteira "pular")
-   - selos: o "placa" é desenhado na própria <img>, sem :has() pesado
-   - tamanhos dos selos/textos viram variáveis (1 regra em vez de 4 cópias com !important) */
-
-/* ==========================================================================
-   Variáveis — valores padrão (desktop). Cada modo só troca os números.
-   ========================================================================== */
 [data-ui="dialog"][data-name="versions"] {
   --cinema-bg: #0b1014;
   --cinema-card: #111a20;
@@ -457,21 +487,21 @@ html[data-tv] [data-ui="hero-overview"] {
   --cinema-accent: #86e3cf;
   --ring: var(--cinema-accent);
 
-  --ease: 0ms;            /* transição: 0 por padrão (TVs fracas) */
-  --clamp: 2;             /* linhas da descrição, FIXO (não muda no foco) */
+  --ease: 0ms;
+  --clamp: 2;
 
   --v-pad: .85rem 1.1rem;
   --v-gap: 1rem;
   --v-radius: .85rem;
-  --n-size: .94rem;       /* nome */
+  --n-size: .94rem;
   --n-lh: 1.5;
-  --d-size: .77rem;       /* descrição */
+  --d-size: .77rem;
   --d-lh: 1.48;
 
-  --b-gap: .3rem .4rem;  /* selos */
+  --b-gap: .3rem .4rem;
   --b-h: 1.5rem;
-  --b-img: 1.2rem;       /* imagem de selo "solta" */
-  --b-plate-img: .95rem; /* imagem dentro da placa */
+  --b-img: 1.2rem;
+  --b-plate-img: .95rem;
   --b-plate-pad: .12rem .35rem;
   --b-max: 7.5rem;
 
@@ -483,9 +513,7 @@ html[data-tv] [data-ui="hero-overview"] {
   overflow: hidden;
 }
 
-/* ==========================================================================
-   Cabeçalho
-   ========================================================================== */
+/* Cabeçalho */
 [data-ui="dialog"][data-name="versions"] .UI-Modal__header {
   padding: 1rem 4rem .45rem 1.6rem;
 }
@@ -495,7 +523,6 @@ html[data-tv] [data-ui="hero-overview"] {
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -.025em;
-  /* sem text-shadow com blur nem text-wrap:balance (caros e quase invisíveis) */
 }
 
 [data-ui="dialog"][data-name="versions"] .UI-Modal__description {
@@ -517,8 +544,6 @@ html[data-tv] [data-ui="hero-overview"] {
   opacity: .7;
 }
 
-/* Única máscara que sobrou: é estática, fica fora da lista rolável.
-   Se ainda houver lag ao ABRIR o diálogo, apague a linha "mask-image". */
 [data-ui="versions-banner"] img {
   opacity: .28;
 }
@@ -572,9 +597,9 @@ html[data-tv] [data-ui="hero-overview"] {
 }
 
 [data-ui="versions-quick-filter"][aria-selected="true"] {
-  border-color: rgba(164, 234, 220, .65);
-  background: rgba(134, 227, 207, .18);
-  color: #d9fff4;
+  border-color: rgba(164, 234, 220, .72);
+  background: rgba(134, 227, 207, .2);
+  color: #e2fff6;
 }
 
 [data-ui="versions-quick-filter"][data-empty]:not([aria-selected="true"]) {
@@ -589,20 +614,18 @@ html[data-tv] [data-ui="hero-overview"] {
 [data-ui="versions-quick-filter"]:focus-visible,
 [data-ui="versions-action"]:focus-visible {
   outline: 2px solid #c7fff1;
-  outline-offset: 3px;
+  outline-offset: -2px;
 }
 
-/* ==========================================================================
-   Lista e cards
-   ========================================================================== */
+/* Lista e cards */
 [data-ui="versions-list"] {
   padding: 1rem 1.6rem 1.5rem;
   border-top: 1px solid rgba(164, 202, 211, .13);
-  background: #090f14;               /* sólido em vez de gradiente */
+  background: #090f14;
   scrollbar-width: thin;
   scrollbar-color: #44666b transparent;
-  scroll-padding-block: 1rem;
-  overscroll-behavior: contain;      /* rolagem não "vaza" para a página */
+  scroll-padding-block: 1.25rem;
+  overscroll-behavior: contain;
 }
 
 [data-ui="versions-list"] > [data-ui="version"] + [data-ui="version"] {
@@ -612,15 +635,15 @@ html[data-tv] [data-ui="hero-overview"] {
 [data-ui="version"] {
   border: 1px solid rgba(161, 193, 205, .14);
   border-radius: var(--v-radius);
-  background: var(--cinema-card);    /* sólido; sem box-shadow externo */
-  /* Só desenha cards perto da tela. Reserva altura para a barra de rolagem não pular. */
+  background: var(--cinema-card);
   content-visibility: auto;
   contain-intrinsic-size: auto 10.5rem;
+  scroll-margin-block: 1.25rem;
   transition: none;
 }
 
 [data-ui="version"][data-playing] {
-  border-color: rgba(235, 198, 112, .6);
+  border-color: rgba(235, 198, 112, .65);
 }
 
 [data-ui="version-play"] {
@@ -671,7 +694,6 @@ html[data-tv] [data-ui="hero-overview"] {
   overflow-wrap: anywhere;
 }
 
-/* Descrição: altura FIXA. O \n do formatador vira quebra de linha (pre-line). */
 [data-ui="version-description"] {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -698,11 +720,13 @@ html[data-tv] [data-ui="hero-overview"] {
   color: #9fb5bf;
 }
 
-/* ---- Foco (controle remoto / teclado): só cor + anel INTERNO, sem blur ---- */
+/* Foco (controle remoto / teclado): anel interno + filete de direção */
 [data-ui="version"]:focus-within {
   border-color: #86e3cf;
   background: var(--cinema-card-focus);
-  box-shadow: inset 0 0 0 2px rgba(134, 227, 207, .75);
+  box-shadow:
+    inset 4px 0 0 #86e3cf,
+    inset 0 0 0 2px rgba(134, 227, 207, .75);
 }
 
 [data-ui="version-play"]:focus-visible {
@@ -726,11 +750,11 @@ html[data-tv] [data-ui="hero-overview"] {
 
 [data-ui="version-action"]:focus-visible {
   outline: 2px solid #d5fff3;
-  outline-offset: 2px;
+  outline-offset: -2px;
   background: rgba(134, 227, 207, .16);
 }
 
-/* ---- Mouse (desktop): cor mudando, sem mexer no tamanho ---- */
+/* Mouse (desktop) */
 @media (hover: hover) and (pointer: fine) {
   [data-ui="dialog"][data-name="versions"] {
     --ease: 120ms;
@@ -745,14 +769,11 @@ html[data-tv] [data-ui="hero-overview"] {
   }
 }
 
-/* TV nunca anima, mesmo que o navegador diga que tem mouse */
 [data-tv] [data-ui="dialog"][data-name="versions"] {
   --ease: 0ms;
 }
 
-/* ==========================================================================
-   Selos
-   ========================================================================== */
+/* Selos */
 [data-ui="version-badges"] {
   order: -1;
   align-items: center;
@@ -776,8 +797,6 @@ html[data-tv] [data-ui="hero-overview"] {
   border-radius: .32rem;
 }
 
-/* Selo com imagem: o quadro do app some (a "placa" é desenhada na <img> abaixo).
-   Navegadores sem :has() (TVs antigas) ignoram esta regra e só mantêm o quadro padrão. */
 [data-ui="version-badges"] > [data-ui="version-badge"]:has(> img) {
   border-color: transparent;
   background: transparent;
@@ -791,8 +810,6 @@ html[data-tv] [data-ui="hero-overview"] {
   object-fit: contain;
 }
 
-/* Placa/contorno de destaque: desenhada direto na imagem, incluindo os
-   selos Prokyo/fusão (aiostreams-selos), Elite-Badges e os próprios. */
 [data-ui="version-badges"] [data-ui="version-badge"] img[src*="Elite-Badges"],
 [data-ui="version-badges"] [data-ui="version-badge"] img[src*="aiostreams-selos"],
 [data-ui="version-badges"] [data-ui="version-badge"] img[src*="Selos/imagens"] {
@@ -804,20 +821,17 @@ html[data-tv] [data-ui="hero-overview"] {
   background: #1a3038;
 }
 
-/* Selo de texto (sem imagem): mesma placa/contorno de destaque. */
 [data-ui="version-badges"] > [data-ui="version-badge"]:not(:has(> img)) {
   padding: var(--b-plate-pad);
   border: 1px solid rgba(134, 227, 207, .5);
   background: #1a3038;
 }
 
-/* Verde: selos customizados (dublado etc.) */
 [data-ui="version-badges"] [data-ui="version-badge"] img[src*="Selos/imagens"] {
   border-color: rgba(74, 222, 128, .48);
   background: #153323;
 }
 
-/* Âmbar: áudio (Atmos, TrueHD, DTS, DD, DD+) */
 [data-ui="version-badges"] [data-ui="version-badge"] img[src*="dolby_atmos"],
 [data-ui="version-badges"] [data-ui="version-badge"] img[src*="truehd"],
 [data-ui="version-badges"] [data-ui="version-badge"] img[src*="dts"],
@@ -827,12 +841,9 @@ html[data-tv] [data-ui="hero-overview"] {
   background: #302719;
 }
 
-/* ==========================================================================
-   MODO TV (>= 1025px com [data-tv]): tudo um pouco maior
-   ========================================================================== */
+/* MODO TV (>= 1025px com [data-tv]) */
 @media (min-width: 1025px) {
   [data-tv] [data-ui="dialog"][data-name="versions"] {
-    /* Fundo em azul-petróleo: combina com os selos verdes e âmbar. */
     --cinema-bg: #0d171a;
     --cinema-card: #142328;
     --cinema-card-hover: #1a2e31;
@@ -844,7 +855,6 @@ html[data-tv] [data-ui="hero-overview"] {
     --n-size: .9rem;
     --d-size: .74rem;
     --d-lh: 1.42;
-    /* Selos um pouco maiores somente em TVs. */
     --b-gap: .3rem .4rem;
     --b-h: 1.6rem;
     --b-img: 1.28rem;
@@ -882,8 +892,6 @@ html[data-tv] [data-ui="hero-overview"] {
     min-height: 2.25rem;
     font-size: .85rem;
   }
-  /* Selecionado na TV: translúcido, vencendo o fundo base do bloco TV.
-     O foco continua no outline de :focus-visible. */
   [data-tv] [data-ui="versions-quick-filter"][aria-selected="true"] {
     border-color: rgba(164, 234, 220, .8);
     background: rgba(134, 227, 207, .24);
@@ -891,11 +899,7 @@ html[data-tv] [data-ui="hero-overview"] {
   }
 }
 
-
-
-/* ==========================================================================
-   Painel lateral nativo (data-side="right")
-   ========================================================================== */
+/* Painel lateral nativo (data-side="right") */
 [data-ui="dialog"][data-name="versions"][data-side="right"] {
   --v-pad: .8rem;
   --n-size: .875rem;
@@ -931,9 +935,7 @@ html[data-tv] [data-ui="hero-overview"] {
   padding-inline-end: 1.6rem;
 }
 
-/* ==========================================================================
-   MOBILE / TABLET (até 1024px, com ou sem [data-tv])
-   ========================================================================== */
+/* MOBILE / TABLET */
 @media (max-width: 1024px) {
   [data-ui="dialog"][data-name="versions"] {
     --cinema-muted: #a5b7c0;
@@ -1063,7 +1065,6 @@ html[data-tv] [data-ui="hero-overview"] {
   }
 }
 
-/* O painel lateral vence o mobile também (mesma ordem de prioridade do original) */
 @media (max-width: 1024px) {
   [data-ui="dialog"][data-name="versions"][data-side="right"] {
     --v-pad: .8rem;
@@ -1087,14 +1088,12 @@ html[data-tv] [data-ui="hero-overview"] {
   }
 }
 
-
 /* ==========================================================================
-   ANDROID TV — navegação e renderização mais rápidas
-   Prioriza resposta imediata ao controle remoto em aparelhos modestos.
+   ANDROID TV — navegação e renderização mais rápidas (sem corte de foco)
    ========================================================================== */
 @media (min-width: 1025px) {
   [data-tv] [data-ui="dialog"][data-name="versions"],
-  [data-tv] [data-ui="dialog"][data-name="versions"] * ,
+  [data-tv] [data-ui="dialog"][data-name="versions"] *,
   [data-tv] [data-ui="dialog"][data-name="versions"] *::before,
   [data-tv] [data-ui="dialog"][data-name="versions"] *::after {
     animation: none !important;
@@ -1109,20 +1108,22 @@ html[data-tv] [data-ui="hero-overview"] {
     overscroll-behavior: contain;
   }
 
-  /* Renderiza prioritariamente os cards visíveis e os próximos da lista. */
+  /* Mantém content-visibility sem contain: paint/layout rígido que apara bordas. */
   [data-tv] [data-ui="version"] {
     content-visibility: auto;
     contain-intrinsic-size: auto 9.5rem;
-    contain: layout paint style;
+    contain: style;
     transition: none !important;
     box-shadow: none !important;
   }
 
-  /* Foco sem sombra interna: só altera cores e borda. */
+  /* Foco interno nítido e sem corte no modal de versões da TV. */
   [data-tv] [data-ui="version"]:focus-within {
     border-color: #91e6d2;
     background: #1b3532;
-    box-shadow: none !important;
+    box-shadow:
+      inset 4px 0 0 #91e6d2,
+      inset 0 0 0 2px rgba(145, 230, 210, .85) !important;
     outline: none;
   }
 
@@ -1131,7 +1132,6 @@ html[data-tv] [data-ui="hero-overview"] {
     box-shadow: none !important;
   }
 
-  /* Evita filtros e sombras custosos em controles e elementos da lista. */
   [data-tv] [data-ui="version-badges"],
   [data-tv] [data-ui="version-badge"],
   [data-tv] [data-ui="version-badge"] img,
@@ -1142,7 +1142,6 @@ html[data-tv] [data-ui="hero-overview"] {
     box-shadow: none !important;
   }
 
-  /* Não anima nem amplia o card ao receber foco/hover. */
   [data-tv] [data-ui="version"]:hover,
   [data-tv] [data-ui="version"]:focus-within {
     transform: none !important;
