@@ -1,50 +1,53 @@
 /* ==========================================================================
-   AIOStreams · Tema Vermelho + Cinema Lite (streams)
-   Tema original inspirado no Netflix (home/hero, fileiras, cards, página do
-   título, discover e barra superior), sem liquid glass: nada de
-   backdrop-filter/blur, superfícies sólidas e foco forte para TV.
+   AIOStreams · Tema Maré + Cinema Lite (streams)
+   Tema novo, feito do zero: azul-petróleo profundo, superfícies sólidas,
+   cantos arredondados e foco desenhado POR DENTRO do elemento.
+   Sem liquid glass (nada de backdrop-filter/blur) e sem relação com o
+   tema anterior.
+
+   Regras de layout (o motivo do recomeço):
+   - nenhuma regra altera largura, padding ou margem da barra lateral
+     (rail), das fileiras ou do banner — o layout é o nativo do app;
+   - na TV o foco não amplia o card (sem transform/scale), então nada
+     é empurrado para trás da rail nem cortado pela borda da fileira;
+   - o contorno de foco é um anel interno (box-shadow inset) na cor de
+     seleção das configurações (Accent): por ser interno, ele nunca é
+     removido pela rail, pelo overflow da fileira ou pela borda da tela;
+   - contorno único: só o card inteiro desenha; frame/anel internos da
+     arte são neutralizados.
    A lista de streams/versões e a reprodução continuam com o CSS Cinema
-   Lite do Ethan, na íntegra, ao final do arquivo — nenhuma regra deste
-   tema mira [data-name="versions"] nem o player.
-   Ajustes recomendados: Accent na cor de seleção desejada (os contornos
-   de foco seguem essa cor); Home > Hero seguindo o título selecionado
-   para o banner mostrar os detalhes do filme/episódio em foco (ou
-   Rotates through featured titles para o banner rotativo).
+   Lite, na íntegra, ao final do arquivo — incluindo a placa/contorno de
+   destaque dos selos. Nenhuma regra deste tema mira a lista de versões
+   nem o player.
    ========================================================================== */
 
 :root {
   --holiday-theme: off;
-  --nf-bg: #141414;
-  --nf-bg-deep: #0b0b0b;
-  --nf-panel: #181818;
-  --nf-panel-2: #232323;
-  --nf-line: #333333;
-  --nf-text: #ffffff;
-  --nf-muted: #b3b3b3;
-  --nf-faint: #808080;
-  --nf-red: #e50914;
-  --nf-red-dark: #b00610;
-  --nf-green: #46d369;
-  --nf-radius: 0.75rem;
+  --mare-bg: #0c1518;
+  --mare-panel: #132126;
+  --mare-panel-2: #1a2c33;
+  --mare-line: #263d46;
+  --mare-text: #eef6f5;
+  --mare-muted: #a7bcbe;
+  --mare-faint: #71898d;
+  --mare-teal: #2dd4bf;
+  --mare-amber: #f5b84c;
+  --mare-radius: 1rem;
   /* Cor de seleção das configurações (Accent): contornos de foco. */
-  --nf-focus: rgb(var(--color-brand-400, 229 9 20));
-  /* Respiro à esquerda na TV: sem ele o conteúdo encosta na rail
-     lateral e o contorno de foco some atrás dela (Android TV). */
-  --nf-gutter-tv: 1.5rem;
-  --nf-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.75);
+  --mare-focus: rgb(var(--color-brand-400, 45 212 191));
 }
 
-/* ── Base: fundo Netflix, sem vidro ─────────────────────────────────────── */
+/* ── Base ───────────────────────────────────────────────────────────────── */
 
 html body {
-  background: var(--nf-bg);
-  color: var(--nf-text);
-  font-family: "Netflix Sans", "Helvetica Neue", Helvetica, Arial,
-    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--mare-bg);
+  color: var(--mare-text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
-/* O liquid glass do app/tema anterior não volta: superfícies sólidas. */
+/* Superfícies sólidas: o vidro líquido não volta. */
 [data-ui="top-tabs"],
 [data-ui="dialog"]:not([data-name="versions"]),
 [data-ui="top-menu"],
@@ -55,307 +58,209 @@ html body {
 }
 
 ::selection {
-  background: var(--nf-red);
-  color: #fff;
+  background: var(--mare-teal);
+  color: #06231f;
 }
 
-/* Barra de rolagem discreta, vermelha só no hover. */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #4d4d4d transparent;
+  scrollbar-color: var(--mare-line) transparent;
 }
 *::-webkit-scrollbar {
   width: 0.55rem;
   height: 0.55rem;
 }
 *::-webkit-scrollbar-thumb {
-  background: #4d4d4d;
+  background: var(--mare-line);
   border-radius: 9999px;
-}
-*::-webkit-scrollbar-thumb:hover {
-  background: var(--nf-red-dark);
 }
 *::-webkit-scrollbar-track {
   background: transparent;
 }
 
-/* Foco visível em qualquer página (a lista de versões tem o foco dela,
-   definido no Cinema Lite ao final). */
+/* Foco genérico por dentro do elemento: nunca cortado por rail/overflow.
+   A lista de versões tem o foco dela, definido no Cinema Lite. */
 [data-page] :focus-visible {
-  outline: 3px solid var(--nf-focus);
-  outline-offset: 2px;
+  outline: 3px solid var(--mare-focus);
+  outline-offset: -3px;
 }
 
-/* ── Barra superior ─────────────────────────────────────────────────────── */
-/* Gradiente preto que some sobre o hero, como no Netflix; sem blur. */
+/* ── Navegação (só cor/peso; nenhuma dimensão da rail ou da barra) ─────── */
 
-[data-ui="top-tabs"] {
-  background: linear-gradient(
-    to bottom,
-    rgb(0 0 0 / 0.85) 0%,
-    rgb(0 0 0 / 0.55) 55%,
-    transparent 100%
-  ) !important;
-  box-shadow: none !important;
-}
-
-[data-ui="top-tabs"] [data-ui="nav-item"] {
-  color: #e5e5e5;
+[data-ui="top-tabs"] [data-ui="nav-item"],
+[data-ui="top-menu"] [data-ui="nav-item"] {
+  color: var(--mare-muted);
   font-weight: 500;
-  border-radius: var(--nf-radius);
-  transition: color 160ms ease, background-color 160ms ease;
 }
-
-[data-ui="top-tabs"] [data-ui="nav-item"]:hover {
-  color: #b3b3b3;
+[data-ui="top-tabs"] [data-ui="nav-item"]:hover,
+[data-ui="top-menu"] [data-ui="nav-item"]:hover {
+  color: var(--mare-text);
 }
-
-/* Aba atual: texto branco e sublinhado vermelho, sem pílula de vidro. */
 [data-ui="top-tabs"] [data-ui="nav-item"][aria-current="page"],
 [data-ui="top-tabs"] [data-ui="nav-item"][data-active] {
-  color: #fff;
+  color: var(--mare-text);
   font-weight: 700;
-  background: transparent !important;
-  box-shadow: inset 0 -3px 0 var(--nf-red);
+  box-shadow: inset 0 -3px 0 var(--mare-teal);
+}
+[data-ui="top-menu"] {
+  background: var(--mare-panel) !important;
+  border: 1px solid var(--mare-line);
+  border-radius: var(--mare-radius) !important;
+  color: var(--mare-text);
 }
 
-/* Foco do controle na barra: pílula branca sólida, texto preto. */
-html[data-tv] [data-ui="top-tabs"] [data-ui="nav-item"]:focus-visible {
-  background: #fff !important;
-  color: #000 !important;
-  box-shadow: none;
-  outline: none;
-}
-
-/* Busca e campos: preto sólido, borda cinza, foco branco (padrão Netflix). */
+/* Busca e campos: painel sólido, foco na cor de seleção. */
 [data-page] input:not([type="checkbox"]):not([type="radio"]),
 [data-page] select,
 [data-page] textarea {
-  background: rgb(0 0 0 / 0.75);
-  border: 1px solid var(--nf-faint);
-  border-radius: 2px;
-  color: #fff;
+  background: var(--mare-panel);
+  border: 1px solid var(--mare-line);
+  border-radius: 0.75rem;
+  color: var(--mare-text);
 }
 [data-page] input:focus,
 [data-page] select:focus,
 [data-page] textarea:focus {
-  border-color: #fff;
+  border-color: var(--mare-focus);
   outline: none;
 }
 
-/* ── Hero (billboard) ───────────────────────────────────────────────────── */
+/* ── Banner (hero) ──────────────────────────────────────────────────────── */
+/* Só a sombra sobre a arte e a tipografia; posição e respiros são os
+   nativos do app — nada é deslocado em direção à rail. */
 
-/* Vinheta de cinema: escurece esquerda e base, a arte respira à direita. */
 [data-ui="hero"] [data-ui="hero-shade"] {
   background:
-    linear-gradient(to top, var(--nf-bg) 0%, transparent 32%),
+    linear-gradient(to top, var(--mare-bg) 0%, transparent 38%),
     linear-gradient(
       to right,
-      rgb(0 0 0 / 0.88) 0%,
-      rgb(0 0 0 / 0.55) 38%,
-      transparent 72%
+      rgb(6 18 21 / 0.88) 0%,
+      rgb(6 18 21 / 0.45) 45%,
+      transparent 78%
     ) !important;
 }
-
 [data-ui="hero-content"] {
-  text-shadow: 0 2px 12px rgb(0 0 0 / 0.85);
+  text-shadow: 0 2px 14px rgb(0 0 0 / 0.8);
 }
-
-/* TV: respiro à esquerda do banner (rotativo ou seguindo o selecionado)
-   e das fileiras, para nada ficar atrás da rail lateral. */
-html[data-tv] [data-ui="hero-content"] {
-  padding-inline-start: var(--nf-gutter-tv) !important;
-}
-html[data-tv] :is([data-ui="home-rows"], [data-ui="hero-rows"]) {
-  padding-inline-start: var(--nf-gutter-tv);
-}
-html[data-tv] [data-ui="media-row"]
-  :is([data-nav-self-scroll], .UI-Carousel__content) {
-  scroll-padding-inline-start: var(--nf-gutter-tv);
-}
-
-[data-ui="hero-logo"] {
-  filter: drop-shadow(0 4px 18px rgb(0 0 0 / 0.8));
-}
-
 [data-ui="hero-title"] {
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
 }
-
 [data-ui="hero-overview"] {
-  color: #e5e5e5;
-  line-height: 1.45;
+  color: #dbe9e8;
+  line-height: 1.5;
 }
-
 [data-ui="hero-meta"] {
-  color: var(--nf-muted);
+  color: var(--mare-muted);
   font-weight: 600;
 }
-
-/* Indicadores do hero: tracinhos; o atual vira uma barra vermelha. */
 [data-ui="hero-dots"] > * {
-  background: #4d4d4d !important;
+  background: var(--mare-faint) !important;
   border-radius: 9999px;
-  transition: background-color 200ms ease, width 200ms ease;
 }
 [data-ui="hero-dots"] > [data-active],
 [data-ui="hero-dots"] > [aria-current="true"] {
-  background: var(--nf-red) !important;
-  width: 1.75rem !important;
+  background: var(--mare-teal) !important;
 }
 
-/* ── Botões de ação (hero e página do título) ───────────────────────────── */
-/* Assistir branco sólido, Mais informações cinza sólido, cantos arredondados. */
+/* ── Botões de ação ─────────────────────────────────────────────────────── */
+/* Reproduzir em verde-azulado sólido; secundários em painel. Foco com
+   anel interno, sem crescer — o canto esquerdo nunca some. */
 
 :is([data-ui="hero-action"], [data-ui="item-action"][data-name="play"],
     [data-ui="item-action"][data-name="restart"]) {
-  background: #fff !important;
-  color: #000 !important;
+  background: var(--mare-teal) !important;
+  color: #04211d !important;
   border: none !important;
-  border-radius: var(--nf-radius) !important;
+  border-radius: 9999px !important;
   font-weight: 700;
   box-shadow: none !important;
-  transition: background-color 160ms ease, transform 160ms ease;
 }
-:is([data-ui="hero-action"], [data-ui="item-action"][data-name="play"],
-    [data-ui="item-action"][data-name="restart"]):hover {
-  background: rgb(255 255 255 / 0.78) !important;
-}
-
 [data-ui="hero-action"][data-name="info"],
 [data-ui="item-action"][data-name="trailer"] {
-  background: rgb(109 109 110 / 0.72) !important;
-  color: #fff !important;
-  border: none !important;
-  border-radius: var(--nf-radius) !important;
-  font-weight: 700;
+  background: var(--mare-panel-2) !important;
+  color: var(--mare-text) !important;
+  border: 1px solid var(--mare-line) !important;
+  border-radius: 9999px !important;
+  font-weight: 600;
   box-shadow: none !important;
 }
-[data-ui="hero-action"][data-name="info"]:hover,
-[data-ui="item-action"][data-name="trailer"]:hover {
-  background: rgb(109 109 110 / 0.5) !important;
-}
-
-/* Botões redondos do título: disco escuro sólido, anel cinza. */
 [data-ui="item-actions"]
   :is([data-ui="item-action"]:not([data-name="play"], [data-name="trailer"],
       [data-name="restart"]), [data-ui="download-button"]) {
-  background: #2a2a2a !important;
-  color: #fff !important;
-  border: 2px solid rgb(255 255 255 / 0.45) !important;
+  background: var(--mare-panel) !important;
+  color: var(--mare-text) !important;
+  border: 1px solid var(--mare-line) !important;
   border-radius: 9999px !important;
   box-shadow: none !important;
-  transition: border-color 160ms ease, background-color 160ms ease,
-    transform 160ms ease;
 }
-[data-ui="item-actions"]
-  :is([data-ui="item-action"]:not([data-name="play"], [data-name="trailer"],
-      [data-name="restart"]), [data-ui="download-button"]):hover {
-  border-color: #fff !important;
-  background: #333333 !important;
-}
-/* Estado ativo (favorito, assistido, nota): anel vermelho. */
 [data-ui="item-actions"] [data-ui="item-action"][data-active] {
-  border-color: var(--nf-red) !important;
-  color: #fff !important;
+  border-color: var(--mare-amber) !important;
+  color: var(--mare-amber) !important;
 }
-
-/* Foco na TV: contorno na cor de seleção das configurações, cantos
-   arredondados e crescimento a partir da esquerda — crescer do centro
-   empurrava o canto esquerdo do Reproduzir para trás da rail. */
-html[data-tv] :is([data-ui="hero-action"], [data-ui="item-action"]):focus-visible {
-  outline: 3px solid var(--nf-focus);
-  outline-offset: 3px;
-  border-radius: var(--nf-radius) !important;
-  transform-origin: left center;
-  transform: scale(1.05);
-}
-html[data-tv]
-  :is([data-ui="hero-action"]:not([data-name="info"]),
-      [data-ui="item-action"][data-name="play"]):focus-visible {
-  background: rgb(255 255 255 / 0.72) !important;
-}
-html[data-tv] [data-ui="item-actions"]
-  :is([data-ui="item-action"]:not([data-name="play"], [data-name="restart"]),
-      [data-ui="download-button"]):focus-visible {
-  border-color: var(--nf-focus) !important;
-  border-radius: 9999px !important;
-  background: #3d3d3d !important;
+:is([data-ui="hero-action"], [data-ui="item-action"],
+    [data-ui="download-button"]):focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 3px var(--mare-focus) !important;
 }
 
 /* ── Fileiras ───────────────────────────────────────────────────────────── */
+/* Título limpo, sem barra lateral. O único respiro é o scroll-padding do
+   carrossel: ele não muda o layout, só garante que o card focado pare
+   afastado da borda ao rolar a fileira. */
 
-/* Título da fileira com a barrinha vermelha à esquerda. */
 [data-ui="media-row-title"],
 [data-ui="section-title"] {
-  color: #e5e5e5;
+  color: var(--mare-text);
   font-weight: 700;
   letter-spacing: -0.01em;
-  border-left: 4px solid var(--nf-red);
-  padding-left: 0.6rem;
-  transition: color 160ms ease;
 }
-[data-ui="media-row"]:hover [data-ui="media-row-title"],
-[data-ui="media-row"]:focus-within [data-ui="media-row-title"] {
-  color: #fff;
+[data-ui="media-row"] :is([data-nav-self-scroll], .UI-Carousel__content) {
+  scroll-padding-inline: 1rem;
 }
-
-/* Setas da fileira só aparecem com a fileira ativa, em disco sólido. */
 [data-ui="media-row-nav"] {
-  background: rgb(20 20 20 / 0.85) !important;
-  color: #fff !important;
+  background: var(--mare-panel-2) !important;
+  color: var(--mare-text) !important;
+  border: 1px solid var(--mare-line);
   border-radius: 9999px !important;
   box-shadow: none !important;
 }
-[data-ui="media-row-nav"]:hover {
-  background: var(--nf-red) !important;
-}
 
 /* ── Cards ──────────────────────────────────────────────────────────────── */
-/* Cantos arredondados; nada de vidro. */
 
 [data-ui="poster-card"],
 [data-ui="wide-card"],
 [data-ui="poster-card-image"],
 [data-ui="wide-card-image"],
 [data-ui="artwork"] {
-  border-radius: var(--nf-radius) !important;
+  border-radius: var(--mare-radius) !important;
 }
-
 [data-ui="poster-card"],
 [data-ui="wide-card"] {
-  background: var(--nf-panel);
-  transform-origin: center;
-  transition: transform 220ms ease, box-shadow 220ms ease;
+  background: var(--mare-panel);
 }
 
-/* Hover/foco: o card cresce e ganha sombra sólida profunda. */
-@media (hover: hover) {
-  [data-ui="poster-card"]:hover,
-  [data-ui="wide-card"]:hover {
-    transform: scale(1.07);
-    box-shadow: var(--nf-shadow);
-    z-index: 5;
-  }
-}
+/* Foco/hover: anel interno único ao redor do card inteiro (arte +
+   legenda), na cor de seleção, acompanhando os cantos arredondados.
+   Sem transform: o card não cresce, não encosta na rail e o contorno
+   não é cortado por nenhuma borda. */
 [data-ui="poster-card"]:focus-visible,
 [data-ui="poster-card"]:focus-within,
 [data-ui="wide-card"]:focus-visible,
 [data-ui="wide-card"]:focus-within {
-  transform: scale(1.04);
-  box-shadow: var(--nf-shadow);
-  z-index: 5;
-  /* Contorno único: só o do card inteiro (arte + legenda), na cor de
-     seleção das configurações e acompanhando os cantos arredondados. */
-  outline: 3px solid var(--nf-focus);
-  outline-offset: 2px;
-  border-radius: var(--nf-radius) !important;
+  outline: none;
+  box-shadow: inset 0 0 0 3px var(--mare-focus);
+  border-radius: var(--mare-radius) !important;
+}
+@media (hover: hover) {
+  [data-ui="poster-card"]:hover,
+  [data-ui="wide-card"]:hover {
+    box-shadow: inset 0 0 0 2px var(--mare-line);
+  }
 }
 
-/* Sem contorno extra dentro do card: o frame/anel interno da arte e o
-   foco genérico de descendentes/wrapper duplicavam o contorno do card
-   (dois retângulos no Android TV). Só o card acima desenha. */
+/* Sem contorno extra: frame/anel internos da arte, foco de descendentes
+   e wrapper da fileira não desenham — só o card acima. */
 :is([data-ui="poster-card"], [data-ui="wide-card"]) [data-focus-frame],
 :is([data-ui="poster-card"], [data-ui="wide-card"]) [data-ui="focus-ring"],
 :is([data-ui="poster-card"], [data-ui="wide-card"]) :focus-visible,
@@ -367,187 +272,146 @@ html[data-tv] [data-ui="item-actions"]
   box-shadow: none !important;
 }
 
-/* Legenda do card: título branco, meta cinza. */
 [data-ui="poster-card-text"],
 [data-ui="wide-card-text"] {
-  color: var(--nf-muted);
+  color: var(--mare-muted);
 }
 [data-ui="wide-card-title"] {
-  color: #fff;
+  color: var(--mare-text);
   font-weight: 600;
 }
-
-/* Já assistido recua; favorito ganha o coração vermelho. */
 :is([data-ui="poster-card"], [data-ui="wide-card"])[data-watched]
   [data-ui="artwork"] {
-  opacity: 0.45;
-}
-[data-page]:not([data-page="favourites"])
-  [data-ui="poster-card"][data-favourite]
-  [data-ui="poster-card-image"]::after {
-  content: "♥";
-  position: absolute;
-  top: 0.5rem;
-  left: 0.5rem;
-  z-index: 2;
-  color: var(--nf-red);
-  font-size: 1.2rem;
-  line-height: 1;
-  text-shadow: 0 1px 6px rgb(0 0 0 / 0.9);
+  opacity: 0.5;
 }
 
-/* Barra de continuar assistindo: vermelha, trilho cinza, com brilho. */
+/* Continuar assistindo: barra verde-azulada sobre trilho do painel. */
 [data-ui="progress-bar"] {
   height: 4px;
-  background: #4d4d4d;
+  background: var(--mare-panel-2);
   border-radius: 9999px;
   overflow: hidden;
 }
 [data-ui="progress-bar-fill"] {
-  background: var(--nf-red) !important;
-  box-shadow: 0 0 8px rgb(229 9 20 / 0.8);
+  background: var(--mare-teal) !important;
 }
 
-/* ── Preview do card (hover/aberto) ─────────────────────────────────────── */
-/* Painel sólido #181818 sob a arte, igual ao popup do Netflix. */
+/* ── Preview do card ────────────────────────────────────────────────────── */
 
 [data-ui="card-preview"],
 [data-ui="open-card"] {
-  background: var(--nf-panel) !important;
-  border-radius: var(--nf-radius) !important;
-  box-shadow: var(--nf-shadow) !important;
-  color: #fff;
+  background: var(--mare-panel) !important;
+  border: 1px solid var(--mare-line);
+  border-radius: var(--mare-radius) !important;
+  color: var(--mare-text);
 }
 [data-ui="card-preview-overview"] {
-  color: #d2d2d2;
-  line-height: 1.45;
+  color: #cfdfdd;
+  line-height: 1.5;
 }
 [data-ui="card-preview-meta"],
 [data-ui="card-preview-genres"],
 [data-ui="card-preview-episode"] {
-  color: var(--nf-muted);
+  color: var(--mare-muted);
 }
 [data-ui="card-preview-title"] {
-  color: #fff;
+  color: var(--mare-text);
   font-weight: 700;
 }
 
 /* ── Página do título ───────────────────────────────────────────────────── */
 
-/* A arte funde no fundo da página, sem cartão flutuante de vidro. */
 [data-ui="item-backdrop-shade"],
 [data-ui="item-page"] [data-ui="item-backdrop"]::after {
   background:
-    linear-gradient(to top, var(--nf-bg) 0%, transparent 45%),
+    linear-gradient(to top, var(--mare-bg) 0%, transparent 45%),
     linear-gradient(
       to right,
-      rgb(0 0 0 / 0.82) 0%,
-      rgb(0 0 0 / 0.4) 42%,
-      transparent 75%
+      rgb(6 18 21 / 0.85) 0%,
+      rgb(6 18 21 / 0.4) 45%,
+      transparent 78%
     ) !important;
-}
-
-[data-ui="item-logo"] {
-  filter: drop-shadow(0 4px 18px rgb(0 0 0 / 0.85));
 }
 [data-ui="item-title"] {
   font-weight: 800;
-  letter-spacing: -0.02em;
-  text-shadow: 0 2px 12px rgb(0 0 0 / 0.85);
+  letter-spacing: -0.015em;
+  text-shadow: 0 2px 14px rgb(0 0 0 / 0.8);
 }
 [data-ui="item-tagline"] {
-  color: #d2d2d2;
+  color: #cfdfdd;
   font-style: italic;
 }
 [data-ui="item-meta"],
 [data-ui="item-genres"],
 [data-ui="item-next-airing"] {
-  color: var(--nf-muted);
+  color: var(--mare-muted);
   font-weight: 600;
 }
 [data-ui="item-page"] [data-ui="overview"],
 [data-ui="item-page"] [data-ui="overview-text"] {
-  color: #e5e5e5;
-  line-height: 1.5;
+  color: #dbe9e8;
+  line-height: 1.55;
 }
 
-/* Episódios: lista com divisórias finas; o atual com barra vermelha. */
+/* Episódios: divisórias finas; focado com anel interno; atual em âmbar. */
 [data-ui="episode-list-item"] {
-  border-bottom: 1px solid var(--nf-line);
-  border-radius: 0 !important;
-  transition: background-color 160ms ease;
+  border-bottom: 1px solid var(--mare-line);
+  border-radius: var(--mare-radius);
 }
-[data-ui="episode-list-item"]:hover,
-[data-ui="episode-list-item"]:focus-within {
-  background: var(--nf-panel-2);
+[data-ui="episode-list-item"]:hover {
+  background: var(--mare-panel);
 }
 [data-ui="episode-list-item"]:focus-within {
-  border-radius: var(--nf-radius) !important;
-  box-shadow: inset 0 0 0 2px var(--nf-focus);
+  background: var(--mare-panel);
+  box-shadow: inset 0 0 0 3px var(--mare-focus);
 }
 [data-ui="episode-list-item"][data-active],
 [data-ui="episode-list-item"][aria-current="true"] {
-  background: #333333;
-  box-shadow: inset 4px 0 0 var(--nf-red);
+  background: var(--mare-panel-2);
+  box-shadow: inset 4px 0 0 var(--mare-amber);
 }
 [data-ui="episode-image"] {
-  border-radius: var(--nf-radius) !important;
+  border-radius: 0.75rem !important;
 }
 [data-ui="episode-synopsis"] {
-  color: var(--nf-muted);
-  line-height: 1.45;
+  color: var(--mare-muted);
+  line-height: 1.5;
 }
-
-/* Links externos (IMDb/TMDB/Trakt) discretos, vermelhos no hover. */
 [data-ui="external-links"] a {
-  color: var(--nf-faint);
-  transition: color 160ms ease;
+  color: var(--mare-faint);
 }
 [data-ui="external-links"] a:hover,
 [data-ui="external-links"] a:focus-visible {
-  color: var(--nf-red);
+  color: var(--mare-teal);
 }
 
-/* ── Páginas (Discover, Favoritos, etc.) ────────────────────────────────── */
+/* ── Páginas e diálogos ─────────────────────────────────────────────────── */
 
 [data-ui="page-title"] {
-  color: #fff;
+  color: var(--mare-text);
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
 }
 [data-ui="discover-count"] {
-  background: var(--nf-panel-2) !important;
-  color: var(--nf-muted) !important;
+  background: var(--mare-panel-2) !important;
+  color: var(--mare-muted) !important;
   border-radius: 9999px !important;
   font-variant-numeric: tabular-nums;
 }
 [data-ui="page-message"] {
-  color: var(--nf-muted);
+  color: var(--mare-muted);
 }
-
 /* Diálogos (exceto a lista de versões, que é do Cinema Lite): sólidos. */
 [data-ui="dialog"]:not([data-name="versions"]) {
-  background: var(--nf-panel) !important;
-  border: 1px solid var(--nf-line);
-  border-radius: var(--nf-radius) !important;
-  box-shadow: var(--nf-shadow) !important;
-  color: #fff;
+  background: var(--mare-panel) !important;
+  border: 1px solid var(--mare-line);
+  border-radius: var(--mare-radius) !important;
+  color: var(--mare-text);
 }
 
-/* Menu superior: painel sólido, item focado vermelho. */
-[data-ui="top-menu"] {
-  background: rgb(0 0 0 / 0.92) !important;
-  border: 1px solid var(--nf-line);
-  border-radius: var(--nf-radius) !important;
-  box-shadow: var(--nf-shadow) !important;
-}
-[data-ui="top-menu"] [data-ui="nav-item"]:hover,
-[data-ui="top-menu"] [data-ui="nav-item"]:focus-visible {
-  background: var(--nf-red) !important;
-  color: #fff !important;
-}
-
-/* ── TV: tipografia maior e foco sem ambiguidade ────────────────────────── */
+/* ── TV: só tipografia maior ────────────────────────────────────────────── */
+/* Nenhuma dimensão, padding ou escala muda na TV: a rail e as fileiras
+   ficam exatamente como o app as desenha. */
 
 html[data-tv] [data-ui="media-row-title"],
 html[data-tv] [data-ui="section-title"] {
@@ -557,33 +421,11 @@ html[data-tv] [data-ui="hero-overview"] {
   font-size: 1.1rem;
   max-width: 42rem;
 }
-html[data-tv] [data-ui="poster-card"],
-html[data-tv] [data-ui="wide-card"] {
-  transition: transform 160ms ease, box-shadow 160ms ease;
-}
-html[data-tv] [data-ui="poster-card"]:focus-within {
-  transform: scale(1.05);
-}
-/* Wide/episódio já é largo: crescer pouco evita cortar o contorno nas
-   bordas e sobrepor o título da legenda. */
-html[data-tv] [data-ui="wide-card"]:focus-within {
-  transform: scale(1.025);
-}
-
-/* ── Movimento reduzido ─────────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
   [data-ui="poster-card"],
-  [data-ui="wide-card"],
-  [data-ui="hero-dots"] > *,
-  [data-ui="top-tabs"] [data-ui="nav-item"] {
+  [data-ui="wide-card"] {
     transition: none;
-  }
-  [data-ui="poster-card"]:hover,
-  [data-ui="wide-card"]:hover,
-  [data-ui="poster-card"]:focus-within,
-  [data-ui="wide-card"]:focus-within {
-    transform: none;
   }
 }
 

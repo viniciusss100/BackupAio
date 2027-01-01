@@ -275,32 +275,32 @@ for (const file of walk(root)) {
         .filter(([, sel]) => sel.includes("versions-quick-filter") && sel.includes('aria-selected="true"') && !sel.includes(":not("));
       if (!selected.some(([, sel]) => sel.includes("[data-tv]")))
         fail(rel, "falta regra [data-tv] do filtro rápido selecionado");
-      // Contornos: foco wide/episódio contido e placa dos selos
-      // Prokyo/fusão (aiostreams-selos) presente nos streams.
+      // Tema Maré (feito do zero): placa dos selos Prokyo/fusão
+      // (aiostreams-selos) presente nos streams (Cinema Lite).
       if (!css.includes('img[src*="aiostreams-selos"]'))
         fail(rel, "selos aiostreams-selos sem placa/contorno de destaque");
-      if (!/html\[data-tv\] \[data-ui="wide-card"\]:focus-within \{[^}]*scale\(1\.025\)/.test(css))
-        fail(rel, "foco TV do wide-card/episódio fora da escala contida");
-      // Canto esquerdo na TV: gutter, contorno na cor de seleção
-      // (Accent/--color-brand-*) e Reproduzir crescendo da esquerda.
-      if (!css.includes("--nf-focus: rgb(var(--color-brand-400"))
+      // Sem relação com o tema anterior e sem liquid glass.
+      if (css.includes("--nf-") || css.includes("#e50914"))
+        fail(rel, "resíduo do tema anterior no CSS");
+      if (/backdrop-filter:(?!\s*none)/.test(css))
+        fail(rel, "liquid glass/blur reintroduzido no tema");
+      // Layout intocado: nada de padding/margem nas fileiras/banner
+      // (a rail lateral não pode alargar nem cobrir o contorno) e nada
+      // de escala no foco (o card não cresce em direção à rail).
+      if (/\[data-ui="(home-rows|hero-rows|hero-content)"\][^{}]*\{[^}]*(padding|margin)/.test(css))
+        fail(rel, "tema deslocando banner/fileiras em direção à rail");
+      if (/scale\(/.test(css))
+        fail(rel, "escala no tema empurra o card para trás da rail");
+      // Contorno único e interno, na cor de seleção (Accent): anel
+      // inset no card inteiro, frame interno neutralizado.
+      if (!css.includes("--mare-focus: rgb(var(--color-brand-400"))
         fail(rel, "contorno de foco sem seguir a cor de seleção (Accent)");
-      if (!/html\[data-tv\] \[data-ui="hero-content"\] \{[^}]*padding-inline-start: var\(--nf-gutter-tv\)/.test(css))
-        fail(rel, "banner sem respiro à esquerda na TV");
-      if (!/html\[data-tv\] :is\(\[data-ui="home-rows"\], \[data-ui="hero-rows"\]\)/.test(css))
-        fail(rel, "fileiras sem respiro à esquerda na TV");
-      if (!/hero-action.*focus-visible \{[\s\S]*?transform-origin: left center/.test(css))
-        fail(rel, "Reproduzir do banner sem crescer a partir da esquerda");
-      if (!css.includes("--nf-radius: 0.75rem"))
-        fail(rel, "cantos arredondados fora do raio do tema");
-      // Contorno único do card: o card focado desenha na cor de seleção
-      // e o frame interno da arte não pode desenhar um segundo contorno.
-      if (!/\[data-ui="wide-card"\]:focus-within \{[^}]*outline: 3px solid var\(--nf-focus\)/.test(css))
-        fail(rel, "card focado sem contorno único na cor de seleção");
-      if (/\[data-focus-frame\][^{}]*\{[^}]*outline: 3px solid/.test(css))
-        fail(rel, "frame interno da arte duplicando o contorno do card");
+      if (!/\[data-ui="wide-card"\]:focus-within \{[^}]*box-shadow: inset 0 0 0 3px var\(--mare-focus\)/.test(css))
+        fail(rel, "card focado sem anel interno único na cor de seleção");
       if (!/:is\(\[data-ui="poster-card"\], \[data-ui="wide-card"\]\) \[data-focus-frame\][\s\S]*?outline: none !important/.test(css))
         fail(rel, "frame interno do card sem neutralização do contorno extra");
+      if (!css.includes("--mare-radius: 1rem"))
+        fail(rel, "cantos arredondados fora do raio do tema");
       for (const [, sel, body] of selected) {
         const bg = body.match(/background:\s*([^;]+);/);
         const alpha = bg && bg[1].match(/rgba\([^)]*,\s*([\d.]+)\s*\)/);
