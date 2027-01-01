@@ -275,6 +275,12 @@ for (const file of walk(root)) {
         .filter(([, sel]) => sel.includes("versions-quick-filter") && sel.includes('aria-selected="true"') && !sel.includes(":not("));
       if (!selected.some(([, sel]) => sel.includes("[data-tv]")))
         fail(rel, "falta regra [data-tv] do filtro rápido selecionado");
+      // Contornos: foco wide/episódio contido e placa dos selos
+      // Prokyo/fusão (aiostreams-selos) presente nos streams.
+      if (!css.includes('img[src*="aiostreams-selos"]'))
+        fail(rel, "selos aiostreams-selos sem placa/contorno de destaque");
+      if (!/html\[data-tv\] \[data-ui="wide-card"\]:focus-within \{[^}]*scale\(1\.025\)/.test(css))
+        fail(rel, "foco TV do wide-card/episódio fora da escala contida");
       for (const [, sel, body] of selected) {
         const bg = body.match(/background:\s*([^;]+);/);
         const alpha = bg && bg[1].match(/rgba\([^)]*,\s*([\d.]+)\s*\)/);

@@ -318,19 +318,20 @@ html[data-tv] [data-ui="item-actions"]
 [data-ui="poster-card"]:focus-within,
 [data-ui="wide-card"]:focus-visible,
 [data-ui="wide-card"]:focus-within {
-  transform: scale(1.07);
+  transform: scale(1.04);
   box-shadow: var(--nf-shadow);
   z-index: 5;
   outline: none;
 }
 
-/* Anel de foco do controle: branco grosso por dentro da arte. */
+/* Anel de foco do controle: branco por dentro da arte, sem invadir a
+   legenda nem ser cortado nas bordas da fileira. */
 html[data-tv] [data-ui="media-row-item"]:focus-within [data-focus-frame],
 html[data-tv] [data-ui="poster-card"]:focus-visible [data-focus-frame],
 html[data-tv] [data-ui="wide-card"]:focus-visible [data-focus-frame] {
-  outline: 4px solid #fff !important;
-  outline-offset: -4px;
-  border-radius: var(--nf-radius);
+  outline: 3px solid #fff !important;
+  outline-offset: -3px;
+  border-radius: calc(var(--nf-radius) + 2px);
   box-shadow: none !important;
 }
 
@@ -448,6 +449,10 @@ html[data-tv] [data-ui="wide-card"]:focus-visible [data-focus-frame] {
 [data-ui="episode-list-item"]:focus-within {
   background: var(--nf-panel-2);
 }
+[data-ui="episode-list-item"]:focus-within {
+  border-radius: var(--nf-radius) !important;
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.85);
+}
 [data-ui="episode-list-item"][data-active],
 [data-ui="episode-list-item"][aria-current="true"] {
   background: #333333;
@@ -524,9 +529,13 @@ html[data-tv] [data-ui="poster-card"],
 html[data-tv] [data-ui="wide-card"] {
   transition: transform 160ms ease, box-shadow 160ms ease;
 }
-html[data-tv] [data-ui="poster-card"]:focus-within,
+html[data-tv] [data-ui="poster-card"]:focus-within {
+  transform: scale(1.05);
+}
+/* Wide/episódio já é largo: crescer pouco evita cortar o contorno nas
+   bordas e sobrepor o título da legenda. */
 html[data-tv] [data-ui="wide-card"]:focus-within {
-  transform: scale(1.09);
+  transform: scale(1.025);
 }
 
 /* ── Movimento reduzido ─────────────────────────────────────────────────── */
@@ -547,7 +556,7 @@ html[data-tv] [data-ui="wide-card"]:focus-within {
 }
 
 /* ==========================================================================
-   Cinema Lite do Ethan — streams/versões e reprodução (inalterado)
+   Cinema Lite do Ethan — streams/versões e reprodução
    ========================================================================== */
 
 /* AIOStreams · Cinema Lite — lista de versões (TV, desktop e mobile)
@@ -908,14 +917,23 @@ html[data-tv] [data-ui="wide-card"]:focus-within {
   object-fit: contain;
 }
 
-/* Placa: desenhada direto na imagem (não precisa de :has com busca em src) */
+/* Placa/contorno de destaque: desenhada direto na imagem, incluindo os
+   selos Prokyo/fusão (aiostreams-selos), Elite-Badges e os próprios. */
 [data-ui="version-badges"] [data-ui="version-badge"] img[src*="Elite-Badges"],
+[data-ui="version-badges"] [data-ui="version-badge"] img[src*="aiostreams-selos"],
 [data-ui="version-badges"] [data-ui="version-badge"] img[src*="Selos/imagens"] {
   box-sizing: content-box;
   height: var(--b-plate-img);
   padding: var(--b-plate-pad);
   border: 1px solid rgba(134, 227, 207, .38);
   border-radius: .32rem;
+  background: #1a3038;
+}
+
+/* Selo de texto (sem imagem): mesma placa/contorno de destaque. */
+[data-ui="version-badges"] > [data-ui="version-badge"]:not(:has(> img)) {
+  padding: var(--b-plate-pad);
+  border: 1px solid rgba(134, 227, 207, .5);
   background: #1a3038;
 }
 
