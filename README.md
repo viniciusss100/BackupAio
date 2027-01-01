@@ -66,6 +66,12 @@ qualidade dentro dos dublados.
 
 Opcionais, conforme o uso:
 
+- **Selos/badges:** importe `Selos/fusao.json` substituindo o conjunto
+  equivalente. É a fusão dos selos deste backup com os do Prokyo: 255
+  badges em 12 grupos, sem duplicar equivalentes, incluindo idioma,
+  PACK, resolução, fonte, vídeo, edições, áudio, canais, codec, bit
+  depth, 71 selos de addon/indexador e 19 de serviço. Não some com
+  `Selos/selo_dublado.json` nem com `Selos/Prokyo/badges.json`.
 - **Formatter:** `Formatador/Teste/formatador-reduzido-aiosapp.json`
   (campos `name` e `description`). Mostra 🇧🇷 quando há áudio PT
   (metadado de faixa, categoria ranked de áudio PT do conjunto
@@ -93,9 +99,13 @@ origem à mescla de `Preferred/`; não importe os dois ao mesmo tempo.
 
 ### Nuvio
 
-- **Selos/badges:** importe `Selos/selo_dublado.json` pela URL raw no campo de
-  badge URLs (Fusion badge URLs). São 31 selos em 8 grupos (idioma, PACK,
-  resolução, fonte, tecnologia de vídeo, codec, bit depth e áudio). O
+- **Selos/badges:** importe `Selos/fusao-nuvio.json` pela URL raw no campo de
+  badge URLs (Fusion badge URLs), substituindo o pack ativo. É a fusão
+  dos 31 selos deste backup com os 250 do Prokyo adaptado, deduplicada
+  para 255 selos em 12 grupos, incluindo PACK, 71 selos de
+  addon/indexador e 19 de serviço, todos com fundo transparente. Não
+  some com `Selos/selo_dublado.json` nem com `Selos/Prokyo/fusion.json`,
+  ou os equivalentes duplicam. O
   selo de idioma só aparece com evidência de **áudio** PT: a tag 🇧🇷 do
   formatter ou marcador de áudio no nome do arquivo (`DUBLADO`,
   `DUAL-<grupo BR>`, `BRASIL.DUB`, `[audio-[EN+PT]]`, lista de códigos
@@ -175,7 +185,10 @@ origem à mescla de `Preferred/`; não importe os dois ao mesmo tempo.
 | `StreamExpression/Excluded/`, `StreamExpression/Required/` | Expressões de exclusão e obrigatórias. |
 | `Formatador/Teste/` | Formatter de referência, casos de teste e script que valida a tag 🇧🇷/💬, o selo, o filtro `[Dub]` e os perfis de ordenação do Nuvio. |
 | `Formatador/Nuvio/` | Templates `name.txt`/`description.txt` para preencher manualmente no formatador de debrid/usenet integrado do Nuvio, e seu README. |
-| `Selos/selo_dublado.json` | Pack de selos/badges do Nuvio (fundo transparente, texto/borda visíveis). |
+| `Selos/fusao.json` | Fusão dos selos deste backup com os do Prokyo, dual-schema: badges do AIOStreams + groups/filters do Nuvio (255 selos, fundo transparente). |
+| `Selos/fusao-nuvio.json` | Mesma fusão só com groups/filters, para a URL Fusion do Nuvio. |
+| `Selos/selo_dublado.json` | Pack original de 31 selos do Nuvio, mantido como backup; não importar junto com a fusão. |
+| `Selos/Prokyo/` | Conjunto Prokyo adaptado (250 badges/filtros), mantido como backup; não importar junto com a fusão. |
 | `Selos/filtros.json` | Filtros rápidos. |
 | `Selos/imagens/`, `Selos/imagens2/` | Imagens de selos hospedadas neste repo. |
 | `Nuvio/ordenacao_usenet_nativo.json` | Perfil de ordenação nativa do Nuvio (usenet). |
@@ -251,4 +264,5 @@ perfis do Nuvio.
 - Perfis de ordenação do Nuvio: base **Sterzeck**, com regras de idioma
   no estilo Prokio.
 - Imagens de selos: [leonevz/Elite-Badges](https://github.com/leonevz/Elite-Badges),
-  exceto o selo de idioma, hospedado neste repo.
+  conjunto Prokyo da comunidade do AIOStreams e selo de idioma
+  hospedado neste repo.

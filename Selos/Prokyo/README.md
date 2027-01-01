@@ -1,5 +1,10 @@
 # Selos Prokyo (versão modificada)
 
+> Para uso atual, prefira a fusão deduplicada em `Selos/fusao.json`
+> (AIOStreams) ou `Selos/fusao-nuvio.json` (Nuvio): ela junta este
+> conjunto aos selos próprios deste backup sem duplicar equivalentes.
+> Não importe a fusão junto com este conjunto.
+
 `badges.json` é a versão modificada do conjunto de selos do Prokyo
 publicado na comunidade do AIOStreams
 (<https://community.aiostreams.org/s/byefpf2tvs>, 250 badges, imagens
