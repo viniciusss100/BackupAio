@@ -680,6 +680,94 @@ for (const { expr, where } of expressions) {
       fail("Prokyo", `badge '${b?.label}' caso '${valores.join(" | ")}': esperado ${esperado}`);
 }
 
+// --- Selos fusão Ethan + Prokyo (Selos/fusao*.json) ---
+// Um conjunto só para importar no lugar dos dois packs: dual-schema
+// (badges AIOStreams + groups/filters Nuvio) e arquivo só Nuvio com
+// os mesmos groups/filters. Sem duplicar selo equivalente: o PT usa
+// a imagem/pattern do selo dublado, os cinco selos que só o pack do
+// Ethan tinha entram uma vez, e addon/indexador/serviço do Prokyo
+// leem também a linha de fonte dos formatters (name/description).
+{
+  const fusao = JSON.parse(readFileSync(join(root, "Selos/fusao.json"), "utf8"));
+  const fusaoNuvio = JSON.parse(readFileSync(
+    join(root, "Selos/fusao-nuvio.json"), "utf8"));
+  if (Object.keys(fusaoNuvio).sort().join(",") !== "filters,groups")
+    fail("Selos/fusao-nuvio.json", "chaves além de groups/filters");
+  if (JSON.stringify(fusaoNuvio.groups) !== JSON.stringify(fusao.groups) ||
+      JSON.stringify(fusaoNuvio.filters) !== JSON.stringify(fusao.filters))
+    fail("Selos/fusao-nuvio.json", "diverge dos groups/filters do fusao.json");
+  if (fusao.groups?.length !== 12 || fusao.filters?.length !== 255 ||
+      fusao.badges?.length !== 255)
+    fail("Selos/fusao.json",
+      `contagens ${fusao.groups?.length}/${fusao.filters?.length}/${fusao.badges?.length} (esperadas 12/255/255)`);
+  const groupIds = new Set((fusao.groups || []).map((g) => g.id));
+  const ids = new Set();
+  for (const f of fusao.filters || []) {
+    if (!f.name?.trim() || !f.pattern?.trim())
+      fail("Selos/fusao.json", `filter sem name/pattern: ${f.id}`);
+    if (!groupIds.has(f.groupId))
+      fail("Selos/fusao.json", `filter '${f.name}' com groupId fora dos groups`);
+    if (ids.has(f.id)) fail("Selos/fusao.json", `filter com id duplicado: ${f.id}`);
+    ids.add(f.id);
+    if (f.tagColor !== "#00000000")
+      fail("Selos/fusao.json", `filter '${f.name}' com fundo não transparente`);
+    try {
+      const src = f.pattern.startsWith("(?i)") ? f.pattern.slice(4) : f.pattern;
+      new RegExp(src, "i");
+    } catch { fail("Selos/fusao.json", `filter '${f.name}' com regex inválida`); }
+  }
+  for (const b of fusao.badges || []) {
+    if (!b.label || !b.match || !Array.isArray(b.fields) || !b.fields.length)
+      fail("Selos/fusao.json", `badge sem label/match/fields: ${b.label}`);
+    try { new RegExp(b.match, "i"); }
+    catch { fail("Selos/fusao.json", `badge '${b.label}' com regex inválida`); }
+  }
+  const nomes = (fusao.filters || []).map((f) => f.name);
+  for (const unico of ["IMAX Enhanced", "8Bit", "Dolby Digital", "DTS-HD", "DTS",
+                       "Áudio em português", "PACK", "ProwJack", "NZBgeek", "TorBox"])
+    if (nomes.filter((n) => n === unico).length !== 1)
+      fail("Selos/fusao.json", `selo '${unico}' ausente ou duplicado`);
+  const addon = (fusao.filters || []).filter((f) => f.groupId === "addon");
+  const servico = (fusao.filters || []).filter((f) => f.groupId === "service");
+  if (addon.length !== 71 || servico.length !== 19)
+    fail("Selos/fusao.json",
+      `addon/indexador ${addon.length} e serviço ${servico.length} (esperados 71/19)`);
+  const hitF = (nome, texto) => {
+    const f = (fusao.filters || []).find((x) => x.name === nome);
+    if (!f) return false;
+    const src = f.pattern.startsWith("(?i)") ? f.pattern.slice(4) : f.pattern;
+    return new RegExp(src, "i").test(texto);
+  };
+  const hitB = (label, valores) => {
+    const b = (fusao.badges || []).find((x) => x.label === label);
+    return !!b && valores.some((v) => new RegExp(b.match, "i").test(v));
+  };
+  const casosFusao = [
+    ["Áudio em português", "🔊 PT · Filme.2026.DUAL-JXF.mkv", true],
+    ["Áudio em português", "SUB PT · Filme.2026.PT-BR.Legendado.mkv", false],
+    ["Áudio em português", "Filme.2026.NAO.DUBLADO.PT-BR.mkv", false],
+    ["PACK", "Show.S01.1080p.WEB-DL.mkv", true],
+    ["PACK", "Show.S01E01.1080p.mkv", false],
+    ["ProwJack", "Filme.mkv\nProwJack / NZBgeek → TorBox", true],
+    ["NZBgeek", "Filme.mkv\nProwJack / NZBgeek → TorBox", true],
+    ["TorBox", "Filme.mkv\nProwJack / NZBgeek → TorBox", true],
+    ["IMAX Enhanced", "Filme.2026.IMAX.Enhanced.2160p.mkv", true],
+    ["IMAX", "Filme.2026.IMAX.Enhanced.2160p.mkv", false],
+    ["8Bit", "Filme.2026.8bit.1080p.mkv", true],
+    ["Dolby Digital", "Filme.2026.AC3.5.1.mkv", true],
+    ["DTS-HD", "Filme.2026.DTS-HD.5.1.mkv", true],
+    ["DTS", "Filme.2026.DTS-HD.MA.5.1.mkv", false],
+  ];
+  for (const [nome, texto, esperado] of casosFusao)
+    if (hitF(nome, texto) !== esperado)
+      fail("Selos/fusao.json", `filter '${nome}' caso '${texto}': esperado ${esperado}`);
+  if (!hitB("ProwJack", ["ProwJack / NZBgeek → TorBox"]) ||
+      !hitB("NZBgeek", ["ProwJack / NZBgeek → TorBox"]) ||
+      !hitB("Áudio em português", ["Filme.2026.DUAL-LUP1N.mkv"]) ||
+      hitB("Áudio em português", ["SUB PT"]))
+    fail("Selos/fusao.json", "badge addon/indexador/PT fora do esperado");
+}
+
 // --- Nuvio nativo: selos, quick filters e perfis de ordenação ---
 // Selos (badge pack): pattern é regex sobre o texto do stream (nome,
 // título, descrição, filename, addon e detalhes parseados), com (?i)
