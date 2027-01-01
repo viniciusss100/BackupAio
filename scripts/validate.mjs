@@ -281,6 +281,18 @@ for (const file of walk(root)) {
         fail(rel, "selos aiostreams-selos sem placa/contorno de destaque");
       if (!/html\[data-tv\] \[data-ui="wide-card"\]:focus-within \{[^}]*scale\(1\.025\)/.test(css))
         fail(rel, "foco TV do wide-card/episódio fora da escala contida");
+      // Canto esquerdo na TV: gutter, contorno na cor de seleção
+      // (Accent/--color-brand-*) e Reproduzir crescendo da esquerda.
+      if (!css.includes("--nf-focus: rgb(var(--color-brand-400"))
+        fail(rel, "contorno de foco sem seguir a cor de seleção (Accent)");
+      if (!/html\[data-tv\] \[data-ui="hero-content"\] \{[^}]*padding-inline-start: var\(--nf-gutter-tv\)/.test(css))
+        fail(rel, "banner sem respiro à esquerda na TV");
+      if (!/html\[data-tv\] :is\(\[data-ui="home-rows"\], \[data-ui="hero-rows"\]\)/.test(css))
+        fail(rel, "fileiras sem respiro à esquerda na TV");
+      if (!/hero-action.*focus-visible \{[\s\S]*?transform-origin: left center/.test(css))
+        fail(rel, "Reproduzir do banner sem crescer a partir da esquerda");
+      if (!css.includes("--nf-radius: 0.75rem"))
+        fail(rel, "cantos arredondados fora do raio do tema");
       for (const [, sel, body] of selected) {
         const bg = body.match(/background:\s*([^;]+);/);
         const alpha = bg && bg[1].match(/rgba\([^)]*,\s*([\d.]+)\s*\)/);

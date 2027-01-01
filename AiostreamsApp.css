@@ -6,8 +6,10 @@
    A lista de streams/versões e a reprodução continuam com o CSS Cinema
    Lite do Ethan, na íntegra, ao final do arquivo — nenhuma regra deste
    tema mira [data-name="versions"] nem o player.
-   Ajustes recomendados: Accent #e50914; Home > Hero = Rotates through
-   featured titles; navegação em Top tabs nas telas largas.
+   Ajustes recomendados: Accent na cor de seleção desejada (os contornos
+   de foco seguem essa cor); Home > Hero seguindo o título selecionado
+   para o banner mostrar os detalhes do filme/episódio em foco (ou
+   Rotates through featured titles para o banner rotativo).
    ========================================================================== */
 
 :root {
@@ -23,7 +25,12 @@
   --nf-red: #e50914;
   --nf-red-dark: #b00610;
   --nf-green: #46d369;
-  --nf-radius: 4px;
+  --nf-radius: 0.75rem;
+  /* Cor de seleção das configurações (Accent): contornos de foco. */
+  --nf-focus: rgb(var(--color-brand-400, 229 9 20));
+  /* Respiro à esquerda na TV: sem ele o conteúdo encosta na rail
+     lateral e o contorno de foco some atrás dela (Android TV). */
+  --nf-gutter-tv: 1.5rem;
   --nf-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.75);
 }
 
@@ -75,7 +82,7 @@ html body {
 /* Foco visível em qualquer página (a lista de versões tem o foco dela,
    definido no Cinema Lite ao final). */
 [data-page] :focus-visible {
-  outline: 3px solid #fff;
+  outline: 3px solid var(--nf-focus);
   outline-offset: 2px;
 }
 
@@ -154,6 +161,19 @@ html[data-tv] [data-ui="top-tabs"] [data-ui="nav-item"]:focus-visible {
   text-shadow: 0 2px 12px rgb(0 0 0 / 0.85);
 }
 
+/* TV: respiro à esquerda do banner (rotativo ou seguindo o selecionado)
+   e das fileiras, para nada ficar atrás da rail lateral. */
+html[data-tv] [data-ui="hero-content"] {
+  padding-inline-start: var(--nf-gutter-tv) !important;
+}
+html[data-tv] :is([data-ui="home-rows"], [data-ui="hero-rows"]) {
+  padding-inline-start: var(--nf-gutter-tv);
+}
+html[data-tv] [data-ui="media-row"]
+  :is([data-nav-self-scroll], .UI-Carousel__content) {
+  scroll-padding-inline-start: var(--nf-gutter-tv);
+}
+
 [data-ui="hero-logo"] {
   filter: drop-shadow(0 4px 18px rgb(0 0 0 / 0.8));
 }
@@ -186,7 +206,7 @@ html[data-tv] [data-ui="top-tabs"] [data-ui="nav-item"]:focus-visible {
 }
 
 /* ── Botões de ação (hero e página do título) ───────────────────────────── */
-/* Assistir branco sólido, Mais informações cinza sólido, raio de 4px. */
+/* Assistir branco sólido, Mais informações cinza sólido, cantos arredondados. */
 
 :is([data-ui="hero-action"], [data-ui="item-action"][data-name="play"],
     [data-ui="item-action"][data-name="restart"]) {
@@ -241,11 +261,15 @@ html[data-tv] [data-ui="top-tabs"] [data-ui="nav-item"]:focus-visible {
   color: #fff !important;
 }
 
-/* Foco na TV: Assistir cresce e acinzentra (anel branco some no branco);
-   os redondos crescem com anel branco. */
+/* Foco na TV: contorno na cor de seleção das configurações, cantos
+   arredondados e crescimento a partir da esquerda — crescer do centro
+   empurrava o canto esquerdo do Reproduzir para trás da rail. */
 html[data-tv] :is([data-ui="hero-action"], [data-ui="item-action"]):focus-visible {
-  outline: none;
-  transform: scale(1.07);
+  outline: 3px solid var(--nf-focus);
+  outline-offset: 3px;
+  border-radius: var(--nf-radius) !important;
+  transform-origin: left center;
+  transform: scale(1.05);
 }
 html[data-tv]
   :is([data-ui="hero-action"]:not([data-name="info"]),
@@ -255,7 +279,8 @@ html[data-tv]
 html[data-tv] [data-ui="item-actions"]
   :is([data-ui="item-action"]:not([data-name="play"], [data-name="restart"]),
       [data-ui="download-button"]):focus-visible {
-  border-color: #fff !important;
+  border-color: var(--nf-focus) !important;
+  border-radius: 9999px !important;
   background: #3d3d3d !important;
 }
 
@@ -288,7 +313,7 @@ html[data-tv] [data-ui="item-actions"]
 }
 
 /* ── Cards ──────────────────────────────────────────────────────────────── */
-/* Cantos quase retos (4px), como no Netflix; nada de vidro. */
+/* Cantos arredondados; nada de vidro. */
 
 [data-ui="poster-card"],
 [data-ui="wide-card"],
@@ -324,14 +349,16 @@ html[data-tv] [data-ui="item-actions"]
   outline: none;
 }
 
-/* Anel de foco do controle: branco por dentro da arte, sem invadir a
-   legenda nem ser cortado nas bordas da fileira. */
+/* Anel de foco do controle: cor de seleção das configurações, por
+   dentro da arte e acompanhando os cantos arredondados do card. */
 html[data-tv] [data-ui="media-row-item"]:focus-within [data-focus-frame],
 html[data-tv] [data-ui="poster-card"]:focus-visible [data-focus-frame],
-html[data-tv] [data-ui="wide-card"]:focus-visible [data-focus-frame] {
-  outline: 3px solid #fff !important;
+html[data-tv] [data-ui="wide-card"]:focus-visible [data-focus-frame],
+html[data-tv] [data-ui="focus-ring"] {
+  outline: 3px solid var(--nf-focus) !important;
   outline-offset: -3px;
-  border-radius: calc(var(--nf-radius) + 2px);
+  border-color: var(--nf-focus) !important;
+  border-radius: var(--nf-radius) !important;
   box-shadow: none !important;
 }
 
@@ -451,7 +478,7 @@ html[data-tv] [data-ui="wide-card"]:focus-visible [data-focus-frame] {
 }
 [data-ui="episode-list-item"]:focus-within {
   border-radius: var(--nf-radius) !important;
-  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.85);
+  box-shadow: inset 0 0 0 2px var(--nf-focus);
 }
 [data-ui="episode-list-item"][data-active],
 [data-ui="episode-list-item"][aria-current="true"] {
@@ -497,7 +524,7 @@ html[data-tv] [data-ui="wide-card"]:focus-visible [data-focus-frame] {
 [data-ui="dialog"]:not([data-name="versions"]) {
   background: var(--nf-panel) !important;
   border: 1px solid var(--nf-line);
-  border-radius: 8px !important;
+  border-radius: var(--nf-radius) !important;
   box-shadow: var(--nf-shadow) !important;
   color: #fff;
 }
@@ -506,7 +533,7 @@ html[data-tv] [data-ui="wide-card"]:focus-visible [data-focus-frame] {
 [data-ui="top-menu"] {
   background: rgb(0 0 0 / 0.92) !important;
   border: 1px solid var(--nf-line);
-  border-radius: 2px !important;
+  border-radius: var(--nf-radius) !important;
   box-shadow: var(--nf-shadow) !important;
 }
 [data-ui="top-menu"] [data-ui="nav-item"]:hover,
