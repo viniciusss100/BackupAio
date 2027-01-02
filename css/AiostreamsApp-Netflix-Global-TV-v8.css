@@ -24,10 +24,19 @@
   --color-brand-600: 185 7 16;
 }
 
-/* Fundo e texto base */
-[data-ui="page-background"],
-[data-ui="shell"] {
+/* Fundo e texto base.
+   O fundo da página é só o page-background: é nele que o app recorta o
+   buraco (máscara inline) por onde o trailer do Hero, tocado pelo player
+   nativo embaixo da página, aparece. O shell envolve toda a interface e
+   não pode ter fundo opaco — pintado, ele tampa o buraco e o trailer toca
+   sem imagem. */
+[data-ui="page-background"] {
   background-color: #050505;
+  color: #f5f5f1;
+}
+
+[data-ui="shell"] {
+  background: transparent;
   color: #f5f5f1;
 }
 
@@ -643,13 +652,16 @@ textarea {
 }
 
 /* --------------------------------------------------------------------------
-   13. CORREÇÃO DO HERO / TRAILER (sem derrubar camada de vídeo)
+   13. HERO / TRAILER
+   O trailer toca embaixo da página e aparece pelo buraco recortado no
+   page-background (ver seção 1); aqui nada pode tampar esse buraco.
+   Arte/shade sem a máscara nativa porque o gradiente da seção 3 já é o
+   fade deles. No vídeo/embed a máscara fica: é o fade nativo das bordas
+   do trailer, e removê-la não libera imagem nenhuma.
    -------------------------------------------------------------------------- */
 [data-ui="hero-art"],
 [data-ui="hero-shade"],
-[data-ui="hero-trailer"],
-[data-ui="trailer-preview-video"],
-[data-ui="trailer-preview-embed"] {
+[data-ui="hero-trailer"] {
   -webkit-mask-image: none !important;
   mask-image: none !important;
 }
