@@ -87,21 +87,33 @@
 
 [data-ui="top-menu"],
 [data-ui="account-menu"],
-[data-ui="grow-menu-surface"] {
+[data-ui="grow-menu-surface"],
+[data-ui="item-menu"],
+[data-ui="player-menu"] {
   color: #f5f5f1;
-  background: #141414;
-  border-color: #333;
+  background: #15171c;
+  border-color: #2b303a;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 42%);
+  /* Superfície sólida: sem blur de vidro para repintar a cada foco. */
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
 
 [data-ui="pill-tab"] {
   color: #d0d0d0;
 }
 
-[data-ui="pill-tab"][data-selected],
-[data-ui="menu-option"][aria-current="true"] {
-  color: #fff;
-  background: #e50914;
-  border-color: #e50914;
+[data-ui="pill-tab"][data-selected] {
+  color: #111318;
+  background: #f5f5f1;
+  border-color: #f5f5f1;
+}
+
+/* Escolhido no menu: tinta vermelha discreta, não bloco sólido. */
+[data-ui="menu-option"][aria-current="true"],
+[data-ui="player-menu-item"][data-selected] {
+  color: #ffb3b8;
+  background: rgb(229 9 20 / 16%);
 }
 
 /* --------------------------------------------------------------------------
@@ -396,31 +408,74 @@ textarea {
 [data-ui="menu-search"],
 [data-ui="versions-filter"],
 [data-ui="filter-bar"] {
-  background: #171717;
-  border-color: #414141;
+  background: #171a20;
+  border-color: #343b47;
 }
 
 [data-ui="filter-chip"],
 [data-ui="bar-button"],
 [data-ui="sort-picker"],
 [data-ui="versions-action"] {
-  color: #eee;
-  background: #202020;
-  border-color: #414141;
+  color: #e7ebf1;
+  background: #1d2129;
+  border-color: #343b47;
 }
 
 [data-ui="filter-chip"][aria-pressed="true"],
 [data-ui="filter-chip"][aria-current="true"] {
-  color: #fff;
-  background: #e50914;
-  border-color: #e50914;
+  color: #111318;
+  background: #f5f5f1;
+  border-color: #f5f5f1;
 }
 
+/* Transições leves dos menus/opções: só cor, curta e sem sombra,
+   transform ou filtro — nada que force repintura da superfície. */
+[data-ui="nav-item"],
+[data-ui="rail-item"],
+[data-ui="mobile-nav-item"],
+[data-ui="pill-tab"],
+[data-ui="menu-option"],
+[data-ui="top-menu-page"],
+[data-ui="account-menu-page"],
+[data-ui="filter-chip"],
+[data-ui="bar-button"],
+[data-ui="sort-picker"],
+[data-ui="versions-action"],
+[data-ui="versions-quick-filter"],
+[data-ui="player-menu-item"],
+[data-ui="player-menu-action"] {
+  transition:
+    background-color .09s ease-out,
+    color .09s ease-out,
+    border-color .09s ease-out !important;
+}
+
+[data-ui="menu-option"]:is(:hover, :focus-visible),
+[data-ui="top-menu-page"]:is(:hover, :focus-visible),
+[data-ui="account-menu-page"]:is(:hover, :focus-visible),
+[data-ui="player-menu-item"]:is(:hover, :focus-visible),
+[data-ui="player-menu-action"]:is(:hover, :focus-visible) {
+  color: #fff;
+  background: #232833;
+}
+
+/* Abertura de menu/diálogo mais curta; a animação nativa continua,
+   só não segura a navegação. */
+[data-ui="grow-menu"],
 [data-ui="grow-menu-surface"],
+[data-ui="dialog"],
+[data-ui="item-menu"],
+[data-ui="player-menu"] {
+  animation-duration: .12s !important;
+  animation-timing-function: ease-out !important;
+}
+
 [data-ui="dialog"] {
   color: #f5f5f1;
-  background: #111;
-  border-color: #333;
+  background: #101216;
+  border-color: #2b303a;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -428,89 +483,144 @@ textarea {
    Usa somente data-ui documentados para a lista de versões.
    -------------------------------------------------------------------------- */
 [data-ui="dialog"][data-name="versions"] {
-  --cinema-bg: #0b0b0b;
-  --cinema-card: #171717;
-  --cinema-text: #f5f5f1;
-  --cinema-muted: #b3b3b3;
+  /* Base neutra azulada; o vermelho fica só para foco, reprodução
+     atual e ação principal — não para todo release em cache. */
+  --cinema-bg: #0e1013;
+  --cinema-surface: #15181e;
+  --cinema-card: #1a1e25;
+  --cinema-card-hover: #21262f;
+  --cinema-border: #2c323d;
+  --cinema-border-strong: #3d4655;
+  --cinema-text: #f5f7fa;
+  --cinema-muted: #b8c0cc;
+  --cinema-faint: #929cab;
   --cinema-accent: #e50914;
+  --cinema-ready: #7ee2a8;
   color: var(--cinema-text);
   background: var(--cinema-bg);
-  border: 1px solid #333;
+  border: 1px solid var(--cinema-border-strong);
   border-radius: 1rem;
+  box-shadow: 0 18px 48px rgb(0 0 0 / 52%);
 }
 
 [data-ui="versions-banner"] {
-  opacity: .55;
+  opacity: .42;
 }
 
 [data-ui="versions-count"] {
-  color: #bdbdbd;
+  color: var(--cinema-muted);
 }
 
 [data-ui="versions-header"],
 [data-ui="versions-list"] {
-  background: #0b0b0b;
+  background: var(--cinema-bg);
 }
 
 [data-ui="versions-list"] {
-  border-top: 1px solid #292929;
-  scrollbar-color: #555 transparent;
+  border-top: 1px solid var(--cinema-border);
+  scrollbar-color: #454e5e transparent;
   overscroll-behavior: contain;
 }
 
-[data-ui="version"] {
-  color: #f5f5f1;
-  background: #171717;
-  border: 1px solid #333;
-  border-radius: .75rem;
-  box-shadow: none;
+[data-ui="versions-action"] {
+  color: var(--cinema-text);
+  background: var(--cinema-surface);
+  border-color: var(--cinema-border-strong);
 }
 
+[data-ui="version"] {
+  color: var(--cinema-text);
+  background: var(--cinema-card);
+  border: 1px solid var(--cinema-border);
+  border-radius: .75rem;
+  box-shadow: none;
+  transition:
+    background-color .09s ease-out,
+    border-color .09s ease-out !important;
+}
+
+/* Em cache = pronto para tocar: cartão neutro levemente mais claro,
+   sem tingir a lista inteira de vermelho. */
 [data-ui="version"][data-cached] {
-  border-color: rgb(229 9 20 / 58%);
-  background: rgb(229 9 20 / 7%);
+  border-color: #394252;
+  background: #1c212a;
+}
+
+[data-ui="version"]:is(:hover, :focus-visible, :focus-within) {
+  background: var(--cinema-card-hover);
+  border-color: #596579;
+}
+
+/* Foco do controle: anel branco interno, legível sobre qualquer selo. */
+[data-ui="version"]:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
 }
 
 [data-ui="version"][data-playing] {
-  border-color: #e50914;
-  background: #211315;
+  border-color: rgb(229 9 20 / 72%);
+  background: #24181b;
 }
 
 [data-ui="version-play-icon"] {
-  color: #fff;
-  background: #e50914;
-  border: 1px solid #e50914;
+  color: #f5f7fa;
+  background: #2a303b;
+  border: 1px solid #414a59;
   border-radius: .55rem;
 }
 
+[data-ui="version"][data-cached] [data-ui="version-play-icon"] {
+  color: var(--cinema-ready);
+  background: rgb(46 204 113 / 13%);
+  border-color: rgb(126 226 168 / 38%);
+}
+
+[data-ui="version"][data-playing] [data-ui="version-play-icon"] {
+  color: #fff;
+  background: var(--cinema-accent);
+  border-color: var(--cinema-accent);
+}
+
 [data-ui="version-name"] {
-  color: #f5f5f1;
+  color: var(--cinema-text);
   font-weight: 650;
 }
 
 [data-ui="version-description"] {
-  color: #bdbdbd;
+  color: var(--cinema-muted);
 }
 
 [data-ui="version-playing"] {
-  color: #ff626b;
+  color: #ff7a82;
 }
 
+/* Placa discreta atrás dos selos: separa do cartão sem competir
+   com as cores próprias de cada selo. */
 [data-ui="version-badge"] {
-  border-radius: .25rem;
+  background: rgb(255 255 255 / 6%);
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: .35rem;
 }
 
 [data-ui="versions-quick-filter"] {
-  color: #ddd;
-  background: #202020;
-  border: 1px solid #414141;
+  color: #d9dee7;
+  background: #1d222b;
+  border: 1px solid #394252;
   border-radius: .5rem;
 }
 
-[data-ui="versions-quick-filter"][aria-selected="true"] {
+[data-ui="versions-quick-filter"]:is(:hover, :focus-visible) {
   color: #fff;
-  background: #e50914;
-  border-color: #e50914;
+  background: #272e3a;
+  border-color: #596579;
+}
+
+/* Filtro escolhido em branco (padrão Netflix), vermelho só no foco. */
+[data-ui="versions-quick-filter"][aria-selected="true"] {
+  color: #111318;
+  background: #f5f5f1;
+  border-color: #f5f5f1;
+  font-weight: 700;
 }
 
 [data-ui="versions-quick-filter"][data-empty] {
@@ -535,8 +645,8 @@ textarea {
   color: #eee;
 }
 
-[data-ui="player-menu-item"][data-selected] {
-  color: #ff5963;
+[data-ui="player-menu"] {
+  color: #f5f7fa;
 }
 
 [data-ui="player-button"] {
@@ -633,18 +743,38 @@ textarea {
     transform: none !important;
   }
 
-  html[data-tv] [data-ui="version"],
-  html[data-ui="media-row-item"],
+  html[data-tv] [data-ui="media-row-item"],
   html[data-tv] [data-ui="poster-card"],
-  html[data-tv] [data-ui="wide-card"] {
+  html[data-tv] [data-ui="wide-card"],
+  html[data-tv] [data-ui="focus-ring"] {
     transition: none !important;
+  }
+
+  /* Controle remoto: resposta quase imediata, só troca de cor. */
+  html[data-tv] [data-ui="nav-item"],
+  html[data-tv] [data-ui="rail-item"],
+  html[data-tv] [data-ui="menu-option"],
+  html[data-tv] [data-ui="filter-chip"],
+  html[data-tv] [data-ui="versions-quick-filter"],
+  html[data-tv] [data-ui="versions-action"],
+  html[data-tv] [data-ui="version"],
+  html[data-tv] [data-ui="player-menu-item"] {
+    transition-duration: .06s !important;
   }
 }
 
 /* Acessibilidade: respeita a preferência do sistema por menos movimento. */
 @media (prefers-reduced-motion: reduce) {
   [data-ui="poster-card"] [data-ui="artwork"],
-  [data-ui="wide-card"] [data-ui="artwork"] {
+  [data-ui="wide-card"] [data-ui="artwork"],
+  [data-ui="nav-item"],
+  [data-ui="menu-option"],
+  [data-ui="filter-chip"],
+  [data-ui="versions-quick-filter"],
+  [data-ui="version"],
+  [data-ui="player-menu-item"],
+  [data-ui="grow-menu-surface"],
+  [data-ui="dialog"] {
     animation: none !important;
     transition: none !important;
     transform: none !important;

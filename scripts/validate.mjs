@@ -280,6 +280,21 @@ for (const file of walk(root)) {
       }
       if (/\[data-ui="page-background"\][^{}]*\{[^}]*mask-image:\s*none/.test(css))
         fail(rel, "mask-image: none no page-background apaga o buraco do trailer");
+      // Painel de versões: release em cache não volta a tingir a lista
+      // de vermelho; vermelho é foco/reprodução atual/ação principal.
+      const cached = css.match(/\[data-ui="version"\]\[data-cached\]\s*\{([^}]*)\}/);
+      if (!cached || /229 9 20|#e50914/i.test(cached[1]))
+        fail(rel, "versão em cache tingida de vermelho no painel");
+      // Menus leves: transição só de cor, sem transform/sombra/filtro,
+      // e superfícies sólidas sem blur de vidro para repintar.
+      for (const [, sel, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        if (!/menu-option|versions-quick-filter|player-menu-item/.test(sel)) continue;
+        const tr = body.match(/transition:\s*([^;]+);/);
+        if (tr && /transform|box-shadow|filter|all/.test(tr[1]))
+          fail(rel, `transição pesada em menu/opção: ${sel.trim()}`);
+      }
+      if (/backdrop-filter:(?!\s*none)/.test(css))
+        fail(rel, "blur de vidro reintroduzido nos menus/painel");
     }
     if (rel === "AiostreamsApp.css") {
       // Filtro rápido selecionado nunca com fundo 100% sólido (na TV o
