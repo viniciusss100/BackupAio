@@ -280,6 +280,33 @@ for (const file of walk(root)) {
       }
       if (/\[data-ui="page-background"\][^{}]*\{[^}]*mask-image:\s*none/.test(css))
         fail(rel, "mask-image: none no page-background apaga o buraco do trailer");
+      // Painel de versões: release em cache não volta a tingir a lista
+      // de vermelho; vermelho é foco/reprodução atual/ação principal.
+      const cached = css.match(/\[data-ui="version"\]\[data-cached\]\s*\{([^}]*)\}/);
+      if (!cached || /229 9 20|#e50914/i.test(cached[1]))
+        fail(rel, "versão em cache tingida de vermelho no painel");
+      // Menus leves: transição só de cor, sem transform/sombra/filtro,
+      // e superfícies sólidas sem blur de vidro para repintar.
+      for (const [, sel, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        if (!/menu-option|versions-quick-filter|player-menu-item/.test(sel)) continue;
+        const tr = body.match(/transition:\s*([^;]+);/);
+        if (tr && /transform|box-shadow|filter|all/.test(tr[1]))
+          fail(rel, `transição pesada em menu/opção: ${sel.trim()}`);
+      }
+      if (/backdrop-filter:(?!\s*none)/.test(css))
+        fail(rel, "blur de vidro reintroduzido nos menus/painel");
+      // Selos em destaque no topo do cartão de stream: order -1 no
+      // contêiner e placa também nos selos Prokyo/fusão.
+      if (!/\[data-ui="version-badges"\]\s*\{[^}]*order:\s*-1/.test(css))
+        fail(rel, "selos fora do topo do cartão de stream");
+      if (!css.includes('img[src*="aiostreams-selos"]'))
+        fail(rel, "selos Prokyo/fusão sem placa de destaque");
+      // Mobile reduzido sem perder toque: painel compacto e filtros
+      // rápidos com altura mínima dentro da media query estreita.
+      const mobile = css.slice(css.indexOf("@media (max-width: 639px)"));
+      if (!mobile.includes('[data-ui="dialog"][data-name="versions"]') ||
+          !/\[data-ui="versions-quick-filter"\]\s*\{[^}]*min-height:\s*2\.5rem/.test(mobile))
+        fail(rel, "visual mobile do painel de versões removido");
     }
     if (rel === "AiostreamsApp.css") {
       // Filtro rápido selecionado nunca com fundo 100% sólido (na TV o
