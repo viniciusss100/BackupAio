@@ -597,6 +597,7 @@ textarea {
 }
 
 [data-ui="version-playing"] {
+  align-self: flex-start;
   color: #ff7a82;
 }
 
@@ -606,8 +607,20 @@ textarea {
 [data-ui="version-play"] > span:last-child {
   display: flex;
   flex-direction: column;
-  gap: .35rem;
+  gap: .3rem;
   min-width: 0;
+}
+
+/* Sem margens herdadas entre selos, nome e descrição, e sem o
+   espaçador decorativo do app: era ele o vão grande entre os selos
+   no topo e as informações do stream (mesmo mecanismo do Cinema). */
+[data-ui="version-play"] > span:last-child > * {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+[data-ui="version-play"] > span:last-child > [aria-hidden="true"] {
+  display: none;
 }
 
 [data-ui="version-badges"] {
@@ -616,7 +629,7 @@ textarea {
   flex-wrap: wrap;
   gap: var(--badge-gap);
   min-height: var(--badge-h);
-  padding: 0 0 .45rem;
+  padding: 0 0 .3rem;
   margin: 0;
   border-bottom: 1px solid rgb(255 255 255 / 9%);
 }
@@ -855,7 +868,7 @@ textarea {
     --badge-plate-img: .68rem;
     --badge-plate-pad: .08rem .26rem;
     --badge-max: 4.6rem;
-    max-width: calc(100vw - .75rem);
+    max-width: calc(100vw - 1.25rem);
     max-height: calc(100dvh - .75rem);
     border-radius: .85rem;
   }
@@ -897,8 +910,10 @@ textarea {
     font-size: .76rem;
   }
 
+  /* Sem padding no cartão: quem espaça é o version-play (seção 11B);
+     os dois juntos dobravam o respiro e alargavam o cartão. */
   [data-ui="version"] {
-    padding: .65rem;
+    padding: 0;
     border-radius: .65rem;
   }
 
@@ -929,7 +944,7 @@ textarea {
   }
 
   [data-ui="version-badges"] {
-    padding-bottom: .35rem;
+    padding-bottom: .25rem;
   }
 
   [data-ui="version-badges"] > [data-ui="version-badge"] {
@@ -1049,12 +1064,16 @@ textarea {
   }
 
   [data-ui="versions-list"] {
-    padding: .7rem .7rem calc(1rem + env(safe-area-inset-bottom));
+    padding: .55rem .55rem calc(1rem + env(safe-area-inset-bottom));
     scroll-padding-block: .75rem;
   }
 
+  [data-ui="versions-list"] > [data-ui="version"] + [data-ui="version"] {
+    margin-top: .5rem;
+  }
+
   [data-ui="version"] {
-    contain-intrinsic-size: auto 9.5rem;
+    contain-intrinsic-size: auto 7.5rem;
   }
 
   [data-ui="version"]:focus-within {
@@ -1062,8 +1081,8 @@ textarea {
   }
 
   [data-ui="version-play"] {
-    gap: .65rem;
-    padding: .8rem;
+    gap: .5rem;
+    padding: .6rem .65rem;
   }
 
   [data-ui="version-name"] {
@@ -1088,7 +1107,7 @@ textarea {
   /* Selos continuam no topo (order -1 da seção do painel), reduzidos
      e com respiro à direita para o botão de ação do cartão. */
   [data-ui="version-badges"] {
-    padding: 0 2rem .35rem 0;
+    padding: 0 2rem .25rem 0;
   }
 
   [data-ui="version-badges"] > [data-ui="version-badge"] {
@@ -1112,6 +1131,10 @@ textarea {
   --badge-plate-img: .72rem;
   --badge-plate-pad: .08rem .28rem;
   --badge-max: 4.8rem;
+  /* Seleção durante a reprodução (Android TV): painel e cartões
+     mais estreitos, sem cobrir tanto do vídeo. */
+  width: min(32rem, 94vw);
+  max-width: min(32rem, 94vw);
   border-radius: var(--radius);
   box-shadow: none;
 }
@@ -1121,7 +1144,16 @@ textarea {
 }
 
 [data-ui="dialog"][data-name="versions"][data-side="right"] [data-ui="versions-list"] {
-  padding: .75rem .75rem 1.25rem;
+  padding: .6rem .6rem 1rem;
+}
+
+[data-ui="dialog"][data-name="versions"][data-side="right"] [data-ui="versions-list"] > [data-ui="version"] + [data-ui="version"] {
+  margin-top: .5rem;
+}
+
+[data-ui="dialog"][data-name="versions"][data-side="right"] [data-ui="version-play"] {
+  gap: .5rem;
+  padding: .65rem .7rem;
 }
 
 [data-ui="dialog"][data-name="versions"][data-side="right"] [data-ui="version-play-icon"] {
@@ -1144,7 +1176,7 @@ textarea {
 
 @media (max-width: 1024px) {
   [data-ui="dialog"][data-name="versions"][data-side="right"] [data-ui="version-badges"] {
-    padding: 0 1.6rem .35rem 0;
+    padding: 0 1.6rem .25rem 0;
   }
 }
 

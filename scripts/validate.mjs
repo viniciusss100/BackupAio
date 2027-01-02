@@ -301,6 +301,17 @@ for (const file of walk(root)) {
         fail(rel, "selos fora do topo do cartão de stream");
       if (!css.includes('img[src*="aiostreams-selos"]'))
         fail(rel, "selos Prokyo/fusão sem placa de destaque");
+      // Sem o vão entre selos e informações: margens dos filhos da
+      // coluna zeradas e espaçador decorativo (aria-hidden) oculto.
+      if (!/\[data-ui="version-play"\] > span:last-child > \* \{[^}]*margin-top:\s*0/.test(css) ||
+          !/span:last-child > \[aria-hidden="true"\] \{[^}]*display:\s*none/.test(css))
+        fail(rel, "vão entre selos e informações do stream reintroduzido");
+      // Cartões estreitos: painel lateral do player com largura
+      // contida e mobile sem padding dobrado no cartão.
+      if (!/\[data-side="right"\] \{[^}]*width:\s*min\(32rem/.test(css))
+        fail(rel, "painel lateral de versões sem largura contida");
+      if (/\[data-ui="version"\] \{\s*padding:\s*\.65rem/.test(css))
+        fail(rel, "padding dobrado no cartão de versão mobile");
       // Mobile/tablet do painel como no AiostreamsApp.css: até 1024px,
       // safe-area, toque de 2.75rem e painel lateral data-side="right".
       const mobile = css.slice(css.indexOf("@media (max-width: 1024px)"));
