@@ -301,12 +301,15 @@ for (const file of walk(root)) {
         fail(rel, "selos fora do topo do cartão de stream");
       if (!css.includes('img[src*="aiostreams-selos"]'))
         fail(rel, "selos Prokyo/fusão sem placa de destaque");
-      // Mobile reduzido sem perder toque: painel compacto e filtros
-      // rápidos com altura mínima dentro da media query estreita.
-      const mobile = css.slice(css.indexOf("@media (max-width: 639px)"));
+      // Mobile/tablet do painel como no AiostreamsApp.css: até 1024px,
+      // safe-area, toque de 2.75rem e painel lateral data-side="right".
+      const mobile = css.slice(css.indexOf("@media (max-width: 1024px)"));
       if (!mobile.includes('[data-ui="dialog"][data-name="versions"]') ||
-          !/\[data-ui="versions-quick-filter"\]\s*\{[^}]*min-height:\s*2\.5rem/.test(mobile))
-        fail(rel, "visual mobile do painel de versões removido");
+          !mobile.includes("env(safe-area-inset-top)") ||
+          !mobile.includes("env(safe-area-inset-bottom)") ||
+          !/\[data-ui="versions-quick-filter"\]\s*\{[^}]*min-height:\s*2\.75rem/.test(mobile) ||
+          !css.includes('[data-name="versions"][data-side="right"]'))
+        fail(rel, "visual mobile/tablet do painel de versões removido");
     }
     if (rel === "AiostreamsApp.css") {
       // Filtro rápido selecionado nunca com fundo 100% sólido (na TV o
