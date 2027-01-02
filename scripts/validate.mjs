@@ -268,6 +268,19 @@ for (const file of walk(root)) {
     const css = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
     const open = (css.match(/\{/g) || []).length, close = (css.match(/\}/g) || []).length;
     if (open !== close) fail(rel, `chaves desbalanceadas (${open} abertas, ${close} fechadas)`);
+    if (rel === "css/AiostreamsApp-Netflix-Global-TV-v8.css") {
+      // Trailer do Hero toca embaixo da página e aparece pelo buraco
+      // recortado no page-background; fundo opaco no shell (que envolve
+      // toda a interface) tampa o buraco e o trailer toca sem imagem.
+      for (const [, sel, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        if (!sel.includes('[data-ui="shell"]')) continue;
+        const bg = body.match(/background(?:-color)?:\s*([^;]+);/);
+        if (bg && !/transparent/.test(bg[1]))
+          fail(rel, `shell com fundo opaco tampa o trailer do Hero: ${bg[1].trim()}`);
+      }
+      if (/\[data-ui="page-background"\][^{}]*\{[^}]*mask-image:\s*none/.test(css))
+        fail(rel, "mask-image: none no page-background apaga o buraco do trailer");
+    }
     if (rel === "AiostreamsApp.css") {
       // Filtro rápido selecionado nunca com fundo 100% sólido (na TV o
       // bloco [data-tv] ainda sobrescrevia o fundo mantendo texto escuro).
