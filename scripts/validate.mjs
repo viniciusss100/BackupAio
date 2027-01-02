@@ -295,6 +295,18 @@ for (const file of walk(root)) {
       }
       if (/backdrop-filter:(?!\s*none)/.test(css))
         fail(rel, "blur de vidro reintroduzido nos menus/painel");
+      // Selos em destaque no topo do cartão de stream: order -1 no
+      // contêiner e placa também nos selos Prokyo/fusão.
+      if (!/\[data-ui="version-badges"\]\s*\{[^}]*order:\s*-1/.test(css))
+        fail(rel, "selos fora do topo do cartão de stream");
+      if (!css.includes('img[src*="aiostreams-selos"]'))
+        fail(rel, "selos Prokyo/fusão sem placa de destaque");
+      // Mobile reduzido sem perder toque: painel compacto e filtros
+      // rápidos com altura mínima dentro da media query estreita.
+      const mobile = css.slice(css.indexOf("@media (max-width: 639px)"));
+      if (!mobile.includes('[data-ui="dialog"][data-name="versions"]') ||
+          !/\[data-ui="versions-quick-filter"\]\s*\{[^}]*min-height:\s*2\.5rem/.test(mobile))
+        fail(rel, "visual mobile do painel de versões removido");
     }
     if (rel === "AiostreamsApp.css") {
       // Filtro rápido selecionado nunca com fundo 100% sólido (na TV o

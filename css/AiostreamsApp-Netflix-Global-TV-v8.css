@@ -496,6 +496,12 @@ textarea {
   --cinema-faint: #929cab;
   --cinema-accent: #e50914;
   --cinema-ready: #7ee2a8;
+  --badge-gap: .3rem .4rem;
+  --badge-h: 1.55rem;
+  --badge-img: 1.22rem;
+  --badge-plate-img: .98rem;
+  --badge-plate-pad: .12rem .34rem;
+  --badge-max: 7.5rem;
   color: var(--cinema-text);
   background: var(--cinema-bg);
   border: 1px solid var(--cinema-border-strong);
@@ -594,12 +600,93 @@ textarea {
   color: #ff7a82;
 }
 
-/* Placa discreta atrás dos selos: separa do cartão sem competir
-   com as cores próprias de cada selo. */
-[data-ui="version-badge"] {
-  background: rgb(255 255 255 / 6%);
-  border: 1px solid rgb(255 255 255 / 10%);
+/* Selos em destaque no topo do cartão: a coluna de texto do release
+   vira flex e o contêiner de selos sobe com order -1 (mesmo mecanismo
+   do Cinema), acima do nome/descrição, com divisória discreta. */
+[data-ui="version-play"] > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  min-width: 0;
+}
+
+[data-ui="version-badges"] {
+  order: -1;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--badge-gap);
+  min-height: var(--badge-h);
+  padding: 0 0 .45rem;
+  margin: 0;
+  border-bottom: 1px solid rgb(255 255 255 / 9%);
+}
+
+[data-ui="version-badges"] > [data-ui="version-badge"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--badge-h);
+  min-height: var(--badge-h);
+  padding: 0 .35rem;
+  color: #eef2f7;
+  background: #11161f;
+  border: 1px solid #465264;
   border-radius: .35rem;
+  font-size: .72rem;
+  font-weight: 650;
+  line-height: 1;
+}
+
+/* Selo com imagem: o quadro do app some e a placa de destaque é
+   desenhada direto na imagem. Sem :has() (TV antiga) fica a placa
+   do contêiner acima. */
+[data-ui="version-badges"] > [data-ui="version-badge"]:has(> img) {
+  padding: 0;
+  background: transparent;
+  border-color: transparent;
+}
+
+[data-ui="version-badges"] [data-ui="version-badge"] img {
+  width: auto;
+  height: var(--badge-img);
+  max-height: none;
+  max-width: var(--badge-max);
+  object-fit: contain;
+}
+
+[data-ui="version-badges"] [data-ui="version-badge"] img[src] {
+  box-sizing: content-box;
+  height: var(--badge-plate-img);
+  padding: var(--badge-plate-pad);
+  background: #11161f;
+  border: 1px solid #465264;
+  border-radius: .35rem;
+}
+
+/* Prokyo/fusão: placa azulada; próprios (dublado etc.): verde;
+   áudio (Atmos/TrueHD/DTS/DD): âmbar. */
+[data-ui="version-badges"] [data-ui="version-badge"] img[src*="aiostreams-selos"] {
+  background: #162233;
+  border-color: rgb(110 155 205 / 62%);
+}
+
+[data-ui="version-badges"] [data-ui="version-badge"] img[src*="Selos/imagens"] {
+  background: #153323;
+  border-color: rgb(74 222 128 / 55%);
+}
+
+[data-ui="version-badges"] [data-ui="version-badge"] img[src*="dolby_atmos"],
+[data-ui="version-badges"] [data-ui="version-badge"] img[src*="truehd"],
+[data-ui="version-badges"] [data-ui="version-badge"] img[src*="dts"],
+[data-ui="version-badges"] [data-ui="version-badge"] img[src*="dolby_digital"],
+[data-ui="version-badges"] [data-ui="version-badge"] img[src*="audio.png"] {
+  background: #302719;
+  border-color: rgb(235 198 112 / 58%);
+}
+
+/* No foco/hover os selos acompanham o cartão sem animar nada. */
+[data-ui="version"]:is(:hover, :focus-within) [data-ui="version-badges"] {
+  border-bottom-color: rgb(255 255 255 / 18%);
 }
 
 [data-ui="versions-quick-filter"] {
@@ -677,13 +764,38 @@ textarea {
    mantendo o card inteiro clicável pelo comportamento nativo do app.
    -------------------------------------------------------------------------- */
 @media (max-width: 639px) {
+  /* Visual reduzido: tipografia e espaçamentos menores, mas alvos
+     de toque de pelo menos ~40px nos controles. */
+  [data-ui="page-title"],
+  [data-ui="section-title"] {
+    font-size: 1.35rem;
+  }
+
+  [data-ui="hero-overview"] {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    font-size: .82rem;
+    line-height: 1.45;
+  }
+
+  [data-ui="hero-action"],
+  [data-ui="item-action"],
+  [data-ui="item-quick-action"] {
+    min-height: 2.75rem;
+    padding-inline: .9rem;
+    font-size: .85rem;
+  }
+
   [data-ui="wide-card-play"] {
     display: none;
   }
 
   [data-ui="media-row-title"] {
-    padding-bottom: .38rem;
-    margin-bottom: .65rem;
+    padding-bottom: .32rem;
+    margin-bottom: .5rem;
+    font-size: 1rem;
   }
 
   [data-ui="media-row-title"]::after {
@@ -695,6 +807,144 @@ textarea {
   [data-ui="wide-card-image"],
   [data-ui="episode-image"] {
     border-radius: .35rem;
+  }
+
+  [data-ui="poster-card-title"],
+  [data-ui="wide-card-title"],
+  [data-ui="episode-title"],
+  [data-ui="person-card-name"] {
+    font-size: .78rem;
+    line-height: 1.3;
+  }
+
+  [data-ui="poster-card-subtitle"],
+  [data-ui="wide-card-subtitle"],
+  [data-ui="wide-card-meta"],
+  [data-ui="episode-meta"],
+  [data-ui="person-card-role"] {
+    font-size: .68rem;
+    line-height: 1.35;
+  }
+
+  [data-ui="search-input"],
+  [data-ui="menu-search"],
+  [data-ui="versions-filter"] {
+    min-height: 2.75rem;
+    font-size: .95rem;
+  }
+
+  [data-ui="filter-chip"],
+  [data-ui="bar-button"],
+  [data-ui="sort-picker"],
+  [data-ui="season-pill"] {
+    min-height: 2.5rem;
+    padding: .45rem .65rem;
+    font-size: .78rem;
+  }
+
+  [data-ui="mobile-nav-item"] {
+    min-height: 3rem;
+    font-size: .65rem;
+  }
+
+  /* Painel de versões compacto, selos no topo em tamanho reduzido. */
+  [data-ui="dialog"][data-name="versions"] {
+    --badge-gap: .2rem .28rem;
+    --badge-h: 1.08rem;
+    --badge-img: .86rem;
+    --badge-plate-img: .68rem;
+    --badge-plate-pad: .08rem .26rem;
+    --badge-max: 4.6rem;
+    max-width: calc(100vw - .75rem);
+    max-height: calc(100dvh - .75rem);
+    border-radius: .85rem;
+  }
+
+  [data-ui="versions-banner"] {
+    opacity: .32;
+  }
+
+  [data-ui="versions-count"] {
+    font-size: .78rem;
+  }
+
+  [data-ui="versions-action"] {
+    min-height: 2.5rem;
+    padding: .45rem .65rem;
+    font-size: .78rem;
+  }
+
+  [data-ui="versions-start"] button {
+    min-height: 2.75rem;
+    font-size: .82rem;
+  }
+
+  [data-ui="versions-quick"] {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: .25rem;
+    scrollbar-width: none;
+  }
+
+  [data-ui="versions-quick"]::-webkit-scrollbar {
+    display: none;
+  }
+
+  [data-ui="versions-quick-filter"] {
+    flex: 0 0 auto;
+    min-height: 2.5rem;
+    padding: .45rem .65rem;
+    font-size: .76rem;
+  }
+
+  [data-ui="version"] {
+    padding: .65rem;
+    border-radius: .65rem;
+  }
+
+  [data-ui="version-play"] {
+    gap: .55rem;
+  }
+
+  [data-ui="version-play-icon"] {
+    width: 2.15rem;
+    height: 2.15rem;
+    flex: 0 0 auto;
+  }
+
+  [data-ui="version-name"] {
+    font-size: .82rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  [data-ui="version-description"] {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    overflow: hidden;
+    font-size: .7rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  [data-ui="version-badges"] {
+    padding-bottom: .35rem;
+  }
+
+  [data-ui="version-badges"] > [data-ui="version-badge"] {
+    padding-inline: .26rem;
+    font-size: .62rem;
+  }
+
+  [data-ui="version-badges"] > [data-ui="version-badge"]:has(> img) {
+    padding-inline: 0;
+  }
+
+  [data-ui="version-action"],
+  [data-ui="version-menu"] {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
   }
 }
 
