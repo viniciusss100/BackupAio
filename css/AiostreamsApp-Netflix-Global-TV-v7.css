@@ -1,0 +1,674 @@
+/* ==========================================================================
+   AIOSTREAMS / NUVIO — NETFLIX-INSPIRED THEME
+   Revisão limpa baseada exclusivamente nos seletores data-ui documentados
+   no guia oficial: https://aiostreams.org/reference/web-app-css/
+
+   Princípios:
+   - Não altera a estrutura, o posicionamento ou o funcionamento do player.
+   - Não força dimensões/z-index/opacidade nos trailers do Hero.
+   - Usa os estados e componentes oficiais para foco e cards.
+   - Ajustes específicos para TV e mobile, sem efeitos pesados.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. PALETA GLOBAL
+   -------------------------------------------------------------------------- */
+:root {
+  --background: #050505;
+  --paper: #101010;
+  --color-gray-950: 5 5 5;
+  --color-gray-900: 16 16 16;
+  --color-brand-300: 255 91 98;
+  --color-brand-400: 239 25 36;
+  --color-brand-500: 229 9 20;
+  --color-brand-600: 185 7 16;
+}
+
+/* Fundo e texto base */
+[data-ui="page-background"],
+[data-ui="shell"] {
+  background-color: #050505;
+  color: #f5f5f1;
+}
+
+[data-page] {
+  color: #f5f5f1;
+}
+
+[data-ui="page-title"],
+[data-ui="section-title"] {
+  color: #fff;
+  font-weight: 750;
+  letter-spacing: -.025em;
+}
+
+/* --------------------------------------------------------------------------
+   2. NAVEGAÇÃO
+   -------------------------------------------------------------------------- */
+[data-ui="sidebar"],
+[data-ui="tv-rail"],
+[data-ui="touch-rail"],
+[data-ui="mobile-nav"],
+[data-ui="top-tabs"] {
+  color: #dedede;
+}
+
+[data-ui="sidebar"] .UI-VerticalMenu__item,
+[data-ui="nav-item"],
+[data-ui="rail-item"],
+[data-ui="mobile-nav-item"] {
+  color: #bdbdbd;
+  border-radius: .65rem;
+}
+
+[data-ui="sidebar"] .UI-VerticalMenu__item[data-current="true"],
+[data-ui="nav-item"][aria-current="page"],
+[data-ui="mobile-nav-item"][aria-current="page"] {
+  color: #fff;
+  background: rgb(229 9 20 / 14%);
+}
+
+[data-ui="sidebar"] .UI-VerticalMenu__item[data-current="true"]::before {
+  background: #e50914;
+}
+
+[data-ui="brand-logo"] {
+  filter: saturate(1.1);
+}
+
+[data-ui="top-menu"],
+[data-ui="account-menu"],
+[data-ui="grow-menu-surface"] {
+  color: #f5f5f1;
+  background: #141414;
+  border-color: #333;
+}
+
+[data-ui="pill-tab"] {
+  color: #d0d0d0;
+}
+
+[data-ui="pill-tab"][data-selected],
+[data-ui="menu-option"][aria-current="true"] {
+  color: #fff;
+  background: #e50914;
+  border-color: #e50914;
+}
+
+/* --------------------------------------------------------------------------
+   3. HERO / BANNER
+   Importante: não redefinir layout, dimensões, posição, opacidade ou z-index
+   de hero-trailer / trailer-preview-video / trailer-preview-embed.
+   O vídeo e seu enquadramento permanecem sob controle do aplicativo.
+   -------------------------------------------------------------------------- */
+[data-ui="hero-shade"][data-name="side"] {
+  background: linear-gradient(
+    90deg,
+    rgb(5 5 5 / 94%) 0%,
+    rgb(5 5 5 / 72%) 30%,
+    rgb(5 5 5 / 18%) 68%,
+    transparent 100%
+  );
+}
+
+[data-ui="hero-shade"][data-name="bottom"] {
+  background: linear-gradient(
+    0deg,
+    #050505 0%,
+    rgb(5 5 5 / 76%) 22%,
+    rgb(5 5 5 / 16%) 58%,
+    transparent 100%
+  );
+}
+
+[data-ui="hero-title"],
+[data-ui="hero-logo"] {
+  color: #fff;
+}
+
+[data-ui="hero-overview"] {
+  color: #dedede;
+}
+
+[data-ui="hero-action"][data-name="play"] {
+  color: #fff;
+  background: #e50914;
+  border-color: #e50914;
+  font-weight: 700;
+}
+
+[data-ui="hero-action"][data-name="info"] {
+  color: #fff;
+  background: rgb(109 109 110 / 72%);
+  border-color: transparent;
+}
+
+[data-ui="hero-dot"][data-current] {
+  background: #e50914;
+}
+
+/* --------------------------------------------------------------------------
+   4. CATÁLOGOS E TÍTULOS DAS LINHAS
+   -------------------------------------------------------------------------- */
+[data-ui="home-rows"],
+[data-ui="media-row"] {
+  color: #f5f5f1;
+}
+
+[data-ui="media-row-title"] {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  padding-bottom: .48rem;
+  margin-bottom: .85rem;
+  color: #fff;
+  font-weight: 750;
+  letter-spacing: -.025em;
+}
+
+[data-ui="media-row-title"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: clamp(2.5rem, 5vw, 4rem);
+  height: 3px;
+  border-radius: 3px;
+  background: #e50914;
+}
+
+[data-ui="media-row-title"] a,
+[data-ui="media-row-title"] span {
+  text-decoration: none;
+}
+
+[data-ui="media-row-action"],
+[data-ui="media-row-nav"] {
+  color: #fff;
+}
+
+[data-ui="media-row-nav"] {
+  background: rgb(20 20 20 / 92%);
+  border: 1px solid #444;
+}
+
+/* --------------------------------------------------------------------------
+   5. CARDS
+   -------------------------------------------------------------------------- */
+[data-ui="poster-card"],
+[data-ui="wide-card"],
+[data-ui="episode-card"],
+[data-ui="person-card"] {
+  color: #f5f5f1;
+}
+
+[data-ui="poster-card-image"],
+[data-ui="wide-card-image"],
+[data-ui="episode-image"],
+[data-ui="person-card-image"] {
+  border-radius: .45rem;
+  background: #171717;
+}
+
+[data-ui="poster-card-title"],
+[data-ui="wide-card-title"],
+[data-ui="episode-title"],
+[data-ui="person-card-name"] {
+  color: #f5f5f1;
+  font-weight: 650;
+}
+
+[data-ui="poster-card-subtitle"],
+[data-ui="wide-card-subtitle"],
+[data-ui="wide-card-meta"],
+[data-ui="episode-meta"],
+[data-ui="person-card-role"] {
+  color: #a8a8a8;
+}
+
+[data-ui="wide-card"] {
+  background: #141414;
+  border-radius: .55rem;
+}
+
+[data-ui="wide-card"][data-in-progress] {
+  background: #191919;
+}
+
+[data-ui="wide-card-badge"],
+[data-ui="watched-badge"] {
+  color: #fff;
+  background: #e50914;
+  border: 0;
+  box-shadow: none;
+}
+
+[data-ui="wide-card-play"] {
+  color: #fff;
+}
+
+/* Progresso */
+[data-ui="progress-bar"] {
+  background: rgb(255 255 255 / 24%);
+}
+
+[data-ui="progress-bar-fill"] {
+  background: #e50914;
+}
+
+/* Sem zoom: evita mudanças de escala durante navegação e hover. */
+[data-ui="poster-card"]:is(:hover, :focus-visible) [data-ui="artwork"],
+[data-ui="wide-card"]:hover [data-ui="artwork"],
+[data-ui="wide-card"] :focus-visible [data-ui="artwork"] {
+  transform: none;
+}
+
+/* Anel oficial de foco. Não duplicar outline/box-shadow no wrapper do card. */
+[data-ui="focus-ring"] {
+  border: 3px solid #fff;
+  border-radius: .55rem;
+  box-shadow: 0 0 0 2px #e50914;
+}
+
+/* Card destacado/aberto, sem confundir com o foco do controle remoto. */
+[data-ui="wide-card"][data-highlighted],
+[data-ui="episode-card"][data-highlighted],
+[data-ui="episode-list-item"][data-highlighted] {
+  outline: 2px solid #e50914;
+  outline-offset: 2px;
+}
+
+/* Prévia expandida */
+[data-ui="card-preview"] {
+  color: #fff;
+  background: #151515;
+  border: 1px solid #383838;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 42%);
+}
+
+[data-ui="card-preview-overview"],
+[data-ui="card-preview-genres"],
+[data-ui="card-preview-meta"] {
+  color: #c5c5c5;
+}
+
+/* --------------------------------------------------------------------------
+   6. PÁGINAS DE FILMES, SÉRIES E EPISÓDIOS
+   -------------------------------------------------------------------------- */
+[data-ui="item-page"],
+[data-ui="item-body"] {
+  color: #f5f5f1;
+}
+
+[data-ui="item-backdrop-shade"][data-name="side"] {
+  background: linear-gradient(
+    90deg,
+    rgb(5 5 5 / 94%) 0%,
+    rgb(5 5 5 / 78%) 42%,
+    transparent 100%
+  );
+}
+
+[data-ui="item-backdrop-shade"][data-name="bottom"] {
+  background: linear-gradient(
+    0deg,
+    #050505 0%,
+    rgb(5 5 5 / 76%) 34%,
+    transparent 100%
+  );
+}
+
+[data-ui="item-title"],
+[data-ui="item-tagline"],
+[data-ui="item-detail"],
+[data-ui="overview-text"],
+[data-ui="episode-title"] {
+  color: #f5f5f1;
+}
+
+[data-ui="item-genre"],
+[data-ui="item-meta"],
+[data-ui="item-next-airing"],
+[data-ui="season-summary"],
+[data-ui="season-overview"] {
+  color: #bdbdbd;
+}
+
+[data-ui="item-action"][data-name="play"],
+[data-ui="item-quick-action"][data-name="play"] {
+  color: #fff;
+  background: #e50914;
+  border-color: #e50914;
+}
+
+[data-ui="item-action"]:not([data-name="play"]),
+[data-ui="item-quick-action"]:not([data-name="play"]) {
+  color: #fff;
+}
+
+[data-ui="season-pills"] {
+  color: #eee;
+}
+
+[data-ui="season-pill"][data-selected] {
+  color: #fff;
+  background: #e50914;
+  border-color: #e50914;
+}
+
+[data-ui="season-indicator"] {
+  background: #e50914;
+}
+
+/* Datas de episódios e lançamentos: etiqueta simples, sem contorno duplo. */
+[data-ui="episode-meta"] [data-name="aired"],
+[data-ui="card-preview-meta"] [data-name="aired"] {
+  color: #c7c7c7;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   7. BUSCA, FILTROS, MENUS E DIÁLOGOS
+   -------------------------------------------------------------------------- */
+[data-ui="search-input"],
+[data-ui="menu-search"],
+[data-ui="versions-filter"],
+input,
+select,
+textarea {
+  color: #f5f5f1;
+}
+
+[data-ui="search-input"],
+[data-ui="menu-search"],
+[data-ui="versions-filter"],
+[data-ui="filter-bar"] {
+  background: #171717;
+  border-color: #414141;
+}
+
+[data-ui="filter-chip"],
+[data-ui="bar-button"],
+[data-ui="sort-picker"],
+[data-ui="versions-action"] {
+  color: #eee;
+  background: #202020;
+  border-color: #414141;
+}
+
+[data-ui="filter-chip"][aria-pressed="true"],
+[data-ui="filter-chip"][aria-current="true"] {
+  color: #fff;
+  background: #e50914;
+  border-color: #e50914;
+}
+
+[data-ui="grow-menu-surface"],
+[data-ui="dialog"] {
+  color: #f5f5f1;
+  background: #111;
+  border-color: #333;
+}
+
+/* --------------------------------------------------------------------------
+   8. JANELA DE VERSÕES
+   Usa somente data-ui documentados para a lista de versões.
+   -------------------------------------------------------------------------- */
+[data-ui="dialog"][data-name="versions"] {
+  --cinema-bg: #0b0b0b;
+  --cinema-card: #171717;
+  --cinema-text: #f5f5f1;
+  --cinema-muted: #b3b3b3;
+  --cinema-accent: #e50914;
+  color: var(--cinema-text);
+  background: var(--cinema-bg);
+  border: 1px solid #333;
+  border-radius: 1rem;
+}
+
+[data-ui="versions-banner"] {
+  opacity: .55;
+}
+
+[data-ui="versions-count"] {
+  color: #bdbdbd;
+}
+
+[data-ui="versions-header"],
+[data-ui="versions-list"] {
+  background: #0b0b0b;
+}
+
+[data-ui="versions-list"] {
+  border-top: 1px solid #292929;
+  scrollbar-color: #555 transparent;
+  overscroll-behavior: contain;
+}
+
+[data-ui="version"] {
+  color: #f5f5f1;
+  background: #171717;
+  border: 1px solid #333;
+  border-radius: .75rem;
+  box-shadow: none;
+}
+
+[data-ui="version"][data-cached] {
+  border-color: rgb(229 9 20 / 58%);
+  background: rgb(229 9 20 / 7%);
+}
+
+[data-ui="version"][data-playing] {
+  border-color: #e50914;
+  background: #211315;
+}
+
+[data-ui="version-play-icon"] {
+  color: #fff;
+  background: #e50914;
+  border: 1px solid #e50914;
+  border-radius: .55rem;
+}
+
+[data-ui="version-name"] {
+  color: #f5f5f1;
+  font-weight: 650;
+}
+
+[data-ui="version-description"] {
+  color: #bdbdbd;
+}
+
+[data-ui="version-playing"] {
+  color: #ff626b;
+}
+
+[data-ui="version-badge"] {
+  border-radius: .25rem;
+}
+
+[data-ui="versions-quick-filter"] {
+  color: #ddd;
+  background: #202020;
+  border: 1px solid #414141;
+  border-radius: .5rem;
+}
+
+[data-ui="versions-quick-filter"][aria-selected="true"] {
+  color: #fff;
+  background: #e50914;
+  border-color: #e50914;
+}
+
+[data-ui="versions-quick-filter"][data-empty] {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   9. PLAYER E MINI PLAYER
+   -------------------------------------------------------------------------- */
+[data-ui="seek-bar-progress"],
+[data-ui="volume-level"],
+[data-ui="mini-player-progress-fill"],
+[data-ui="player-cover-bar"] {
+  background: #e50914;
+}
+
+[data-ui="seek-bar-track"] {
+  background: rgb(255 255 255 / 30%);
+}
+
+[data-ui="player-menu-item"] {
+  color: #eee;
+}
+
+[data-ui="player-menu-item"][data-selected] {
+  color: #ff5963;
+}
+
+[data-ui="player-button"] {
+  color: #fff;
+}
+
+[data-ui="mini-player"] {
+  color: #f5f5f1;
+  background: #111;
+  border-color: #333;
+}
+
+/* --------------------------------------------------------------------------
+   10. AVISOS
+   -------------------------------------------------------------------------- */
+[data-ui="connection-note"],
+[data-ui="update-toast"],
+[data-sonner-toast] {
+  color: #f5f5f1;
+  background: #191919;
+  border: 1px solid #393939;
+}
+
+/* --------------------------------------------------------------------------
+   11. RESPONSIVO — MOBILE / TOUCH
+   Não altera a posição dos elementos internos dos cards.
+   O botão central de play dos cards wide fica oculto em telas estreitas,
+   mantendo o card inteiro clicável pelo comportamento nativo do app.
+   -------------------------------------------------------------------------- */
+@media (max-width: 639px) {
+  [data-ui="wide-card-play"] {
+    display: none;
+  }
+
+  [data-ui="media-row-title"] {
+    padding-bottom: .38rem;
+    margin-bottom: .65rem;
+  }
+
+  [data-ui="media-row-title"]::after {
+    width: 2.4rem;
+    height: 2px;
+  }
+
+  [data-ui="poster-card-image"],
+  [data-ui="wide-card-image"],
+  [data-ui="episode-image"] {
+    border-radius: .35rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   12. TV
+   Usa os atributos oficiais html[data-tv] e mantém a navegação leve.
+   -------------------------------------------------------------------------- */
+@media (min-width: 1025px) {
+  html[data-tv] [data-ui="media-row-title"],
+  html[data-tv] [data-ui="page-title"],
+  html[data-tv] [data-ui="section-title"] {
+    font-size: clamp(1.2rem, 1.65vw, 1.75rem);
+  }
+
+  html[data-tv] [data-ui="media-row"][data-shape="poster"] [data-ui="media-row-item"] {
+    flex-basis: clamp(10rem, 12vw, 14rem);
+  }
+
+  html[data-tv] [data-ui="media-row"][data-shape="wide"] [data-ui="media-row-item"] {
+    flex-basis: clamp(17rem, 24vw, 26rem);
+  }
+
+  html[data-tv] [data-ui="media-row-title"] {
+    padding-bottom: .58rem;
+    margin-bottom: 1rem;
+  }
+
+  html[data-tv] [data-ui="media-row-title"]::after {
+    width: 4rem;
+    height: 4px;
+  }
+
+  html[data-tv] [data-ui="focus-ring"] {
+    border-width: 4px;
+    box-shadow: 0 0 0 2px #e50914;
+  }
+
+  html[data-tv] [data-ui="media-row-item"] > div,
+  html[data-tv] [data-ui="card-grid"] > div {
+    animation: none !important;
+  }
+
+  html[data-tv] [data-ui="poster-card"]:is(:hover, :focus-visible) [data-ui="artwork"],
+  html[data-tv] [data-ui="wide-card"]:hover [data-ui="artwork"],
+  html[data-tv] [data-ui="wide-card"] :focus-visible [data-ui="artwork"] {
+    transform: none !important;
+  }
+
+  html[data-tv] [data-ui="version"],
+  html[data-tv] [data-ui="media-row-item"],
+  html[data-tv] [data-ui="poster-card"],
+  html[data-tv] [data-ui="wide-card"] {
+    transition: none !important;
+  }
+}
+
+/* Acessibilidade: respeita a preferência do sistema por menos movimento. */
+@media (prefers-reduced-motion: reduce) {
+  [data-ui="poster-card"] [data-ui="artwork"],
+  [data-ui="wide-card"] [data-ui="artwork"] {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   13. CORREÇÃO DO HERO / TRAILER
+   Inspirada no tratamento do Hero do tema Notflix funcional.
+   Remove máscaras aplicadas à arte do Hero, que podem interferir na
+   composição/renderização do vídeo. Na TV, também remove as camadas de shade.
+   Não altera dimensões, posição, z-index, opacidade ou controles do vídeo.
+   -------------------------------------------------------------------------- */
+
+/* Desktop, tablet e mobile: a arte do Hero não deve mascarar o vídeo. */
+[data-page="home"] [data-ui="hero-art"] {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+
+/* Evita que a máscara lateral do shade seja herdada/aplicada sobre a arte. */
+[data-page="home"] [data-ui="hero-shade"][data-name="side"] {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+
+/* TV: o Notflix remove as camadas de shade e a máscara da arte no Hero. */
+html[data-tv] [data-page="home"] [data-ui="hero-shade"] {
+  display: none !important;
+}
+
+html[data-tv] [data-page="home"] [data-ui="hero-art"] {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
